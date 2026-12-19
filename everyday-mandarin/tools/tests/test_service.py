@@ -365,7 +365,7 @@ class TutorServiceTest(unittest.TestCase):
         body = json.dumps(response_envelope(
             {"type": "output_text", "text": turn[:23]}, {"type": "output_text", "text": turn[23:]},
         ), ensure_ascii=False, indent=2).encode("utf-8")
-        for media_type in (None, "application/json; charset=UTF-8", "text/plain"):
+        for media_type in (None, "application/json; charset=UTF-8", "text/plain", "text/event-stream"):
             with self.subTest(media_type=media_type):
                 headers = {} if media_type is None else {"Content-Type": media_type}
                 self.assertEqual(self.exchange(self.turn_request(), Response(200, body, **headers)),
@@ -397,6 +397,9 @@ class TutorServiceTest(unittest.TestCase):
             (json_response({"status": "completed", "output": response_envelope(*content)["output"]}), "json"),
             (json_response(response_envelope(*content, status="in_progress")), "json"),
             (json_response(response_envelope(output=[{
+                "type": "message", "role": "assistant", "content": content,
+            }])), "json"),
+            (json_response(response_envelope(output=[{
                 "type": "message", "role": "assistant", "status": "incomplete", "content": content,
             }])), "json"),
             (json_response(response_envelope(output=[{
@@ -404,10 +407,11 @@ class TutorServiceTest(unittest.TestCase):
             }])), "json"),
             (Response(200, b"<html>private body</html>", **{"Content-Type": "text/html; private=secret"}), "html"),
             (Response(200, b"<html>private body</html>"), "missing"),
+            (Response(200, b"\n<html>private body</html>", **{"Content-Type": "text/event-stream"}), "event-stream"),
             (Response(200, b"private body", **{"Content-Type": "application/private-header"}), "other"),
         ):
             with self.subTest(media=media):
-                self.assert_error("unavailable", self.exchange(self.turn_request(), response))
+                self.assert_error("invalid", self.exchange(self.turn_request(), response))
                 self.assertEqual(json.loads(self.failure.read_text()), {
                     "stage": "stream", "http_status": 200, "reason": "content_type", "media": media,
                 })
@@ -478,9 +482,11 @@ class TutorServiceTest(unittest.TestCase):
             (({"type": "error", "code": "rate_limit_exceeded"},), "limit"),
         ]
         for events, expected in cases:
-            with self.subTest(events=events):
-                self.assert_error(expected, self.exchange(self.turn_request(), stream(delta, *events)))
-                self.assertEqual(self.connect.call_count, 1)
+            for headers in ({"Content-Type": "text/event-stream"}, {}):
+                with self.subTest(events=events, headers=headers):
+                    response = Response(200, stream(delta, *events).getvalue(), **headers)
+                    self.assert_error(expected, self.exchange(self.turn_request(), response))
+                    self.connect.assert_called_once()
 
     def test_transport_timeout_and_disconnect(self):
         for failure, expected in ((TimeoutError(), "timeout"), (http.client.RemoteDisconnected(), "network")):
