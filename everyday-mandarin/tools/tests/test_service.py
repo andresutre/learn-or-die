@@ -280,6 +280,13 @@ class TutorServiceTest(unittest.TestCase):
         for turn in ({**OPENING, "extra": "private"}, {**OPENING, "done": 0}):
             self.assert_error("unavailable", self.exchange(request, successful_turn({**turn, "guide": "问价格"})))
 
+    def test_guide_cannot_supply_a_known_answer_on_a_fresh_task(self):
+        context = {**CONTEXT, "focus": "quantity", "review": ""}
+        question = {**OPENING, "focus": "quantity", "zh": "你想买几个？"}
+        request = self.turn_request(guide=True, context=context)
+        actual = self.exchange(request, successful_turn({**question, "guide": "我要两个。"}))
+        self.assertEqual(actual, {"ok": True, "turn": question})
+
     def test_only_opted_in_clients_receive_guides(self):
         for flags in ({}, {"guide": False}, {"guide": 1}):
             with self.subTest(flags=flags):

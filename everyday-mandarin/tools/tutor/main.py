@@ -139,6 +139,8 @@ def clean_guide(guide, turn, context):
     guide = guide.rstrip("。！？")
     if not 1 <= len(guide) <= 16 or not all(map(is_hanzi, guide)) or guide == turn["zh"].rstrip("。！？"):
         return ""
+    if any(guide in phrases for phrases in PRACTICE_PHRASES.values()):
+        return ""
     answers = (context["review"], turn["phrase"], turn["better"], turn["note"])
     if any(text and text.rstrip("。！？") in guide for text in answers):
         return ""
