@@ -170,6 +170,7 @@ class TutorPlanTest {
         assertFalse(json.contains("多少钱"));
         assertFalse(json.contains("private answer"));
         assertFalse(json.contains("raw coaching note"));
+        assertFalse(json.contains("想想水果的价格"));
     }
 
     @Test
@@ -241,6 +242,6 @@ class TutorPlanTest {
 
     private static TutorBridge.Turn turn(String result, String focus, String phrase) {
         return new TutorBridge.Turn("下一题", "xià yī tí", "Next question", "raw coaching note",
-                "private answer", result, focus, phrase, false);
+                "private answer", result, focus, phrase, false, "想想水果的价格");
     }
 }

@@ -30,7 +30,11 @@ final class TutorBridge {
     record Message(String role, String text) {}
     record Context(String scene, String situation, String goal, String focus, int level, String review) {}
     record Turn(String zh, String py, String en, String note, String better, String result,
-                String focus, String phrase, boolean done) {}
+                String focus, String phrase, boolean done, String guide) {
+        Turn {
+            if (done || guide == null || !guide.matches("[\u3400-\u4dbf\u4e00-\u9fff]{1,16}")) guide = "";
+        }
+    }
     record Request(String action, String account, String model, Context context, List<Message> history, String answer) {}
     record Reply(boolean ok, String error, String active, List<Choice> accounts, boolean welcome,
                  List<Choice> models, Turn turn) {}
@@ -56,9 +60,11 @@ final class TutorBridge {
 
     private final class Attempt {
         private final Thread worker;
+        private final boolean guide;
         private boolean cancelled;
 
         private Attempt(Request request) {
+            guide = request.action().equals("turn") && Immersion.guidance();
             worker = background("Mandarin tutor", () -> run(this, request));
         }
     }
@@ -109,7 +115,7 @@ final class TutorBridge {
     private void run(Attempt attempt, Request request) {
         Reply completed = error("unavailable");
         try {
-            completed = exchange(request);
+            completed = exchange(request, attempt.guide);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (TimeoutException e) {
@@ -131,8 +137,11 @@ final class TutorBridge {
         }
     }
 
-    private Reply exchange(Request request) throws IOException, InterruptedException, TimeoutException, ExecutionException {
-        byte[] input = JSON.toJson(request).getBytes(StandardCharsets.UTF_8);
+    private Reply exchange(Request request, boolean guide)
+            throws IOException, InterruptedException, TimeoutException, ExecutionException {
+        JsonObject payload = JSON.toJsonTree(request).getAsJsonObject();
+        if (guide) payload.addProperty("guide", true);
+        byte[] input = JSON.toJson(payload).getBytes(StandardCharsets.UTF_8);
         if (input.length > MAX_BYTES) {
             return error("invalid");
         }
@@ -294,6 +303,7 @@ final class TutorBridge {
     }
 
     private static Turn parseTurn(Request request, JsonObject turn) {
+        JsonElement guide = turn.remove("guide");
         fields(turn, "zh", "py", "en", "note", "better", "result", "focus", "phrase", "done");
         String result = string(turn, "result", 7, false);
         String focus = string(turn, "focus", 16, false);
@@ -305,7 +315,9 @@ final class TutorBridge {
         require(FOCUSES.contains(focus));
         return new Turn(string(turn, "zh", 50, false), string(turn, "py", 220, false),
                 string(turn, "en", 160, false), string(turn, "note", 100, true),
-                string(turn, "better", 50, true), result, focus, phrase, done);
+                string(turn, "better", 50, true), result, focus, phrase, done,
+                guide != null && guide.isJsonPrimitive() && guide.getAsJsonPrimitive().isString()
+                        ? guide.getAsString() : "");
     }
 
     private static void fields(JsonObject object, String... names) {

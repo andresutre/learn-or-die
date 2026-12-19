@@ -63,13 +63,20 @@ only a pass can finish the scene. When starting, use result "start", done false,
     "\nCharacter limits: " + json.dumps(TEXT_LIMITS)
     + "\nPhrase list: " + json.dumps(PRACTICE_PHRASES, ensure_ascii=False)
 )
+GUIDE_INSTRUCTIONS = """
+guide: Prepare one clue for a learner who may go quiet after zh. Point to what matters next in this scene,
+such as 想想要买几个 for a question about quantity. Use everyday simplified Chinese, up to 16 Hanzi only.
+Never give the answer, target phrase, translation, score or correction. Leave empty only when done.
+"""
 
 
-def response_schema(opening, focus):
+def response_schema(opening, focus, guided):
     fields = {name: {"type": "string"} for name in TEXT_LIMITS}
     fields["result"] = {"type": "string", "enum": ["start"] if opening else sorted(RESULTS)}
     fields["focus"] = {"type": "string", "enum": [focus] if opening else list(PRACTICE_PHRASES)}
     fields["done"] = {"type": "boolean"}
+    if guided:
+        fields["guide"] = {"type": "string"}
     return {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
 
 
@@ -122,12 +129,24 @@ def turn_request(request):
     return model, messages, reply_number, context
 
 
-def contains_hanzi(text):
-    return any("\u3400" <= char <= "\u4dbf" or "\u4e00" <= char <= "\u9fff" for char in text)
+def is_hanzi(char):
+    return "\u3400" <= char <= "\u4dbf" or "\u4e00" <= char <= "\u9fff"
 
 
-def validated_turn(payload, reply_number, context):
-    if not isinstance(payload, dict) or payload.keys() != TURN_FIELDS:
+def clean_guide(guide, turn, context):
+    if not isinstance(guide, str):
+        return ""
+    guide = guide.rstrip("。！？")
+    if not 1 <= len(guide) <= 16 or not all(map(is_hanzi, guide)) or guide == turn["zh"].rstrip("。！？"):
+        return ""
+    answers = (context["review"], turn["phrase"], turn["better"], turn["note"])
+    if any(text and text.rstrip("。！？") in guide for text in answers):
+        return ""
+    return guide
+
+
+def validated_turn(payload, reply_number, context, guided):
+    if not isinstance(payload, dict) or payload.keys() - {"guide"} != TURN_FIELDS:
         raise ValueError
     turn = {
         key: bounded_text(payload[key], limit, required=key in {"zh", "py", "en"})
@@ -139,7 +158,7 @@ def validated_turn(payload, reply_number, context):
     if focus not in PRACTICE_PHRASES or type(done) is not bool:
         raise ValueError
     chinese_fields = ("zh", "better", "note") if context["level"] == 2 else ("zh", "better")
-    if any(turn[key] and not contains_hanzi(turn[key]) for key in chinese_fields):
+    if any(turn[key] and not any(map(is_hanzi, turn[key])) for key in chinese_fields):
         raise ValueError
 
     if reply_number == 0:
@@ -151,7 +170,12 @@ def validated_turn(payload, reply_number, context):
 
     if turn["phrase"] not in PRACTICE_PHRASES[focus] or result not in {"pass", "retry"}:
         turn["phrase"] = ""
-    return {**turn, "focus": focus, "result": result, "done": done or reply_number == MAX_REPLIES}
+    done = done or reply_number == MAX_REPLIES
+    if guided and not done:
+        guide = clean_guide(payload.get("guide"), turn, context)
+        if guide:
+            turn["guide"] = guide
+    return {**turn, "focus": focus, "result": result, "done": done}
 
 
 def failure_reply(action, reply_error, **diagnostic):
@@ -187,10 +211,12 @@ def handle(request):
             return {"ok": True, "models": inference.models(account)}
         if action == "turn":
             model, messages, reply_number, context = turn_request(request)
-            schema = response_schema(reply_number == 0, context["focus"])
-            payload = inference.respond(account, model, INSTRUCTIONS, messages, schema)
+            guided = request.get("guide") is True
+            schema = response_schema(reply_number == 0, context["focus"], guided)
+            instructions = INSTRUCTIONS + GUIDE_INSTRUCTIONS if guided else INSTRUCTIONS
+            payload = inference.respond(account, model, instructions, messages, schema)
             try:
-                turn = validated_turn(payload, reply_number, context)
+                turn = validated_turn(payload, reply_number, context, guided)
             except ValueError:
                 return failure_reply(action, "unavailable", stage="turn_validation", http_status=200)
             with suppress(OSError):

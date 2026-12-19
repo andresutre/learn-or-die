@@ -246,9 +246,48 @@ class TutorServiceTest(unittest.TestCase):
         self.assertTrue(output["strict"])
         self.assertFalse(output["schema"]["additionalProperties"])
         self.assertEqual(set(output["schema"]["required"]), set(OPENING))
+        self.assertNotIn("guide", output["schema"]["properties"])
         self.assertEqual(output["schema"]["properties"]["result"]["enum"], ["start"])
         self.assertEqual([message["role"] for message in body["input"]], ["developer"])
         self.assertIn("多少钱", body["input"][0]["content"])
+
+    def test_guide_shares_the_opening_or_reply_request(self):
+        for request, turn in (
+            (self.turn_request(guide=True), {**OPENING, "guide": "问问苹果的价格"}),
+            (self.turn_request(guide=True, history=[{"role": "assistant", "text": OPENING["zh"]}],
+                               answer="苹果多少钱一个？"), {**FOLLOWUP, "guide": "想想要买几个"}),
+        ):
+            with self.subTest(result=turn["result"]):
+                self.assertEqual(self.exchange(request, successful_turn(turn)), {"ok": True, "turn": turn})
+                self.connect.assert_called_once()
+                body = json.loads(self.connections[0].request.call_args.kwargs["body"])
+                schema = body["text"]["format"]["schema"]
+                self.assertEqual(set(schema["required"]), set(turn))
+                self.assertEqual(schema["properties"]["guide"]["type"], "string")
+                self.assertIn("guide", body["instructions"])
+                self.assertEqual(len(body["input"]), 1 + len(request["history"]) + bool(request["answer"]))
+
+    def test_guide_is_optional_and_cannot_replace_or_extend_original_fields(self):
+        request = self.turn_request(guide=True)
+        self.assertEqual(self.exchange(request, successful_turn(OPENING)), {"ok": True, "turn": OPENING})
+        punctuated = successful_turn({**OPENING, "guide": "问问苹果的价格。"})
+        self.assertEqual(self.exchange(request, punctuated)["turn"]["guide"], "问问苹果的价格")
+        for guide in (None, {}, 1, "你" * 17, "price", "苹果\n价格", "说多少钱", "你想买什么？"):
+            with self.subTest(guide=guide):
+                question = {**OPENING, "zh": "你想买什么？"}
+                actual = self.exchange(request, successful_turn({**question, "guide": guide}))
+                self.assertEqual(actual, {"ok": True, "turn": question})
+        for turn in ({**OPENING, "extra": "private"}, {**OPENING, "done": 0}):
+            self.assert_error("unavailable", self.exchange(request, successful_turn({**turn, "guide": "问价格"})))
+
+    def test_only_opted_in_clients_receive_guides(self):
+        for flags in ({}, {"guide": False}, {"guide": 1}):
+            with self.subTest(flags=flags):
+                turn = successful_turn({**OPENING, "guide": "问问苹果的价格"})
+                self.assertEqual(self.exchange(self.turn_request(**flags), turn), {"ok": True, "turn": OPENING})
+                body = json.loads(self.connections[0].request.call_args.kwargs["body"])
+                self.assertNotIn("guide", body["text"]["format"]["schema"]["properties"])
+                self.assertNotIn("guide:", body["instructions"])
 
     def test_confirmed_answer_and_prior_lines_are_the_only_dialogue(self):
         history = [
@@ -270,8 +309,8 @@ class TutorServiceTest(unittest.TestCase):
         history = [{"role": "assistant", "text": OPENING["zh"]}]
         for _ in range(4):
             history.extend([{"role": "user", "text": "多谢。"}, {"role": "assistant", "text": FOLLOWUP["zh"]}])
-        turn = {**FOLLOWUP, "phrase": "我叫李大明"}
-        actual = self.exchange(self.turn_request(history=history, answer="我叫李大明"), successful_turn(turn))
+        turn = {**FOLLOWUP, "phrase": "我叫李大明", "guide": "想想要买几个"}
+        actual = self.exchange(self.turn_request(guide=True, history=history, answer="我叫李大明"), successful_turn(turn))
         self.assertEqual(actual, {"ok": True, "turn": {**FOLLOWUP, "phrase": "", "done": True}})
 
     def test_local_validation_precedes_inference(self):

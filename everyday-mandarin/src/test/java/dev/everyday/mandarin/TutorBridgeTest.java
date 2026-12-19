@@ -32,7 +32,8 @@ class TutorBridgeTest {
         var history = new ArrayList<>(List.of(new TutorBridge.Message("assistant", "要几个？")));
         var context = new TutorBridge.Context("buy", "Market", "Buy two apples", "quantity", 0, "");
         var request = new TutorBridge.Request("turn", "saved", "model", context, history, "两个苹果");
-        var bridge = new TutorBridge(() -> startFixture("turn"), 5_000, 5_000);
+        String fixture = Immersion.guidance() ? "guided" : "turn";
+        var bridge = new TutorBridge(() -> startFixture(fixture), 5_000, 5_000);
 
         try {
             bridge.submit(request);
@@ -41,6 +42,7 @@ class TutorBridgeTest {
             assertTrue(reply.ok(), reply.error());
             assertEquals("还要别的吗？", reply.turn().zh());
             assertEquals("两个苹果", reply.turn().phrase());
+            assertEquals("", reply.turn().guide());
             assertFalse(bridge.busy());
             assertNull(bridge.poll());
         } finally {
@@ -104,6 +106,22 @@ class TutorBridgeTest {
                 "{\"ok\":false,\"error\":\"network\"}").error());
         assertEquals("invalid", TutorBridge.parseReply(command("status"),
                 "{\"ok\":false,\"error\":\"sensitive detail\"}").error());
+    }
+
+    @Test
+    void acceptsOnlyShortChineseGuidesWithoutLosingAnOtherwiseValidTurn() {
+        var context = new TutorBridge.Context("buy", "Market", "Buy two apples", "quantity", 0, "");
+        var request = new TutorBridge.Request("turn", "saved", "model", context, List.of(), "两个苹果");
+        String guided = TURN.replace("\"done\"", "\"guide\":\"还需要别的东西吗\",\"done\"");
+        assertEquals("还需要别的东西吗", TutorBridge.parseReply(request, guided).turn().guide());
+        assertEquals("", TutorBridge.parseReply(request, guided.replace("false", "true")).turn().guide());
+        for (String invalid : List.of("null", "[]", "true", "3", "\"price\"", "\"说\\n数量\"",
+                "\"买\\u202e几\"", "\"" + "你".repeat(17) + "\"")) {
+            String json = guided.replace("\"还需要别的东西吗\"", invalid);
+            assertEquals("", TutorBridge.parseReply(request, json).turn().guide());
+        }
+        assertEquals("invalid", TutorBridge.parseReply(request, guided.replace("\"note\"", "\"extra\"")).error());
+        assertEquals("invalid", TutorBridge.parseReply(request, guided.replace("false", "0")).error());
     }
 
     @Test
@@ -175,7 +193,10 @@ class TutorBridgeTest {
         public static void main(String[] args) throws Exception {
             String request = new String(System.in.readAllBytes(), StandardCharsets.UTF_8);
             switch (args[0]) {
-                case "turn" -> {
+                case "turn", "guided" -> {
+                    if (args[0].equals("guided") ? !request.contains("\"guide\":true") : request.contains("\"guide\"")) {
+                        System.exit(2);
+                    }
                     if (!request.contains("\"answer\":\"两个苹果\"")
                             || !request.contains("\"history\":[{\"role\":\"assistant\",\"text\":\"要几个？\"}]")) {
                         System.exit(2);
@@ -183,7 +204,8 @@ class TutorBridgeTest {
                     System.out.write(TURN.getBytes(StandardCharsets.UTF_8));
                 }
                 case "status" -> {
-                    if (!request.contains("\"context\":null") || !request.contains("\"action\":\"status\"")) {
+                    if (request.contains("\"guide\"") || !request.contains("\"context\":null")
+                            || !request.contains("\"action\":\"status\"")) {
                         System.exit(2);
                     }
                     System.out.write(STATUS.getBytes(StandardCharsets.UTF_8));
