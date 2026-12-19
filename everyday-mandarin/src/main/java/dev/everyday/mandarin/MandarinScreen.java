@@ -1,17 +1,19 @@
 package dev.everyday.mandarin;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.item.ItemStack;
+import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 
 public final class MandarinScreen extends Screen {
-    private enum Page { MENU, TURN, REPLY, PRACTICE, EXAMPLE }
+    private enum Page { MENU, TURN, HINTS, REPLY, PRACTICE, EXAMPLE, SPEAK_REPLY, SPEAK_EXAMPLE }
 
     private static final int PAPER = 0xfff4f0e2;
     private static final int JADE = 0xff8adfb9;
@@ -22,18 +24,30 @@ public final class MandarinScreen extends Screen {
 
     private final List<Lesson> lessons;
     private final int suggested;
+    private final ReviewBook progress;
+    private final SpeakingPractice microphone = new SpeakingPractice();
+    private final List<Integer> choiceOrder = new ArrayList<>();
     private Page page = Page.MENU;
+    private List<ReviewBook.Card> reviewQueue = List.of();
+    private int reviewIndex;
     private int scene;
     private int turn;
-    private int reply;
+    private int reply = -1;
+    private int hintLevel;
+    private boolean finishedReview;
+    private ButtonWidget reviewButton;
+    private int dueCount;
+    private long nextDueCheck;
+    private ButtonWidget recordButton;
     private int left;
     private int top;
     private int panelWidth;
 
-    public MandarinScreen(List<Lesson> lessons, int suggested) {
+    public MandarinScreen(List<Lesson> lessons, int suggested, ReviewBook progress) {
         super(Text.literal("Everyday Mandarin"));
         this.lessons = List.copyOf(lessons);
         this.suggested = suggested;
+        this.progress = progress;
     }
 
     @Override
@@ -48,44 +62,77 @@ public final class MandarinScreen extends Screen {
         top = (height - PANEL_HEIGHT) / 2;
         switch (page) {
             case MENU -> {
+                int cell = (panelWidth - 32) / 2;
                 for (int i = 0; i < lessons.size(); i++) {
                     int index = i;
-                    String label = lessons.get(i).title() + (i == suggested ? "  (suggested)" : "");
-                    button(42, 75 + i * 36, panelWidth - 56, 24, label, () -> start(index));
+                    Lesson lesson = lessons.get(i);
+                    ButtonWidget entry = button(14 + (i % 2) * (cell + 4) + 22,
+                            69 + (i / 2) * 26, cell - 22, 23, lesson.title(), () -> startScene(index));
+                    String nearby = i == suggested ? "\nSuggested by your recent activity" : "";
+                    entry.setTooltip(Tooltip.of(Text.literal(lesson.title() + nearby + "\n"
+                            + progress.learned(lesson) + " / " + lesson.turns().size() + " turns learned")));
                 }
-                button(panelWidth - 78, 183, 64, 18, "Close", this::close);
+                reviewButton = button(14, 181, panelWidth - 116, 22, "Review due", this::startReview);
+                refreshDueCount();
+                button(panelWidth - 96, 181, 82, 22, "Close", this::close);
             }
             case TURN -> {
-                List<Lesson.Line> choices = currentTurn().choices();
-                for (int i = 0; i < choices.size(); i++) {
-                    int index = i;
-                    Lesson.Line line = choices.get(i);
-                    ButtonWidget choice = button(14, 133 + i * 23, panelWidth - 28, 21, line.zh(), () -> {
-                        reply = index;
-                        show(Page.REPLY);
-                    });
-                    choice.setTooltip(Tooltip.of(Text.literal(line.py() + "\n" + line.en())));
+                audioButtons(currentTurn().speaker(), panelWidth - 180, 44);
+                button(panelWidth - 92, 44, 78, 17, "Reveal hints", () -> {
+                    hintLevel = 0;
+                    show(Page.HINTS);
+                });
+                for (int i = 0; i < choiceOrder.size(); i++) {
+                    int original = choiceOrder.get(i);
+                    Lesson.Line line = currentTurn().choices().get(original);
+                    ButtonWidget choice = button(14, 138 + i * 23, panelWidth - 28, 21,
+                            choiceLetter(i) + "   " + line.zh(), () -> choose(original));
+                    if (hintLevel < 2) {
+                        String hint = hintLevel == 0 ? line.py() + "\n" + line.en() : line.py();
+                        choice.setTooltip(Tooltip.of(Text.literal(hint)));
+                    }
                 }
             }
+            case HINTS -> button(14, 185, panelWidth - 28, 18, "Back to choices", () -> show(Page.TURN));
             case REPLY -> {
-                boolean correct = reply == currentTurn().correct();
-                String action = correct ? (turn + 1 == lesson().turns().size() ? "Speaking practice" : "Next turn") : "Try again";
-                button(14, 180, 96, 22, "Conversations", () -> show(Page.MENU));
-                button(panelWidth - 130, 180, 116, 22, action, () -> {
-                    if (correct) {
-                        turn++;
+                practiceButtons(selectedLine(), Page.SPEAK_REPLY);
+                button(14, 185, 98, 18, "Conversations", () -> show(Page.MENU));
+                String next = "Try again";
+                if (correct()) {
+                    if (!reviewQueue.isEmpty()) {
+                        next = reviewIndex + 1 == reviewQueue.size() ? "Finish review" : "Next review";
+                    } else {
+                        next = turn + 1 == lesson().turns().size() ? "Free practice" : "Next turn";
                     }
-                    show(turn == lesson().turns().size() ? Page.PRACTICE : Page.TURN);
-                });
+                }
+                button(panelWidth - 120, 185, 106, 18, next, this::advance);
             }
             case PRACTICE, EXAMPLE -> {
                 if (page == Page.PRACTICE) {
-                    button(14, 146, panelWidth - 28, 22, "Show an example", () -> show(Page.EXAMPLE));
+                    button(14, 158, panelWidth - 28, 20, "Show an example", () -> show(Page.EXAMPLE));
                 } else {
-                    button(14, 146, panelWidth - 28, 22, "Try without hints", () -> show(Page.PRACTICE));
+                    practiceButtons(lesson().example(), Page.SPEAK_EXAMPLE);
                 }
-                button(14, 178, 100, 24, "Replay scene", () -> start(scene));
-                button(panelWidth - 116, 178, 102, 24, "Conversations", () -> show(Page.MENU));
+                button(14, 185, 83, 18, "Replay scene", () -> startScene(scene));
+                if (page == Page.EXAMPLE) {
+                    int center = (panelWidth - 84) / 2;
+                    button(center, 185, 84, 18, "Hide example", () -> show(Page.PRACTICE));
+                }
+                button(panelWidth - 104, 185, 90, 18, "Conversations", () -> show(Page.MENU));
+            }
+            case SPEAK_REPLY, SPEAK_EXAMPLE -> {
+                recordButton = button(14, 185, panelWidth - 120, 18, "Start recording", () -> {
+                    if (microphone.recording()) {
+                        microphone.finish();
+                    } else if (!microphone.busy() && client.isWindowFocused()) {
+                        MandarinAudio.stop();
+                        microphone.start();
+                    }
+                    refreshRecordButton();
+                });
+                refreshRecordButton();
+                button(panelWidth - 100, 185, 86, 18, "Back",
+                        () -> show(page == Page.SPEAK_REPLY ? Page.REPLY : Page.EXAMPLE));
             }
         }
     }
@@ -95,13 +142,91 @@ public final class MandarinScreen extends Screen {
                 .dimensions(left + x, top + y, w, h).build());
     }
 
-    private void start(int index) {
+    private void audioButtons(Lesson.Line line, int x, int y) {
+        button(x, y, 40, 17, "Play", () -> MandarinAudio.play(line, false));
+        button(x + 43, y, 40, 17, "Slow", () -> MandarinAudio.play(line, true));
+    }
+
+    private void practiceButtons(Lesson.Line line, Page speakingPage) {
+        audioButtons(line, 14, 162);
+        button(103, 162, 85, 17, "Speak", () -> show(speakingPage));
+    }
+
+    private void startScene(int index) {
+        reviewQueue = List.of();
+        finishedReview = false;
         scene = index;
         turn = 0;
+        beginTurn();
+    }
+
+    private void refreshDueCount() {
+        long now = System.currentTimeMillis();
+        dueCount = progress.due(lessons, now).size();
+        reviewButton.setMessage(Text.literal("Review due (" + dueCount + ")"));
+        reviewButton.active = dueCount > 0;
+        nextDueCheck = now + 1000;
+    }
+
+    private void startReview() {
+        reviewQueue = List.copyOf(progress.due(lessons, System.currentTimeMillis()));
+        if (reviewQueue.isEmpty()) {
+            refreshDueCount();
+            return;
+        }
+        finishedReview = false;
+        reviewIndex = 0;
+        beginReviewCard();
+    }
+
+    private void beginReviewCard() {
+        ReviewBook.Card card = reviewQueue.get(reviewIndex);
+        scene = lessons.indexOf(card.lesson());
+        turn = card.turnIndex();
+        beginTurn();
+    }
+
+    private void beginTurn() {
+        reply = -1;
+        hintLevel = progress.level(lesson(), turn);
+        choiceOrder.clear();
+        for (int i = 0; i < currentTurn().choices().size(); i++) {
+            choiceOrder.add(i);
+        }
+        Collections.shuffle(choiceOrder);
         show(Page.TURN);
     }
 
+    private void choose(int index) {
+        if (reply == -1) {
+            progress.answer(lesson(), turn, index == currentTurn().correct(), System.currentTimeMillis());
+        }
+        reply = index;
+        show(Page.REPLY);
+    }
+
+    private void advance() {
+        if (!correct()) {
+            show(Page.TURN);
+        } else if (!reviewQueue.isEmpty()) {
+            if (++reviewIndex < reviewQueue.size()) {
+                beginReviewCard();
+            } else {
+                reviewQueue = List.of();
+                finishedReview = true;
+                show(Page.MENU);
+            }
+        } else if (turn + 1 < lesson().turns().size()) {
+            turn++;
+            beginTurn();
+        } else {
+            show(Page.PRACTICE);
+        }
+    }
+
     private void show(Page next) {
+        microphone.cancel();
+        MandarinAudio.stop();
         page = next;
         clearAndInit();
     }
@@ -112,6 +237,55 @@ public final class MandarinScreen extends Screen {
 
     private Lesson.Turn currentTurn() {
         return lesson().turns().get(turn);
+    }
+
+    private Lesson.Line selectedLine() {
+        return currentTurn().choices().get(reply);
+    }
+
+    private boolean correct() {
+        return reply == currentTurn().correct();
+    }
+
+    private static String choiceLetter(int position) {
+        return Character.toString('A' + position);
+    }
+
+    @Override
+    public void tick() {
+        if (page == Page.MENU && System.currentTimeMillis() >= nextDueCheck) {
+            refreshDueCount();
+        }
+        if (page == Page.SPEAK_REPLY || page == Page.SPEAK_EXAMPLE) {
+            if (!client.isWindowFocused() && (microphone.recording() || microphone.busy())) {
+                microphone.cancel();
+            }
+            refreshRecordButton();
+        }
+    }
+
+    private void refreshRecordButton() {
+        boolean recording = microphone.recording();
+        boolean busy = microphone.busy();
+        String label = recording ? "Stop recording" : busy ? "Please wait" : "Start recording";
+        if (!recordButton.getMessage().getString().equals(label)) {
+            recordButton.setMessage(Text.literal(label));
+        }
+        recordButton.active = recording || !busy;
+    }
+
+    @Override
+    public void close() {
+        microphone.cancel();
+        MandarinAudio.stop();
+        super.close();
+    }
+
+    @Override
+    public void removed() {
+        microphone.cancel();
+        MandarinAudio.stop();
+        super.removed();
     }
 
     @Override
@@ -126,59 +300,110 @@ public final class MandarinScreen extends Screen {
         ctx.fill(left + 1, top + 39, right - 1, top + 40, RULE);
         ctx.fill(left + 1, bottom - 20, right - 1, bottom - 1, 0xff101b19);
         text(ctx, "EVERYDAY MANDARIN", 14, 8, JADE);
-        large(ctx, page == Page.MENU ? "Choose a conversation" : lesson().title(), 14, 21, PAPER);
+        paragraph(ctx, page == Page.MENU ? "Choose a conversation" : lesson().title(),
+                14, 21, panelWidth - 28, 15, PAPER, 1.25f);
 
+        if (page == Page.TURN || page == Page.REPLY || page == Page.HINTS || page == Page.SPEAK_REPLY) {
+            String counter = reviewQueue.isEmpty() ? "Turn " + (turn + 1) + " / " + lesson().turns().size()
+                    : "Review " + (reviewIndex + 1) + " / " + reviewQueue.size();
+            text(ctx, counter, panelWidth - 14 - textRenderer.getWidth(counter), 8, GOLD);
+        }
         switch (page) {
-            case MENU -> {
-                wrapped(ctx, "Say your reply aloud before you click it.", 14, 52, panelWidth - 28, MUTED);
-                for (int i = 0; i < lessons.size(); i++) {
-                    int y = top + 75 + i * 36;
-                    ctx.fill(left + 14, y, left + 38, y + 24, 0xff31443b);
-                    ctx.drawItem(icon(lessons.get(i)), left + 18, y + 4);
+            case MENU -> drawMenu(ctx);
+            case TURN -> {
+                paragraph(ctx, speakerName(), 14, 48, panelWidth - 198, 10, JADE, 1);
+                line(ctx, currentTurn().speaker(), 64, 46, hintLevel);
+                paragraph(ctx, "Goal: " + currentTurn().goal(), 14, 113, panelWidth - 28, 21, GOLD, 1);
+            }
+            case HINTS -> {
+                hintRow(ctx, "Heard", currentTurn().speaker(), 45);
+                for (int i = 0; i < choiceOrder.size(); i++) {
+                    hintRow(ctx, choiceLetter(i), currentTurn().choices().get(choiceOrder.get(i)), 80 + i * 34);
                 }
             }
-            case TURN -> {
-                progress(ctx);
-                Lesson.Turn step = currentTurn();
-                int y = utterance(ctx, speakerName(), step.speaker());
-                text(ctx, "YOUR GOAL", 14, y + 4, GOLD);
-                wrapped(ctx, step.goal(), 14, y + 15, panelWidth - 28, PAPER);
-            }
             case REPLY -> {
-                progress(ctx);
-                Lesson.Turn step = currentTurn();
-                boolean correct = reply == step.correct();
-                int y = utterance(ctx, "YOU SAID", step.choices().get(reply));
-                text(ctx, correct ? "THAT FITS" : "TRY ANOTHER REPLY", 14, y + 7, correct ? JADE : GOLD);
-                wrapped(ctx, correct ? step.tip() : step.goal(), 14, y + 22, panelWidth - 28, PAPER);
+                text(ctx, speakerName(), 14, 44, JADE);
+                line(ctx, currentTurn().speaker(), 55, 33, 0);
+                text(ctx, "YOU SAID", 14, 90, JADE);
+                line(ctx, selectedLine(), 101, 33, 0);
+                String feedback = correct() ? "That fits! " + currentTurn().tip()
+                        : "Try another reply. " + currentTurn().goal();
+                paragraph(ctx, feedback, 14, 137, panelWidth - 28, 22, GOLD, 1);
             }
-            case EXAMPLE -> utterance(ctx, "ONE WAY TO SAY IT", lesson().example());
             case PRACTICE -> {
-                ctx.drawItem(icon(lesson()), right - 32, top + 16);
-                text(ctx, "SCENE COMPLETE", 14, 58, JADE);
-                large(ctx, "Say it out loud", 14, 78, PAPER);
-                wrapped(ctx, lesson().practice(), 14, 102, panelWidth - 28, PAPER);
+                ctx.drawItem(icon(lesson()).getDefaultStack(), right - 34, top + 48);
+                text(ctx, "SCENE COMPLETE", 14, 51, JADE);
+                paragraph(ctx, "Say it out loud", 14, 72, panelWidth - 28, 18, PAPER, 1.25f);
+                paragraph(ctx, lesson().practice(), 14, 100, panelWidth - 28, 53, PAPER, 1);
             }
+            case EXAMPLE -> {
+                text(ctx, "ONE WAY TO SAY IT", 14, 51, JADE);
+                line(ctx, lesson().example(), 72, 81, 0);
+            }
+            case SPEAK_REPLY, SPEAK_EXAMPLE -> drawSpeaking(ctx);
         }
-
-        text(ctx, "World stays live", 14, PANEL_HEIGHT - 14, MUTED);
-        String help = page == Page.TURN ? "Hover for hints  /  Esc to close" : "Esc to close";
-        text(ctx, help, panelWidth - 14 - textRenderer.getWidth(help), PANEL_HEIGHT - 14, MUTED);
+        String footer = progress.error();
+        if (footer == null) {
+            footer = page == Page.TURN && hintLevel < 2 ? "Hover or focus a reply for hints" : "World stays live";
+        }
+        paragraph(ctx, footer, 14, 214, panelWidth - 110, 10, MUTED, 1);
+        String esc = "Esc to close";
+        text(ctx, esc, panelWidth - 14 - textRenderer.getWidth(esc), 214, MUTED);
         super.render(ctx, mouseX, mouseY, delta);
     }
 
-    private int utterance(DrawContext ctx, String label, Lesson.Line line) {
-        text(ctx, label, 19, 47, JADE);
-        large(ctx, line.zh(), 19, 59, PAPER);
-        int y = wrapped(ctx, line.py(), 19, 75, panelWidth - 38, GOLD);
-        y = wrapped(ctx, line.en(), 19, y + 2, panelWidth - 38, MUTED);
-        ctx.fill(left + 12, top + 47, left + 14, top + y - 1, RULE);
-        return y;
+    private void drawMenu(DrawContext ctx) {
+        boolean nearby = suggested >= 0 && suggested < lessons.size();
+        String instruction = finishedReview ? "Review complete." : nearby ? "Try " + lessons.get(suggested).title()
+                : "Say your reply aloud before you choose it.";
+        paragraph(ctx, instruction, 14, 50, panelWidth - 28, 16, nearby || finishedReview ? GOLD : MUTED, 1);
+        int cell = (panelWidth - 32) / 2;
+        for (int i = 0; i < lessons.size(); i++) {
+            int x = left + 14 + (i % 2) * (cell + 4);
+            int y = top + 69 + (i / 2) * 26;
+            ctx.fill(x, y, x + 20, y + 23, 0xff31443b);
+            if (i == suggested) {
+                ctx.fill(x, y, x + 2, y + 23, GOLD);
+            }
+            ctx.drawItem(icon(lessons.get(i)).getDefaultStack(), x + 3, y + 3);
+        }
     }
 
-    private void progress(DrawContext ctx) {
-        String label = "Turn " + (turn + 1) + " / " + lesson().turns().size();
-        text(ctx, label, panelWidth - 14 - textRenderer.getWidth(label), 21, GOLD);
+    private void hintRow(DrawContext ctx, String label, Lesson.Line phrase, int y) {
+        text(ctx, label, 14, y, JADE);
+        String content = phrase.zh() + "   " + phrase.py() + "\n" + phrase.en();
+        paragraph(ctx, content, 45, y, panelWidth - 59, 31, PAPER, 1);
+        ctx.fill(left + 14, top + y + 32, left + panelWidth - 14, top + y + 33, RULE);
+    }
+
+    private void drawSpeaking(DrawContext ctx) {
+        Lesson.Line target = page == Page.SPEAK_REPLY ? selectedLine() : lesson().example();
+        text(ctx, "TARGET", 14, 46, JADE);
+        paragraph(ctx, target.zh(), 14, 60, panelWidth - 28, 26, PAPER, 1.25f);
+        ctx.fill(left + 14, top + 89, left + panelWidth - 14, top + 90, RULE);
+        text(ctx, "WHAT THE MICROPHONE HEARD", 14, 96, JADE);
+        String heard = microphone.transcript();
+        paragraph(ctx, heard.isEmpty() ? "Your transcript will appear here." : heard,
+                14, 111, panelWidth - 28, 32, heard.isEmpty() ? MUTED : PAPER, 1);
+        paragraph(ctx, "Local only. Up to 8 seconds. No audio saved.", 14, 148, panelWidth - 28, 13, MUTED, 1);
+        String status = microphone.status();
+        paragraph(ctx, status, 14, 165, panelWidth - 28, 17, GOLD, 1);
+    }
+
+    private void line(DrawContext ctx, Lesson.Line line, int y, int h, int level) {
+        int maxWidth = panelWidth - 38;
+        int zhHeight = h <= 46 ? 12 : 23;
+        paragraph(ctx, line.zh(), 19, y, maxWidth, zhHeight, PAPER, h <= 33 ? 1 : 1.2f);
+        int next = y + zhHeight;
+        if (level <= 1) {
+            int pyHeight = level == 0 ? (h - zhHeight) / 2 : h - zhHeight;
+            paragraph(ctx, line.py(), 19, next, maxWidth, pyHeight, GOLD, 1);
+            next += pyHeight;
+        }
+        if (level == 0) {
+            paragraph(ctx, line.en(), 19, next, maxWidth, y + h - next, MUTED, 1);
+        }
+        ctx.fill(left + 12, top + y, left + 14, top + (level == 2 ? y + zhHeight : y + h), RULE);
     }
 
     private String speakerName() {
@@ -186,16 +411,26 @@ public final class MandarinScreen extends Screen {
             case "market" -> "FRUIT SELLER";
             case "cafe" -> "COUNTER STAFF";
             case "directions" -> "PASSERBY";
+            case "farm" -> "FARMER";
+            case "kitchen" -> "FRIEND";
+            case "animals" -> "CAT OWNER";
+            case "furniture" -> "SHOP ASSISTANT";
+            case "building" -> "REPAIR SERVICE";
             default -> "SPEAKER";
         };
     }
 
-    private ItemStack icon(Lesson item) {
-        return switch (item.id()) {
-            case "market" -> Items.APPLE.getDefaultStack();
-            case "cafe" -> Items.BOWL.getDefaultStack();
-            case "directions" -> Items.COMPASS.getDefaultStack();
-            default -> Items.BOOK.getDefaultStack();
+    private static Item icon(Lesson lesson) {
+        return switch (lesson.id()) {
+            case "market" -> Items.APPLE;
+            case "cafe" -> Items.BOWL;
+            case "directions" -> Items.COMPASS;
+            case "farm" -> Items.WHEAT;
+            case "kitchen" -> Items.BREAD;
+            case "animals" -> Items.COD;
+            case "furniture" -> Items.OAK_STAIRS;
+            case "building" -> Items.BRICKS;
+            default -> Items.BOOK;
         };
     }
 
@@ -203,20 +438,21 @@ public final class MandarinScreen extends Screen {
         ctx.drawText(textRenderer, value, left + x, top + y, color, false);
     }
 
-    private void large(DrawContext ctx, String value, int x, int y, int color) {
+    private void paragraph(DrawContext ctx, String value, int x, int y, int w, int h, int color, float scale) {
+        List<OrderedText> lines = textRenderer.wrapLines(Text.literal(value), (int) (w / scale));
+        while (lines.size() * textRenderer.fontHeight * scale > h && scale > 0.55f) {
+            scale -= 0.05f;
+            lines = textRenderer.wrapLines(Text.literal(value), (int) (w / scale));
+        }
         var matrices = ctx.getMatrices();
         matrices.push();
         matrices.translate(left + x, top + y, 0);
-        matrices.scale(1.25f, 1.25f, 1);
-        ctx.drawText(textRenderer, value, 0, 0, color, false);
-        matrices.pop();
-    }
-
-    private int wrapped(DrawContext ctx, String value, int x, int y, int maxWidth, int color) {
-        for (OrderedText line : textRenderer.wrapLines(Text.literal(value), maxWidth)) {
-            ctx.drawText(textRenderer, line, left + x, top + y, color, false);
-            y += 10;
+        matrices.scale(scale, scale, 1);
+        int dy = 0;
+        for (OrderedText wrapped : lines) {
+            ctx.drawText(textRenderer, wrapped, 0, dy, color, false);
+            dy += textRenderer.fontHeight;
         }
-        return y;
+        matrices.pop();
     }
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "everyday_mandarin",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "Everyday Mandarin",
   "description": "Practice short Mandarin conversations during Minecraft play.",
   "environment": "client",

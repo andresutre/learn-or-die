@@ -132,9 +132,9 @@
         "goal": "Take your lunch away.",
         "choices": [
           {
-            "zh": "打包，谢谢。",
-            "py": "Dǎbāo, xièxie.",
-            "en": "To go, thanks."
+            "zh": "打包，谢谢您。",
+            "py": "Dǎbāo, xièxie nín.",
+            "en": "To go, thank you."
           },
           {
             "zh": "在这儿吃。",
@@ -152,8 +152,8 @@
       },
       {
         "speaker": {
-          "zh": "要放辣椒吗？",
-          "py": "Yào fàng làjiāo ma?",
+          "zh": "放不放辣椒？",
+          "py": "Fàng bu fàng làjiāo?",
           "en": "Would you like chili in it?"
         },
         "goal": "Ask for no chili at all.",
@@ -180,9 +180,9 @@
     ],
     "practice": "Order two servings of fried rice to go. This time ask for just a little chili.",
     "example": {
-      "zh": "来两份炒饭，少放点儿辣椒。打包，谢谢。",
-      "py": "Lái liǎng fèn chǎofàn, shǎo fàng diǎnr làjiāo. Dǎbāo, xièxie.",
-      "en": "Two orders of fried rice with just a little chili. To go, thanks."
+      "zh": "来两份炒饭，少放点辣椒。打包，谢谢您。",
+      "py": "Lái liǎng fèn chǎofàn, shǎo fàng diǎn làjiāo. Dǎbāo, xièxie nín.",
+      "en": "Two orders of fried rice with just a little chili. To go, thank you."
     }
   },
   {
@@ -222,7 +222,7 @@
           "py": "Dào lùkǒu wǎng zuǒ guǎi.",
           "en": "Turn left when you reach the intersection."
         },
-        "goal": "Check that you turn left at the intersection.",
+        "goal": "Confirm a left turn at the intersection.",
         "choices": [
           {
             "zh": "在路口往右拐，对吗？",
@@ -276,6 +276,471 @@
       "zh": "请问，公交车站怎么走？往右拐，对吗？",
       "py": "Qǐngwèn, gōngjiāochēzhàn zěnme zǒu? Wǎng yòu guǎi, duì ma?",
       "en": "Excuse me, how do I get to the bus stop? I turn right, correct?"
+    }
+  },
+  {
+    "id": "farm",
+    "title": "Growing tomatoes",
+    "turns": [
+      {
+        "speaker": {
+          "zh": "这块地种点什么？",
+          "py": "Zhè kuài dì zhòng diǎn shénme?",
+          "en": "What shall we grow here?"
+        },
+        "goal": "Suggest growing tomatoes.",
+        "choices": [
+          {
+            "zh": "种点黄瓜吧。",
+            "py": "Zhòng diǎn huángguā ba.",
+            "en": "Let's grow some cucumbers."
+          },
+          {
+            "zh": "种点西红柿吧。",
+            "py": "Zhòng diǎn xīhóngshì ba.",
+            "en": "Let's grow some tomatoes."
+          },
+          {
+            "zh": "先别种吧。",
+            "py": "Xiān bié zhòng ba.",
+            "en": "Let's hold off on planting."
+          }
+        ],
+        "correct": 1,
+        "tip": "End a suggestion with 吧 to invite the other person's opinion."
+      },
+      {
+        "speaker": {
+          "zh": "好的，要几棵苗？",
+          "py": "Hǎo de, yào jǐ kē miáo?",
+          "en": "Sure. How many seedlings do we need?"
+        },
+        "goal": "Ask for three seedlings.",
+        "choices": [
+          {
+            "zh": "三棵就够了。",
+            "py": "Sān kē jiù gòu le.",
+            "en": "Three seedlings will do."
+          },
+          {
+            "zh": "两棵就够了。",
+            "py": "Liǎng kē jiù gòu le.",
+            "en": "Two seedlings will do."
+          },
+          {
+            "zh": "五棵就够了。",
+            "py": "Wǔ kē jiù gòu le.",
+            "en": "Five seedlings will do."
+          }
+        ],
+        "correct": 0,
+        "tip": "Count individual plants with 棵. 就够了 means that amount is enough."
+      },
+      {
+        "speaker": {
+          "zh": "都种好了。谁来浇水？",
+          "py": "Dōu zhòng hǎo le. Shéi lái jiāoshuǐ?",
+          "en": "They're all planted. Who'll water them?"
+        },
+        "goal": "Offer to water them yourself.",
+        "choices": [
+          {
+            "zh": "明天再浇吧。",
+            "py": "Míngtiān zài jiāo ba.",
+            "en": "Let's water them tomorrow."
+          },
+          {
+            "zh": "你来浇吧。",
+            "py": "Nǐ lái jiāo ba.",
+            "en": "How about you water them?"
+          },
+          {
+            "zh": "我来浇吧。",
+            "py": "Wǒ lái jiāo ba.",
+            "en": "I'll water them."
+          }
+        ],
+        "correct": 2,
+        "tip": "Use 我来 before a verb to volunteer for a job."
+      }
+    ],
+    "practice": "Grow cucumbers instead. Say that two seedlings will do.",
+    "example": {
+      "zh": "种点黄瓜吧，两棵就够了。",
+      "py": "Zhòng diǎn huángguā ba, liǎng kē jiù gòu le.",
+      "en": "Let's grow some cucumbers. Two seedlings will do."
+    }
+  },
+  {
+    "id": "kitchen",
+    "title": "Making dinner",
+    "turns": [
+      {
+        "speaker": {
+          "zh": "晚上想吃什么？",
+          "py": "Wǎnshang xiǎng chī shénme?",
+          "en": "What would you like for dinner?"
+        },
+        "goal": "Suggest tomato and egg stir-fry.",
+        "choices": [
+          {
+            "zh": "做个蛋炒饭吧。",
+            "py": "Zuò ge dànchǎofàn ba.",
+            "en": "Let's make egg fried rice."
+          },
+          {
+            "zh": "煮面条吧。",
+            "py": "Zhǔ miàntiáo ba.",
+            "en": "Let's cook noodles."
+          },
+          {
+            "zh": "做个西红柿炒鸡蛋吧。",
+            "py": "Zuò ge xīhóngshì chǎo jīdàn ba.",
+            "en": "Let's make tomato and egg stir-fry."
+          }
+        ],
+        "correct": 2,
+        "tip": "做个 plus a dish name is a casual way to suggest making it."
+      },
+      {
+        "speaker": {
+          "zh": "好，打几个鸡蛋？",
+          "py": "Hǎo, dǎ jǐ ge jīdàn?",
+          "en": "Okay. How many eggs should I crack?"
+        },
+        "goal": "Ask your friend to crack two eggs.",
+        "choices": [
+          {
+            "zh": "打两个吧。",
+            "py": "Dǎ liǎng ge ba.",
+            "en": "Crack two."
+          },
+          {
+            "zh": "打三个吧。",
+            "py": "Dǎ sān ge ba.",
+            "en": "Crack three."
+          },
+          {
+            "zh": "先别打。",
+            "py": "Xiān bié dǎ.",
+            "en": "Hold off on cracking them."
+          }
+        ],
+        "correct": 0,
+        "tip": "Here 打 means to crack an egg. The noun can drop out of the reply."
+      },
+      {
+        "speaker": {
+          "zh": "鸡蛋打好了。你来切菜？",
+          "py": "Jīdàn dǎ hǎo le. Nǐ lái qiēcài?",
+          "en": "The eggs are cracked. Can you chop the vegetables?"
+        },
+        "goal": "Offer to cut the tomatoes.",
+        "choices": [
+          {
+            "zh": "我来洗碗吧。",
+            "py": "Wǒ lái xǐwǎn ba.",
+            "en": "I'll wash the dishes."
+          },
+          {
+            "zh": "我来切西红柿。",
+            "py": "Wǒ lái qiē xīhóngshì.",
+            "en": "I'll cut the tomatoes."
+          },
+          {
+            "zh": "你来切吧。",
+            "py": "Nǐ lái qiē ba.",
+            "en": "How about you do the chopping?"
+          }
+        ],
+        "correct": 1,
+        "tip": "切 means to cut. Name the ingredient after the verb."
+      }
+    ],
+    "practice": "Switch jobs. Offer to crack three eggs and ask your friend to cut the tomatoes.",
+    "example": {
+      "zh": "我来打三个鸡蛋，你来切西红柿吧。",
+      "py": "Wǒ lái dǎ sān ge jīdàn, nǐ lái qiē xīhóngshì ba.",
+      "en": "I'll crack three eggs. Can you cut the tomatoes?"
+    }
+  },
+  {
+    "id": "animals",
+    "title": "Feeding the cat",
+    "turns": [
+      {
+        "speaker": {
+          "zh": "明天能帮我喂猫吗？",
+          "py": "Míngtiān néng bāng wǒ wèi māo ma?",
+          "en": "Can you feed my cat tomorrow?"
+        },
+        "goal": "Agree and ask when to feed the cat.",
+        "choices": [
+          {
+            "zh": "行，猫粮在哪儿？",
+            "py": "Xíng, māoliáng zài nǎr?",
+            "en": "Sure. Where's the cat food?"
+          },
+          {
+            "zh": "行，几点喂？",
+            "py": "Xíng, jǐ diǎn wèi?",
+            "en": "Sure. What time should I feed the cat?"
+          },
+          {
+            "zh": "明天我没空。",
+            "py": "Míngtiān wǒ méi kòng.",
+            "en": "I'm busy tomorrow."
+          }
+        ],
+        "correct": 1,
+        "tip": "Use 几点 before an action to ask what time to do it."
+      },
+      {
+        "speaker": {
+          "zh": "早上八点喂就行。",
+          "py": "Zǎoshang bā diǎn wèi jiù xíng.",
+          "en": "Eight in the morning is fine."
+        },
+        "goal": "Ask how much cat food to give.",
+        "choices": [
+          {
+            "zh": "要换水吗？",
+            "py": "Yào huàn shuǐ ma?",
+            "en": "Should I change the water?"
+          },
+          {
+            "zh": "猫碗在哪儿？",
+            "py": "Māowǎn zài nǎr?",
+            "en": "Where's the cat's bowl?"
+          },
+          {
+            "zh": "喂多少猫粮？",
+            "py": "Wèi duōshao māoliáng?",
+            "en": "How much cat food should I give?"
+          }
+        ],
+        "correct": 2,
+        "tip": "Ask 多少 plus the food name when you need an amount."
+      },
+      {
+        "speaker": {
+          "zh": "半碗就行，水也得换。",
+          "py": "Bàn wǎn jiù xíng, shuǐ yě děi huàn.",
+          "en": "Half a bowl is fine. Change the water too."
+        },
+        "goal": "Confirm half a bowl and fresh water.",
+        "choices": [
+          {
+            "zh": "半碗猫粮，再换水。",
+            "py": "Bàn wǎn māoliáng, zài huàn shuǐ.",
+            "en": "Half a bowl of cat food, then fresh water."
+          },
+          {
+            "zh": "一碗猫粮，再换水。",
+            "py": "Yì wǎn māoliáng, zài huàn shuǐ.",
+            "en": "A bowl of cat food, then fresh water."
+          },
+          {
+            "zh": "半碗猫粮，不用换水。",
+            "py": "Bàn wǎn māoliáng, bú yòng huàn shuǐ.",
+            "en": "Half a bowl of cat food, no water change."
+          }
+        ],
+        "correct": 0,
+        "tip": "半碗 is half a bowl. Use 再 to introduce the next job."
+      }
+    ],
+    "practice": "The cat eats at six in the evening instead. Repeat the time and the half-bowl portion.",
+    "example": {
+      "zh": "晚上六点喂半碗猫粮。",
+      "py": "Wǎnshang liù diǎn wèi bàn wǎn māoliáng.",
+      "en": "Give the cat half a bowl of food at six in the evening."
+    }
+  },
+  {
+    "id": "furniture",
+    "title": "Buying a table",
+    "turns": [
+      {
+        "speaker": {
+          "zh": "您想看点什么家具？",
+          "py": "Nín xiǎng kàn diǎn shénme jiājù?",
+          "en": "What kind of furniture would you like to see?"
+        },
+        "goal": "Ask to see a small dining table.",
+        "choices": [
+          {
+            "zh": "我想看看小餐桌。",
+            "py": "Wǒ xiǎng kànkan xiǎo cānzhuō.",
+            "en": "I'd like to see a small dining table."
+          },
+          {
+            "zh": "我想看看小书桌。",
+            "py": "Wǒ xiǎng kànkan xiǎo shūzhuō.",
+            "en": "I'd like to see a small desk."
+          },
+          {
+            "zh": "我想看看椅子。",
+            "py": "Wǒ xiǎng kànkan yǐzi.",
+            "en": "I'd like to see some chairs."
+          }
+        ],
+        "correct": 0,
+        "tip": "餐桌 is a dining table. A 书桌 is a desk."
+      },
+      {
+        "speaker": {
+          "zh": "这张怎么样？",
+          "py": "Zhè zhāng zěnmeyàng?",
+          "en": "How about this one?"
+        },
+        "goal": "Find out how wide the table is.",
+        "choices": [
+          {
+            "zh": "这张多高？",
+            "py": "Zhè zhāng duō gāo?",
+            "en": "How tall is this one?"
+          },
+          {
+            "zh": "这张多宽？",
+            "py": "Zhè zhāng duō kuān?",
+            "en": "How wide is this one?"
+          },
+          {
+            "zh": "这张多长？",
+            "py": "Zhè zhāng duō cháng?",
+            "en": "How long is this one?"
+          }
+        ],
+        "correct": 1,
+        "tip": "Use 多宽 for width. 张 is the counter for a table."
+      },
+      {
+        "speaker": {
+          "zh": "八十厘米宽。大小合适吗？",
+          "py": "Bāshí límǐ kuān. Dàxiǎo héshì ma?",
+          "en": "Eighty centimeters wide. Is that the right size?"
+        },
+        "goal": "Say it fits and ask about home delivery.",
+        "choices": [
+          {
+            "zh": "有小一点儿的吗？",
+            "py": "Yǒu xiǎo yìdiǎnr de ma?",
+            "en": "Do you have a smaller one?"
+          },
+          {
+            "zh": "合适，我自己搬。",
+            "py": "Héshì, wǒ zìjǐ bān.",
+            "en": "It fits. I'll move it myself."
+          },
+          {
+            "zh": "合适，能送到家吗？",
+            "py": "Héshì, néng sòng dào jiā ma?",
+            "en": "It fits. Can you deliver it to my home?"
+          }
+        ],
+        "correct": 2,
+        "tip": "Ask 能送到家吗 to see whether a shop offers home delivery."
+      }
+    ],
+    "practice": "You need a desk instead. Ask to see a small one and find out how tall it is.",
+    "example": {
+      "zh": "我想看看小书桌。这张多高？",
+      "py": "Wǒ xiǎng kànkan xiǎo shūzhuō. Zhè zhāng duō gāo?",
+      "en": "I'd like to see a small desk. How tall is this one?"
+    }
+  },
+  {
+    "id": "building",
+    "title": "Booking a repair",
+    "turns": [
+      {
+        "speaker": {
+          "zh": "您好，哪儿需要修？",
+          "py": "Nín hǎo, nǎr xūyào xiū?",
+          "en": "Hello. What needs fixing?"
+        },
+        "goal": "Report a leaking kitchen tap.",
+        "choices": [
+          {
+            "zh": "卧室的门关不上。",
+            "py": "Wòshì de mén guān bu shàng.",
+            "en": "The bedroom door won't close."
+          },
+          {
+            "zh": "厨房的灯不亮了。",
+            "py": "Chúfáng de dēng bú liàng le.",
+            "en": "The kitchen light has stopped working."
+          },
+          {
+            "zh": "厨房的水龙头漏水。",
+            "py": "Chúfáng de shuǐlóngtóu lòushuǐ.",
+            "en": "The kitchen tap is leaking."
+          }
+        ],
+        "correct": 2,
+        "tip": "Use 漏水 for a leak. 水龙头 means tap or faucet."
+      },
+      {
+        "speaker": {
+          "zh": "我明天能过去，您几点在家？",
+          "py": "Wǒ míngtiān néng guòqù, nín jǐ diǎn zài jiā?",
+          "en": "I can come tomorrow. What time will you be home?"
+        },
+        "goal": "Say you'll be home at 3 p.m.",
+        "choices": [
+          {
+            "zh": "下午三点我在家。",
+            "py": "Xiàwǔ sān diǎn wǒ zài jiā.",
+            "en": "I'll be home at three in the afternoon."
+          },
+          {
+            "zh": "上午十点我在家。",
+            "py": "Shàngwǔ shí diǎn wǒ zài jiā.",
+            "en": "I'll be home at ten in the morning."
+          },
+          {
+            "zh": "我明天不在家。",
+            "py": "Wǒ míngtiān bú zài jiā.",
+            "en": "I won't be home tomorrow."
+          }
+        ],
+        "correct": 0,
+        "tip": "Put 上午 or 下午 before the hour to specify morning or afternoon."
+      },
+      {
+        "speaker": {
+          "zh": "好，我三点到。怎么联系您？",
+          "py": "Hǎo, wǒ sān diǎn dào. Zěnme liánxì nín?",
+          "en": "Okay, I'll be there at three. How can I reach you?"
+        },
+        "goal": "Ask for a phone call on arrival.",
+        "choices": [
+          {
+            "zh": "到了给我发个短信吧。",
+            "py": "Dào le gěi wǒ fā ge duǎnxìn ba.",
+            "en": "Text me when you arrive."
+          },
+          {
+            "zh": "到了给我打个电话吧。",
+            "py": "Dào le gěi wǒ dǎ ge diànhuà ba.",
+            "en": "Call me when you arrive."
+          },
+          {
+            "zh": "到了按门铃吧。",
+            "py": "Dào le àn ménlíng ba.",
+            "en": "Ring the doorbell when you arrive."
+          }
+        ],
+        "correct": 1,
+        "tip": "Start with 到了 to say what to do once someone arrives."
+      }
+    ],
+    "practice": "This time the kitchen light is out. Tell the repairer you'll be home at ten in the morning.",
+    "example": {
+      "zh": "厨房的灯不亮了。上午十点我在家。",
+      "py": "Chúfáng de dēng bú liàng le. Shàngwǔ shí diǎn wǒ zài jiā.",
+      "en": "The kitchen light is out. I'll be home at ten in the morning."
     }
   }
 ]

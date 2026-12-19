@@ -2,5 +2,7 @@
   "key.categories.everyday_mandarin": "Everyday Mandarin",
   "key.everyday_mandarin.open_lessons": "Open Mandarin Lessons",
   "message.everyday_mandarin.join": "Press %s for Mandarin lessons",
+  "message.everyday_mandarin.join_due_one": "Press %s for Mandarin lessons (1 reply due)",
+  "message.everyday_mandarin.join_due": "Press %s for Mandarin lessons (%s replies due)",
   "message.everyday_mandarin.suggestion": "Try %s (%s)"
 }
