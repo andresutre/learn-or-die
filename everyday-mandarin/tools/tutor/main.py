@@ -1,10 +1,13 @@
 import json
 import sys
 import unicodedata
+from contextlib import suppress
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+FAILURE_PATH = Path(__file__).resolve().with_name("last-failure.json")
 MAX_REQUEST_BYTES = 64 * 1024
 MAX_LINE_CHARS = 1000
 MAX_REPLIES = 5
@@ -151,14 +154,30 @@ def validated_turn(payload, reply_number, context):
     return {**turn, "focus": focus, "result": result, "done": done or reply_number == MAX_REPLIES}
 
 
+def failure_reply(action, reply_error, **diagnostic):
+    if action in ("models", "turn"):
+        temporary = None
+        with suppress(OSError):
+            try:
+                with NamedTemporaryFile(mode="w", encoding="utf-8", dir=FAILURE_PATH.parent, delete=False) as file:
+                    temporary = Path(file.name)
+                    json.dump(diagnostic, file)
+                temporary.replace(FAILURE_PATH)
+            finally:
+                if temporary is not None:
+                    temporary.unlink(missing_ok=True)
+    return {"ok": False, "error": reply_error}
+
+
 def handle(request):
     import auth
     import inference
 
     if not isinstance(request, dict):
         return {"ok": False, "error": "invalid"}
+    action = request.get("action")
     try:
-        action = bounded_text(request.get("action"), 8)
+        action = bounded_text(action, 8)
         account = bounded_text(request.get("account", ""), 128, required=False)
         auth_actions = {"status": auth.status, "login": auth.login, "logout": auth.logout, "dismiss": auth.dismiss}
         if action in auth_actions:
@@ -171,15 +190,19 @@ def handle(request):
             schema = response_schema(reply_number == 0, context["focus"])
             payload = inference.respond(account, model, INSTRUCTIONS, messages, schema)
             try:
-                return {"ok": True, "turn": validated_turn(payload, reply_number, context)}
+                turn = validated_turn(payload, reply_number, context)
             except ValueError:
-                return {"ok": False, "error": "unavailable"}
+                return failure_reply(action, "unavailable", stage="turn_validation", http_status=200)
+            with suppress(OSError):
+                FAILURE_PATH.unlink(missing_ok=True)
+            return {"ok": True, "turn": turn}
     except ValueError:
-        return {"ok": False, "error": "invalid"}
+        return failure_reply(action, "invalid", stage="request_validation")
     except auth.Problem as failure:
-        return {"ok": False, "error": failure.code if failure.code in AUTH_ERRORS else "unavailable"}
+        code = failure.code if failure.code in AUTH_ERRORS else "unavailable"
+        return failure_reply(action, code, stage="auth")
     except inference.Problem as failure:
-        return {"ok": False, "error": failure.code}
+        return failure_reply(action, failure.code, **failure.diagnostic)
     return {"ok": False, "error": "invalid"}
 
 
@@ -195,7 +218,8 @@ def main():
         try:
             reply = handle(request)
         except Exception:
-            reply = {"ok": False, "error": "unavailable"}
+            action = request.get("action") if isinstance(request, dict) else None
+            reply = failure_reply(action, "unavailable", stage="companion_exception")
     sys.stdout.buffer.write((json.dumps(reply) + "\n").encode("utf-8"))
 
 

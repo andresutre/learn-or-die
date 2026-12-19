@@ -63,6 +63,8 @@ Opening the tutor only checks local account status. Opening the model picker or 
 
 The mod keeps tutor progress in `config/everyday-mandarin-tutor.json` for the whole instance. It stores practice targets from a fixed phrase list, skill levels, mistake counts, schedules and the daily count. It does not save raw replies, recordings or conversation history. Different ChatGPT accounts in the same instance share the learner's progress. To start over, close Minecraft and move the tutor progress file elsewhere.
 
+If the tutor says “ChatGPT is unavailable,” check `minecraft/everyday-mandarin/tutor/last-failure.json`. The helper records the stage of the latest failed model lookup or conversation request. When available, it includes the HTTP status and recognized error codes, types and parameter names. It omits credentials, conversation text and server messages. A successful conversation turn clears the file.
+
 The Windows helper keeps credentials encrypted for your Windows user under `%LOCALAPPDATA%\EverydayMandarin`. Sign out in **Settings** before moving or deleting an installation. The helper attempts to revoke the session, clears the local tokens and keeps the account registration for future sign-in. If it cannot confirm revocation, disconnect the app in ChatGPT settings.
 
 ## Revisit difficult phrases

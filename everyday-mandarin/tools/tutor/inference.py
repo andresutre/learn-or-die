@@ -28,12 +28,37 @@ ERROR_CODES = {
     "invalid_token": "signin",
     "token_expired": "signin",
 }
+DIAGNOSTIC_FIELDS = {
+    "code": ERROR_CODES.keys() | {
+        "subscription_sharing_unsupported_capability", "invalid_request_error", "invalid_json_schema",
+        "invalid_type", "invalid_value", "unsupported_value", "unknown_parameter", "unsupported_parameter",
+        "missing_required_parameter", "server_error",
+    },
+    "type": {"invalid_request_error", "server_error", "rate_limit_error", "authentication_error", "permission_error"},
+    "param": {
+        "model", "input", "inputs", "input[0]", "input[0].role", "input[0].content", "input[0].type",
+        "input.role", "role", "roles", "instructions", "store", "stream", "tools", "tool_choice",
+        "text", "text.format", "text.format.type", "text.format.name", "text.format.strict", "text.format.schema",
+        "text.format.schema.properties", "text.format.schema.required", "text.format.schema.additionalProperties",
+    },
+}
 
 
 class Problem(Exception):
-    def __init__(self, code: str):
+    def __init__(self, code: str, stage: str, error=None, *, status=None):
         super().__init__(code)
         self.code = code
+        self.diagnostic = {"stage": stage}
+        if isinstance(error, dict):
+            for key, allowed in DIAGNOSTIC_FIELDS.items():
+                value = error.get(key)
+                if isinstance(value, str) and value in allowed:
+                    self.diagnostic[key] = value
+        self.set_status(status)
+
+    def set_status(self, status):
+        if type(status) is int and 100 <= status <= 599:
+            self.diagnostic["http_status"] = status
 
 
 def error_code(error, status=0):
@@ -72,31 +97,41 @@ def request(account, path, body, read):
         method, data = "POST", json.dumps(body).encode("utf-8")
         headers["Content-Type"] = "application/json"
 
+    status = None
     try:
         for attempt in range(2):
+            status = None
             with closing(http.client.HTTPSConnection(HOST, timeout=30)) as connection:
                 connection.request(method, path, body=data, headers=headers)
                 with closing(connection.getresponse()) as response:
-                    if response.status == 200:
+                    status = response.status
+                    if status == 200:
                         return read(response)
-                    error = error_code(http_error(response), response.status)
-                    if response.status != 401 or error != "signin" or attempt:
-                        raise Problem(error)
+                    error = http_error(response)
+                    code = error_code(error, status)
+                    if status != 401 or code != "signin" or attempt:
+                        raise Problem(code, "http", error)
 
             headers["Authorization"] = "Bearer " + auth.token(account, force=True)
+    except Problem as failure:
+        failure.set_status(status)
+        raise
     except TimeoutError:
-        raise Problem("timeout") from None
+        raise Problem("timeout", "transport", status=status) from None
     except (OSError, http.client.HTTPException):
-        raise Problem("network") from None
+        raise Problem("network", "transport", status=status) from None
 
 
 def read_catalog(response):
     raw = response.read(MAX_BODY_BYTES + 1)
     if len(raw) > MAX_BODY_BYTES:
-        raise Problem("unavailable")
-    catalog = json.loads(raw)
+        raise Problem("unavailable", "catalog")
+    try:
+        catalog = json.loads(raw)
+    except (ValueError, RecursionError):
+        raise Problem("unavailable", "catalog") from None
     if not isinstance(catalog, dict) or not isinstance(catalog.get("models"), list):
-        raise Problem("unavailable")
+        raise Problem("unavailable", "catalog")
     models = {}
     for entry in catalog["models"]:
         if not isinstance(entry, dict) or entry.get("visibility") != "list":
@@ -106,7 +141,7 @@ def read_catalog(response):
             if 0 < len(slug) <= 128 and 0 < len(label) <= 100 and slug.isprintable() and label.isprintable():
                 models.setdefault(slug, {"id": slug, "label": label})
     if not models:
-        raise Problem("model")
+        raise Problem("model", "catalog")
     return list(models.values())
 
 
@@ -114,7 +149,7 @@ def models(account):
     try:
         return request(account, "/v1/models", None, read_catalog)
     except (ValueError, RecursionError):
-        raise Problem("unavailable") from None
+        raise Problem("unavailable", "companion_exception") from None
 
 
 def events(response):
@@ -123,7 +158,7 @@ def events(response):
     while line := response.readline(MAX_LINE_BYTES + 1):
         remaining -= len(line)
         if remaining < 0 or len(line) > MAX_LINE_BYTES:
-            raise Problem("unavailable")
+            raise Problem("unavailable", "stream")
         line = line.rstrip(b"\r\n")
         if line.startswith(b"data:"):
             data.append(line[5:].removeprefix(b" "))
@@ -132,15 +167,18 @@ def events(response):
             data.clear()
             if payload == b"[DONE]":
                 return
-            event = json.loads(payload)
+            try:
+                event = json.loads(payload)
+            except (ValueError, RecursionError):
+                raise Problem("unavailable", "stream") from None
             if not isinstance(event, dict):
-                raise Problem("unavailable")
+                raise Problem("unavailable", "stream")
             yield event
 
 
 def read_output(response):
     if response.getheader("Content-Type", "").split(";", 1)[0].strip().lower() != "text/event-stream":
-        raise Problem("unavailable")
+        raise Problem("unavailable", "stream")
 
     parts = []
     size = 0
@@ -149,22 +187,24 @@ def read_output(response):
         if kind == "response.output_text.delta":
             delta = event.get("delta")
             if not isinstance(delta, str):
-                raise Problem("unavailable")
+                raise Problem("unavailable", "stream")
             size += len(delta)
             if size > MAX_TEXT_CHARS:
-                raise Problem("unavailable")
+                raise Problem("unavailable", "stream")
             parts.append(delta)
         elif kind == "response.completed":
             return "".join(parts)
         elif kind == "response.failed":
             result = event.get("response")
-            raise Problem(error_code(result.get("error") if isinstance(result, dict) else None))
+            error = result.get("error") if isinstance(result, dict) else None
+            raise Problem(error_code(error), "stream", error)
         elif kind == "error":
-            raise Problem(error_code(event.get("error", event)))
+            error = event.get("error", event)
+            raise Problem(error_code(error), "stream", error)
         elif kind == "response.incomplete":
-            raise Problem("unavailable")
+            raise Problem("unavailable", "stream")
 
-    raise Problem("network")
+    raise Problem("network", "stream")
 
 
 def respond(account, model, instructions, messages, schema):
@@ -173,6 +213,10 @@ def respond(account, model, instructions, messages, schema):
     body = {"model": model, "instructions": instructions, "input": messages, "store": False, "stream": True}
     body["text"] = {"format": {"type": "json_schema", "name": "mandarin_turn", "strict": True, "schema": schema}}
     try:
-        return json.loads(request(account, "/v1/responses", body, read_output))
+        output = request(account, "/v1/responses", body, read_output)
     except (ValueError, RecursionError):
-        raise Problem("unavailable") from None
+        raise Problem("unavailable", "companion_exception") from None
+    try:
+        return json.loads(output)
+    except (ValueError, RecursionError):
+        raise Problem("unavailable", "invalid_json", status=200) from None
