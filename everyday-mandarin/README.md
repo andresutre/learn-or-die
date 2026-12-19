@@ -8,14 +8,20 @@ Chinese characters use a [subset of Noto Sans SC Medium](src/main/resources/asse
 
 ## Learn while you play
 
-The client listens for changes in your surroundings. You can hear the morning weather after waking up, a reminder to pick a ripe crop or a suggestion to head home at dusk. There are also lines for starting a ride, walking, shopping, eating, cooking, farming, animals, furniture, building and rain. A short caption appears near the top of the screen. Keep playing if you want to skip it. The game never pauses, opens a quiz or counts an ignored line against you.
+Chop a log and the teacher says **我在砍树。** (*Wǒ zài kǎn shù*). It means “I'm chopping down a tree.” The caption pairs each Chinese word with its pinyin in the same color. Look for **我在** before the verb for an action in progress, the action in orange and the object in green. Press **Backslash** while the caption is visible to hear it slowly and see a tip. As the tutor moves to **Chinese first**, the English line disappears. **Chinese only** hides pinyin too.
+
+When a question is due, the teacher might follow up with **要我帮你搬木头吗？** (“Want me to help carry the wood?”). You can answer **好，谢谢你。** (“Yes, thanks.”). Press **Home → AI tutor → Teach this** to revisit the phrase, play it and read the tip offline. **Try it** reopens the question. To get personal feedback, type or choose a question or try your own sentence, then press **Ask**. This sends the lesson and your message to the connected tutor.
+
+The 24 actions include mining, digging, planting, harvesting and placing blocks. The mod waits for Minecraft to confirm the block change. In Homestead, right-clicking ripe carrots, potatoes or wheat also works when RightClickHarvest replants the crop. Custom crops and tools that bypass ordinary block updates may go unnoticed. A different action can play after four seconds on Normal, three on Often or ten on Calm. Repeating the same action waits for the full prompt interval. A new action leaves an open question alone.
+
+The client also listens for changes in your surroundings. You can hear the morning weather after waking up, a reminder to pick a ripe crop or a suggestion to head home at dusk. There are also lines for starting a ride, walking, shopping, eating, cooking, farming, animals, furniture, building and rain. A short caption appears near the top of the screen. Keep playing if you want to skip it. The game never pauses, opens a quiz or counts an ignored line against you.
 
 When a question comes up, the following controls work while you move.
 
 - **Insert** picks the first reply. **End** picks the second. A matching answer plays aloud. If you miss, the speaker asks again in simpler Chinese. Another miss plays a model reply.
 - **Backslash** replays the line slowly and shows Chinese with pinyin. Press it again for the English meaning.
 - To answer by voice, bind **Hold to speak · local Mandarin reply** under **Options > Controls > Key Binds > Everyday Mandarin**. It starts unbound. When the choices appear, hold your key, wait for 录音中, say the matching reply and release. A local recognizer checks the displayed wording, ignoring spaces and punctuation. It also understands requests such as 能再说一遍吗？ and 请说慢一点。 If it cannot match your words, try again or press a reply key. It never scores an unmatched transcript as a mistake.
-- **Home** opens the lessons. Select **刚才 · Practice this moment** to revisit a recent event. The same shortcut appears at the bottom of the tutor. You can rebind all four keyboard shortcuts in Controls.
+- **Home** opens the lessons. Select **刚才 · Practice this moment** to revisit a recent event. The tutor offers the same practice under **Try it** for a narrated action or **刚才** for other events. You can rebind all four keyboard shortcuts in Controls.
 
 If you heard a question, this shortcut replays it. After an observation, such as a change in the weather, it offers a question about that event. Choose a Chinese reply and listen to the example. **提示 Help** reveals pinyin and English. **再练 Again** lets you try again without affecting your score.
 
@@ -25,7 +31,7 @@ The client remembers one event for up to two minutes. For the first 30 seconds, 
 
 These are local conversations. Villagers still trade normally. Your answers do not change trades, appear in chat or go to a server. World prompts use packaged audio and never start ChatGPT or turn on the microphone by themselves. A screen, loss of focus or detected danger cancels the current prompt and any recording. Damage, attacks and nearby visible hostile mobs are some of the danger signals. The mod cannot anticipate every threat.
 
-**Home → 听力 Immersion → Settings → World prompts** changes the minimum interval. Normal allows a prompt every 45 seconds, Often every 20 and Calm every 90. Repeated situations wait longer. A prompt also needs a fresh activity, so you can go longer without hearing one. Choose **Listen only** for short observations without reply choices or **Off** to disable them. **World audio** controls sound separately. With audio off, questions appear in writing.
+**Home → 听力 Immersion → Settings → World prompts** sets the minimum interval for world prompts and follow-up questions. Normal allows a prompt every 45 seconds, Often every 20 and Calm every 90. Repeated situations wait longer. A prompt also needs a fresh activity, so you can go longer without hearing one. Choose **Listen only** for short observations without reply choices or **Off** to disable them. **Action captions** controls action narration and its questions. **Teacher portrait** toggles the character independently. **World audio** controls sound separately. With audio off, questions appear in writing.
 
 Your first answer to a question updates the listening schedule. A hint, a visible transcript or muted playback counts as assistance. An extra try after a miss is free. After you answer both beginner questions for a situation independently, a longer question becomes available. The next session can bring back missed phrases, and another situation can practice the same skill. The tutor's **Daily practice** can use a weak skill to choose a new roleplay after any pending tutor and lesson reviews. It receives the usual roleplay task, with no raw world events or recordings.
 
@@ -118,9 +124,9 @@ The mod keeps audio in memory and passes it to a local process. Offline speaking
 
 ## Build and install
 
-Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.8.0.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
+Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.9.0.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
 
-Offline lessons, reviews and both playback speeds work with the JAR alone. Run the tutor installer again when upgrading to 1.8.0. **Teach me** needs the updated helper. The installer also adds the English pronunciation dictionary if it is missing. To install or update the tutor, local transcription and local speech synthesis, use 64-bit Python 3.11 on Windows. Run this command from this directory, using the Minecraft folder that contains `mods`.
+Offline lessons, reviews and both playback speeds work with the JAR alone. If your tutor helper predates 1.8.0, rerun the installer for **Teach me** and **Teach this**. The installer also adds the English pronunciation dictionary if it is missing. To install or update the tutor, local transcription and local speech synthesis, use 64-bit Python 3.11 on Windows. Run this command from this directory, using the Minecraft folder that contains `mods`.
 
 ```powershell
 py -3.11 tools/install_tutor.py "C:\path\to\minecraft"
@@ -138,6 +144,8 @@ To uninstall, close the game and move the JAR out of `mods`. You can remove the 
 
 The original dialogues live in [lessons.json](src/main/resources/assets/everyday_mandarin/lessons.json). A review is tied to the scene ID and the exact correct Chinese reply. Changing either starts a new review for that turn.
 
+[actions.json](src/main/resources/assets/everyday_mandarin/actions.json) pairs each action with a sentence, a tip and a practice question. Use one space-separated syllable per Chinese character in the action line and keep the 我在 + verb + object pattern. To regenerate the original teacher portrait, run `node tools/teacher-sprite.mjs` with Node.js 24.
+
 The bundled audio uses [Kokoro Mandarin](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh). To add lines, unpack the [sherpa-onnx Kokoro model](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_1.tar.bz2) outside the source tree. In a separate Python 3.11 environment, run
 
 ```powershell
@@ -145,6 +153,6 @@ python -m pip install numpy==2.4.6 sherpa-onnx==2.0.4 soundfile==0.14.0 praat-pa
 python tools/generate_audio.py "C:\path\to\kokoro-int8-multi-lang-v1_1"
 ```
 
-The generator reads `lessons.json`, `ear.json`, `everyday.json`, `thoughts.json` and `world.json`, creates missing normal and slow clips and rebuilds the sound list. Pass `--refresh-tones` to regenerate the nine tone prompts or `--force` to replace all clips. Recheck the final syllable timing if you change the tone prompts or the voice. Listen to both speeds, remove unused recordings, update the answer checks and run the build again.
+The generator reads `lessons.json`, `ear.json`, `everyday.json`, `thoughts.json`, `world.json` and `actions.json`, creates missing normal and slow clips and rebuilds the sound list. Pass `--refresh-tones` to regenerate the nine tone prompts or `--force` to replace all clips. Recheck the final syllable timing if you change the tone prompts or the voice. Listen to both speeds, remove unused recordings, update the answer checks and run the build again.
 
 Everyday Mandarin is an independent client mod. It includes no Learn or Die code, recordings or lesson content.

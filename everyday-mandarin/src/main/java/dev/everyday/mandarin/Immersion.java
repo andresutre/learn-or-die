@@ -17,7 +17,8 @@ final class Immersion {
     record Situation(String name, List<String> goals, String challenge, Map<String, String> tasks) {}
     enum Setting {
         LISTEN("Listen first"), LABELS("Item names"), PINYIN("Item pinyin"), CUES("World audio"),
-        PACE("World prompts"), VOICE("Tutor voice"), GUIDANCE("提示  Hints after a pause");
+        PACE("World prompts"), VOICE("Tutor voice"), GUIDANCE("提示  Hints after a pause"),
+        ACTIONS("Action captions"), PORTRAIT("Teacher portrait");
         final String label;
         Setting(String label) { this.label = label; }
     }
@@ -48,6 +49,8 @@ final class Immersion {
         boolean pinyin;
         boolean cues = true;
         boolean guidance = true;
+        boolean actions = true;
+        boolean portrait = true;
         Pace pace = Pace.NORMAL;
         int speaker = -1;
     }
@@ -56,12 +59,14 @@ final class Immersion {
     private static Path file;
     private static PracticeLog practice;
     private static WorldDeck deck;
+    private static TutorPlan tutor;
     private static String error;
     private static boolean damaged;
 
     static void init() {
         Path config = FabricLoader.getInstance().getConfigDir();
         practice = PracticeLog.load(config.resolve("everyday-mandarin-practice.tsv"));
+        tutor = TutorPlan.load(config.resolve("everyday-mandarin-tutor.json"));
         deck = new WorldDeck(WorldCard.load(), practice, new java.util.Random());
         file = config.resolve("everyday-mandarin-immersion.json");
         if (Files.notExists(file)) return;
@@ -83,6 +88,11 @@ final class Immersion {
             case PINYIN -> prefs.pinyin = !prefs.pinyin;
             case CUES -> prefs.cues = !prefs.cues;
             case GUIDANCE -> prefs.guidance = !prefs.guidance;
+            case ACTIONS -> {
+                prefs.actions = !prefs.actions;
+                if (!prefs.actions && recentAction() != null) clearRecentEvent();
+            }
+            case PORTRAIT -> prefs.portrait = !prefs.portrait;
             case PACE -> {
                 prefs.pace = Pace.values()[(prefs.pace.ordinal() + 1) % Pace.values().length];
                 if (prefs.pace == Pace.OFF) clearRecentEvent();
@@ -107,6 +117,8 @@ final class Immersion {
             case PINYIN -> pinyin() ? "On" : "Shift";
             case CUES -> cues() ? "On" : "Off";
             case GUIDANCE -> guidance() ? "On" : "Off";
+            case ACTIONS -> actions() ? "On" : "Off";
+            case PORTRAIT -> portrait() ? "On" : "Off";
             case PACE -> prefs.pace.label;
             case VOICE -> speaker() == -1 ? "Rotate" : String.valueOf(SPEAKERS.indexOf(speaker()));
         };
@@ -120,11 +132,16 @@ final class Immersion {
     static boolean pinyin() { return prefs.pinyin; }
     static boolean cues() { return prefs.cues; }
     static boolean guidance() { return prefs.guidance; }
+    static boolean actions() { return prefs.actions; }
+    static boolean portrait() { return prefs.portrait; }
+    static TutorPlan tutor() { return tutor; }
     static int speaker() { return prefs.speaker; }
     static String error() { return error; }
     static Situation scene(String id) { return SCENES.get(id); }
     static Lesson.Line cue(String key) { return CUES.get(key); }
     static void observeEvent(WorldEvent event) { RECENT.observe(event, Util.getMeasuringTimeMs()); }
+    static void rememberAction(ActionLesson lesson) { RECENT.rememberAction(lesson, Util.getMeasuringTimeMs()); }
+    static ActionLesson recentAction() { return RECENT.actionAt(Util.getMeasuringTimeMs()); }
     static void rememberPrompt(WorldCard card) { RECENT.rememberPrompt(card, Util.getMeasuringTimeMs()); }
     static WorldCard recentPrompt() { return RECENT.promptAt(Util.getMeasuringTimeMs()); }
     static void clearRecentEvent() { RECENT.clear(); }

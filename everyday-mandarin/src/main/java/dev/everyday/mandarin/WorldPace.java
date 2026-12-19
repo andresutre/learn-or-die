@@ -1,6 +1,8 @@
 package dev.everyday.mandarin;
 
 import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
 
 final class WorldPace {
     private static final int TICKS_PER_SECOND = 20;
@@ -12,10 +14,40 @@ final class WorldPace {
     private record Pending(WorldEvent event, long expiresAt, boolean awaitingScreenClose) {}
 
     private final EnumMap<WorldEvent, Long> lastByEvent = new EnumMap<>(WorldEvent.class);
+    private final Map<String, Long> repeatAfter = new HashMap<>();
+    private long nextAction;
+    private long nextQuestion;
     private long now;
     private long lastPlayed;
     private long quietThrough;
     private Pending pending;
+
+    boolean narrate(String action, Immersion.Pace pace) {
+        if (pace == Immersion.Pace.OFF || now <= quietThrough || now < nextAction
+                || now < repeatAfter.getOrDefault(action, 0L)) return false;
+        int gap = switch (pace) {
+            case OFTEN -> 3;
+            case CALM -> 10;
+            default -> 4;
+        };
+        nextAction = now + gap * TICKS_PER_SECOND;
+        repeatAfter.put(action, now + pace.seconds * TICKS_PER_SECOND);
+        dismiss();
+        return true;
+    }
+
+    boolean followUp(Immersion.Pace pace) {
+        if (pace == Immersion.Pace.OFF || pace == Immersion.Pace.AMBIENT || now <= quietThrough
+                || now < nextQuestion) return false;
+        asked(pace);
+        lastPlayed = now;
+        dismiss();
+        return true;
+    }
+
+    void asked(Immersion.Pace pace) {
+        nextQuestion = now + pace.seconds * TICKS_PER_SECOND;
+    }
 
     WorldEvent tick(WorldEvent event, boolean danger, boolean available, boolean active, int gapSeconds) {
         now++;
@@ -65,6 +97,8 @@ final class WorldPace {
         now = 0;
         lastPlayed = 0;
         quietThrough = 0;
+        nextAction = nextQuestion = 0;
+        repeatAfter.clear();
         lastByEvent.clear();
     }
 

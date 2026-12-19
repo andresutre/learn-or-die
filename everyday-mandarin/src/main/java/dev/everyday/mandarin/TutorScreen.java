@@ -10,8 +10,8 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.tooltip.Tooltip;
@@ -56,7 +56,7 @@ final class TutorScreen extends Screen {
         }
     }
     private record Pending(Action action, String answer, Evidence evidence) {}
-    private record ChatView(int scroll, String status, String error) {}
+    private record TeachingOrigin(ActionLesson action, int scroll, String status, String error) {}
     private record Pick(String label, String detail, boolean selected, Runnable choose) {}
     private record Line(OrderedText text, int color, float scale) {}
 
@@ -98,11 +98,12 @@ final class TutorScreen extends Screen {
     private Pending pending;
     private Action homeRetry;
     private WorldEvent recentEvent;
+    private ActionLesson recentAction;
     private Turn turn;
     private TutorHint hint;
     private TeachingChat teaching;
     private String question = "";
-    private ChatView roleplay;
+    private TeachingOrigin origin;
     private boolean showMeaning;
     private int scene;
     private int pickPage;
@@ -132,7 +133,7 @@ final class TutorScreen extends Screen {
     private TextFieldWidget composer;
     private ButtonWidget sendButton;
     private ButtonWidget teachButton;
-    private ButtonWidget politeButton;
+    private ButtonWidget secondPreset;
     private ButtonWidget recordButton;
     private ButtonWidget playButton;
     private ButtonWidget slowButton;
@@ -149,7 +150,7 @@ final class TutorScreen extends Screen {
         boolean selected = suggested >= 0 && suggested < lessons.size();
         WorldEvent recent = Immersion.recentEvent();
         suggestedScene = selected ? lessons.get(suggested).id() : recent == null ? "" : recent.scene();
-        plan = TutorPlan.load(FabricLoader.getInstance().getConfigDir().resolve("everyday-mandarin-tutor.json"));
+        plan = Immersion.tutor();
         refreshContexts();
         if (selected) {
             for (int i = 1; i < contexts.size(); i++) {
@@ -174,7 +175,7 @@ final class TutorScreen extends Screen {
         composer = null;
         sendButton = null;
         teachButton = null;
-        politeButton = null;
+        secondPreset = null;
         recordButton = null;
         playButton = null;
         slowButton = null;
@@ -203,6 +204,7 @@ final class TutorScreen extends Screen {
 
     private void buildHome() {
         recentEvent = Immersion.recentEvent();
+        recentAction = Immersion.recentAction();
         button(panelWidth - 76, 12, 64, 21, "Settings", Style.PLAIN, () -> settings(Page.HOME))
                 .active = idle();
         int half = (contentWidth() - 6) / 2;
@@ -249,7 +251,19 @@ final class TutorScreen extends Screen {
             }).active = idle();
         }
         button(PAD, 207, 64, 16, "返回  Back", Style.PLAIN, this::close);
-        if (recentEvent != null) {
+        if (recentAction != null) {
+            int width = panelWidth - 188;
+            int teachWidth = (width - 4) * 3 / 5;
+            ButtonWidget recent = button(82, 207, teachWidth, 16, language("Teach this", "教这句"),
+                    Style.SELECTED, () -> openTeaching(recentAction));
+            recent.active = idle();
+            recent.setTooltip(Tooltip.of(Text.literal(recentAction.line().zh())));
+            ButtonWidget retry = button(86 + teachWidth, 207, width - teachWidth - 4, 16,
+                    language("Try it", "练一练"), Style.PLAIN, () -> LocalPracticeScreen.openWorld(this, client));
+            retry.active = idle();
+            retry.setTooltip(Tooltip.of(Text.literal(language(
+                    "Practice the question about this action offline.", "离线练习刚才的问题。"))));
+        } else if (recentEvent != null) {
             ButtonWidget recent = button(82, 207, panelWidth - 188, 16, "刚才 · " + recentEvent.title(),
                     Style.SELECTED, () -> LocalPracticeScreen.openWorld(this, client));
             recent.setTooltip(Tooltip.of(Text.literal("Offline practice for your recent world event.")));
@@ -291,7 +305,7 @@ final class TutorScreen extends Screen {
             button(PAD, 178, contentWidth(), 22, "Back to tutor", Style.PRIMARY, this::endSession);
         } else {
             teachButton = button(panelWidth - 171, 207, 65, 16, language("Teach me", "教教我"),
-                    Style.SELECTED, this::openTeaching);
+                    Style.SELECTED, () -> openTeaching(null));
             teachButton.setTooltip(Tooltip.of(Text.literal(language(
                     "Ask about this line or try a reply without using a turn.", "这句话怎么答？在这里提问或试一试，不占回合。"))));
             buildComposer("Type or paste your reply");
@@ -304,14 +318,26 @@ final class TutorScreen extends Screen {
         return plan.language().englishTask() ? english : chinese;
     }
 
-    private void openTeaching() {
-        hint.interrupt();
-        voice.stop();
-        heardPrompt |= voice.heard();
-        roleplay = new ChatView(chatScroll, status, error);
+    private void openTeaching(ActionLesson action) {
+        origin = new TeachingOrigin(action, chatScroll, status, error);
+        if (action == null) {
+            hint.interrupt();
+            voice.stop();
+            heardPrompt |= voice.heard();
+        } else {
+            resetActionLesson(action);
+            voice = new TutorVoice();
+        }
         chatScroll = 0;
         status = error = "";
         show(Page.TEACH);
+    }
+
+    private void resetActionLesson(ActionLesson action) {
+        teaching = new TeachingChat(action.line().zh());
+        question = "";
+        showMeaning = false;
+        chatScroll = 0;
     }
 
     private void leaveTeaching() {
@@ -321,33 +347,44 @@ final class TutorScreen extends Screen {
         }
         microphone.cancel();
         recordingAttempt = false;
-        if (teaching.latest() == null) heardPrompt |= voice.heard();
+        boolean fromHome = origin.action() != null;
+        if (fromHome) {
+            MandarinAudio.stop();
+            teaching = null;
+            question = "";
+        } else if (teaching.latest() == null) {
+            heardPrompt |= voice.heard();
+        }
         voice.close();
-        chatScroll = roleplay.scroll();
-        status = roleplay.status();
-        error = roleplay.error();
-        roleplay = null;
-        show(Page.CHAT);
+        chatScroll = origin.scroll();
+        status = fromHome && homeRetry == null ? "" : origin.status();
+        error = fromHome && homeRetry == null ? "" : origin.error();
+        origin = null;
+        show(fromHome ? Page.HOME : Page.CHAT);
     }
 
     private void buildTeaching() {
-        button(panelWidth - 91, 12, 79, 21, pending == null ? language("Back to chat", "返回对话")
+        ActionLesson action = origin.action();
+        String back = action == null ? language("Back to chat", "返回对话") : language("Back to tutor", "返回导师");
+        button(panelWidth - 91, 12, 79, 21, pending == null ? back
                 : language("Cancel", "取消"), Style.PLAIN, this::leaveTeaching);
+        boolean optionalMeaning = plan.language() == TutorLanguage.BILINGUAL || plan.language() == TutorLanguage.CHINESE_FIRST;
         if (teaching.latest() == null) {
             int half = (contentWidth() - 66) / 2;
-            teachButton = preset(20, half, language("How do I answer?", "我该怎么回答？"));
-            politeButton = preset(24 + half, half, language("A polite reply?", "怎么说更有礼貌？"));
-            playButton = button(panelWidth - 62, 46, 42, 18, language("Play", "播放"), Style.PLAIN,
-                    () -> playPrompt(false));
-        } else {
-            if (plan.language() == TutorLanguage.BILINGUAL || plan.language() == TutorLanguage.CHINESE_FIRST) {
-                button(20, 46, panelWidth - 168, 18, showMeaning ? language("Hide meaning", "隐藏拼音和翻译")
-                        : language("Show meaning", "显示拼音和翻译"), Style.PLAIN, () -> {
-                    showMeaning = !showMeaning;
-                    chatScroll = 0;
-                    clearAndInit();
-                });
+            if (action == null) {
+                teachButton = preset(20, half, language("How do I answer?", "我该怎么回答？"));
+                secondPreset = preset(24 + half, half, language("A polite reply?", "怎么说更有礼貌？"));
+            } else {
+                teachButton = preset(20, half, language("What does it mean?", "这句话是什么意思？"));
+                if (optionalMeaning) meaningButton(24 + half, half);
+                else secondPreset = preset(24 + half, half, language("How do I use it?", "这句话怎么用？"));
             }
+            playButton = button(panelWidth - 62, 46, 42, 18, language("Play", "播放"), Style.PLAIN, () -> {
+                if (action == null) playPrompt(false);
+                else MandarinAudio.play(action.line(), false);
+            });
+        } else {
+            if (optionalMeaning) meaningButton(20, panelWidth - 168);
             int audioLeft = panelWidth - 140;
             playButton = button(audioLeft, 46, 37, 18, language("Play", "播放"), Style.PLAIN,
                     () -> voice.play(teaching.latest().zh(), false));
@@ -357,8 +394,17 @@ final class TutorScreen extends Screen {
         }
         buildComposer(teaching.latest() == null ? language("Ask in English or Chinese", "用中文或英文提问")
                 : language("Try a reply or ask more", "试着回答，或继续提问"));
-        usage(panelWidth - 102, 207, 90);
+        if (action == null || connected() || limitReached()) usage(panelWidth - 102, 207, 90);
         refreshComposer();
+    }
+
+    private void meaningButton(int x, int w) {
+        button(x, 46, w, 18, showMeaning ? language("Hide meaning", "隐藏拼音和翻译")
+                : language("Show meaning", "显示拼音和翻译"), Style.PLAIN, () -> {
+            showMeaning = !showMeaning;
+            chatScroll = 0;
+            clearAndInit();
+        });
     }
 
     private ButtonWidget preset(int x, int w, String prompt) {
@@ -547,6 +593,7 @@ final class TutorScreen extends Screen {
     private void settings(Page returnTo) {
         settingsReturn = returnTo;
         accountChoice = activeAccount;
+        if (origin != null && origin.action() != null) MandarinAudio.stop();
         if (voice != null) {
             voice.stop();
         }
@@ -575,8 +622,14 @@ final class TutorScreen extends Screen {
     }
 
     private Context context() {
-        Context chosen = contexts.get(scene);
         int level = page == Page.TEACH ? plan.language().teachingLevel() : plan.language().level();
+        if (page == Page.TEACH && origin.action() != null) {
+            ActionLesson action = origin.action();
+            WorldEvent event = action.question().event();
+            return new Context(event.scene(), "The learner heard this action in Minecraft. " + action.line().en(),
+                    "Describe the same action in everyday Mandarin.", "description", level, "");
+        }
+        Context chosen = contexts.get(scene);
         return level == chosen.level() ? chosen : new Context(chosen.scene(), chosen.situation(), chosen.goal(),
                 chosen.focus(), level, chosen.review());
     }
@@ -677,16 +730,15 @@ final class TutorScreen extends Screen {
         if (composer != null) {
             boolean practice = page == Page.TEACH;
             boolean ready = idle() && !micBusy;
-            if (politeButton != null) {
-                teachButton.active = politeButton.active = ready && question.isBlank();
-            } else if (teachButton != null) {
-                teachButton.active = ready && connected();
+            if (teachButton != null) {
+                teachButton.active = ready && (practice ? question.isBlank() : connected());
+                if (secondPreset != null) secondPreset.active = teachButton.active;
             }
             Recovery.Action action = recovery();
             composer.setEditable(ready);
             sendButton.active = (connected() || action != Recovery.Action.NONE) ? canSend() : ready;
             sendButton.setMessage(Text.literal(switch (action) {
-                case NONE -> !connected() ? "Sign in" : practice ? language("Ask", "提问") : "Send";
+                case NONE -> !connected() ? language("Sign in", "登录") : practice ? language("Ask", "提问") : "Send";
                 case REPEAT -> "Repeat";
                 case SLOW -> "Slow";
                 case EXPLAIN -> "Explain";
@@ -719,6 +771,7 @@ final class TutorScreen extends Screen {
         pending = new Pending(action, answer, evidence);
         if (inference && !answer.isEmpty()) {
             voice.stop();
+            if (action == Action.TEACH && origin.action() != null) MandarinAudio.stop();
         }
         List<Message> messages = switch (action) {
             case TURN -> List.copyOf(history);
@@ -786,7 +839,8 @@ final class TutorScreen extends Screen {
                 reject(completed.action(), reply.error());
             }
             clearAndInit();
-        } else if (page == Page.HOME && recentEvent != Immersion.recentEvent()) {
+        } else if (page == Page.HOME && (recentEvent != Immersion.recentEvent()
+                || !Objects.equals(recentAction, Immersion.recentAction()))) {
             clearAndInit();
         } else if (page == Page.CHAT && immersion && mostRevealed == Reveal.HIDDEN && voice.unavailable()) {
             changeReveal(Reveal.CHINESE);
@@ -807,9 +861,13 @@ final class TutorScreen extends Screen {
                     model = "";
                     models = List.of();
                 }
-                if (!activeAccount.equals(previous) && !history.isEmpty()) {
-                    endSession();
-                    settingsReturn = Page.HOME;
+                if (!activeAccount.equals(previous)) {
+                    if (!history.isEmpty()) {
+                        endSession();
+                        settingsReturn = Page.HOME;
+                    } else if (!previous.isEmpty() && origin != null && origin.action() != null) {
+                        resetActionLesson(origin.action());
+                    }
                 }
                 if (reply.welcome()) {
                     welcomeReturn = page;
@@ -822,7 +880,7 @@ final class TutorScreen extends Screen {
             }
             case TURN -> acceptTurn(completed, reply.turn());
             case TEACH -> {
-                if (teaching.latest() == null) heardPrompt |= voice.heard();
+                if (origin.action() == null && teaching.latest() == null) heardPrompt |= voice.heard();
                 teaching.accept(completed.answer(), reply.teaching());
                 question = "";
                 chatScroll = 0;
@@ -927,7 +985,7 @@ final class TutorScreen extends Screen {
         pending = null;
         turn = null;
         teaching = null;
-        roleplay = null;
+        origin = null;
         question = "";
         hint = null;
         history.clear();
@@ -953,6 +1011,7 @@ final class TutorScreen extends Screen {
     private void stopAttempts() {
         cancelRequest();
         microphone.cancel();
+        if (origin != null && origin.action() != null) MandarinAudio.stop();
         if (voice != null) {
             voice.close();
         }
@@ -981,7 +1040,7 @@ final class TutorScreen extends Screen {
         boolean handled = super.mouseClicked(mouseX, mouseY, button);
         var focused = getFocused();
         if (focused != null && (!children().contains(focused)
-                || page == Page.TEACH && (focused == teachButton || focused == politeButton))) {
+                || page == Page.TEACH && (focused == teachButton || focused == secondPreset))) {
             setFocused(null);
             if (composer != null && idle()) setInitialFocus(composer);
         }
@@ -1014,7 +1073,7 @@ final class TutorScreen extends Screen {
     }
 
     private void scrollChat(int distance) {
-        if (distance != 0) hint.interrupt();
+        if (distance != 0 && hint != null) hint.interrupt();
         chatScroll = Math.max(0, Math.min(chatOverflow, chatScroll + distance));
     }
 
@@ -1034,7 +1093,8 @@ final class TutorScreen extends Screen {
             case HOME -> "Mandarin tutor";
             case SCENES -> "Choose a scene";
             case CHAT -> sceneName(context().scene());
-            case TEACH -> language("Teach me", "教教我") + " · " + sceneName(context().scene());
+            case TEACH -> origin.action() == null ? language("Teach me", "教教我") + " · " + sceneName(context().scene())
+                    : language("Your recent action", "刚才的动作") + " · " + origin.action().question().event().title();
             case SETTINGS -> "ChatGPT settings";
             case ACCOUNTS -> "Choose an account";
             case MODELS -> "Choose a model";
@@ -1139,7 +1199,17 @@ final class TutorScreen extends Screen {
 
     private List<Line> teachingLines() {
         List<Line> lines = new ArrayList<>();
+        TutorLanguage language = plan.language();
         var lesson = teaching.latest();
+        if (lesson == null && origin.action() != null) {
+            ActionLesson action = origin.action();
+            Lesson.Line line = action.line();
+            append(lines, line.zh(), PAPER, 1.36f);
+            if (language.englishTask() || showMeaning) append(lines, line.py(), GOLD, 1);
+            if (language == TutorLanguage.ENGLISH || showMeaning) append(lines, line.en(), MUTED, 1);
+            if (language.englishTask() || showMeaning) append(lines, action.tip(), JADE, 1);
+            return lines;
+        }
         if (lesson == null) {
             append(lines, taskLabel(), GOLD, 1);
             if (reveal.includes(Reveal.CHINESE)) append(lines, turn.zh(), PAPER, 1.24f);
@@ -1148,7 +1218,6 @@ final class TutorScreen extends Screen {
                     "试着回答，或者问问我这句话的意思。准备好后按「提问」。"), JADE, 1);
             return lines;
         }
-        TutorLanguage language = plan.language();
         append(lines, lesson.explanation(), PAPER, 1);
         if (language == TutorLanguage.ENGLISH) append(lines, lesson.en(), MUTED, 1);
         append(lines, lesson.zh(), PAPER, 1.36f);
@@ -1208,6 +1277,10 @@ final class TutorScreen extends Screen {
     private String defaultChatStatus() {
         if (page == Page.TEACH) {
             if (chatOverflow > 0) return language("Scroll for more · PgUp / PgDn", "滚动查看更多 · PgUp / PgDn");
+            if (origin.action() != null && teaching.latest() == null) {
+                return connected() ? language("Ask about the phrase or try saying it your way.", "问问这句话的用法，或试着用自己的话说。")
+                        : language("Sign in to ask a question or get feedback.", "登录后可以提问或请老师点评。");
+            }
             return teaching.latest() == null
                     ? language("An example counts as help, but costs no turn.", "看例句算作使用提示，不占回合。")
                     : language("Try it here or ask another question.", "试着回答，或继续提问。");

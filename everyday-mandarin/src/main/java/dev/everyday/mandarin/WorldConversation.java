@@ -1,5 +1,6 @@
 package dev.everyday.mandarin;
 
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.option.KeyBinding;
 
 import java.util.EnumMap;
@@ -11,6 +12,7 @@ final class WorldConversation {
     private final Random random = new Random();
     private final Control left, right, help, speak;
     private WorldTurn turn;
+    private ActionLesson action;
     private boolean capturing;
     private String status = "";
 
@@ -23,16 +25,32 @@ final class WorldConversation {
 
     boolean busy() { return turn != null; }
 
-    void begin(WorldEvent event) {
+    boolean canNarrate() {
+        return turn == null || turn.canYieldToAction();
+    }
+
+    void narrate(ActionLesson lesson) {
+        stop();
+        action = lesson;
+        Immersion.rememberAction(lesson);
+        turn = new WorldTurn(lesson.question().event(), lesson.line());
+        play(false);
+    }
+
+    private boolean canAnswer() {
+        return !left.binding.isUnbound() && !right.binding.isUnbound();
+    }
+
+    void begin(WorldEvent event, WorldPace pace) {
         int visit = visits.merge(event, 1, Integer::sum) - 1;
-        boolean listenOnly = Immersion.pace() == Immersion.Pace.AMBIENT
-                || left.binding.isUnbound() || right.binding.isUnbound();
+        boolean listenOnly = Immersion.pace() == Immersion.Pace.AMBIENT || !canAnswer();
         boolean question = switch (event) {
             case VILLAGER, TRADE -> true;
             case WAKE_CLEAR, WAKE_RAIN, RAIN, DUSK, HUNGRY, HARVEST, WALK -> visit % 2 == 1;
             default -> visit % 2 == 0;
         };
         if (question && !listenOnly) {
+            pace.asked(Immersion.pace());
             turn = new WorldTurn(Immersion.deck().next(event, System.currentTimeMillis()), random.nextBoolean());
             Immersion.rememberPrompt(turn.card);
         } else {
@@ -48,11 +66,12 @@ final class WorldConversation {
             MandarinAudio.stop();
             capturing = false;
             status = "";
+            action = null;
             turn = null;
         }
     }
 
-    void tick(boolean allowed) {
+    void tick(boolean allowed, WorldPace pace) {
         boolean chooseLeft = left.press();
         boolean chooseRight = right.press();
         boolean ask = help.press();
@@ -72,7 +91,13 @@ final class WorldConversation {
         }
         boolean quiet = Immersion.guidance() && !ask && !record && !chooseLeft && !chooseRight;
         if (!turn.advance(quiet)) {
-            stop();
+            if (action != null && turn.stage() == WorldTurn.Stage.THOUGHT && canAnswer()
+                    && pace.followUp(Immersion.pace())) {
+                turn = new WorldTurn(action.question(), random.nextBoolean());
+                play(false);
+            } else {
+                stop();
+            }
         } else if (ask) {
             help();
         } else if (turn.choicesVisible()) {
@@ -140,6 +165,20 @@ final class WorldConversation {
     private void play(boolean slow) {
         status = "";
         if (Immersion.cues()) MandarinAudio.play(turn.line(), slow);
+    }
+
+    void draw(DrawContext ctx) {
+        if (action != null && turn.stage() == WorldTurn.Stage.THOUGHT) {
+            TutorLanguage language = turn.help().manual() ? TutorLanguage.ENGLISH : Immersion.tutor().language();
+            ActionHud.draw(ctx, action, language, Immersion.portrait(), turn.age());
+            if (turn.help().manual()) {
+                WorldHud.draw(ctx, new WorldCaption(action.verb(), action.tip(), "", "", "", "",
+                        turn.ticks(), false));
+            }
+        } else {
+            WorldHud.draw(ctx, caption());
+            if (Immersion.portrait()) ActionHud.teacher(ctx, turn.age());
+        }
     }
 
     WorldCaption caption() {

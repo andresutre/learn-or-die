@@ -77,6 +77,16 @@ class WorldDeckTest {
     }
 
     @Test
+    void actionMistakesInformTheTutorWithoutAddingUnrelatedAmbientQuestions() {
+        PracticeLog log = PracticeLog.load(file());
+        WorldCard chop = ActionLesson.find("chop").question();
+        log.record(LISTEN, "world." + chop.id(), false, false, NOW);
+        WorldDeck deck = new WorldDeck(List.of(), log, new Random(0));
+        assertEquals(List.of(chop.skill()), deck.weakSkills(NOW + DAY));
+        assertNull(deck.next(chop.event(), NOW + DAY));
+    }
+
+    @Test
     void transfersAMissedSkillAndRetriesTheOriginalPromptAfterRestart() {
         PracticeLog log = PracticeLog.load(file());
         WorldDeck deck = deck(log);

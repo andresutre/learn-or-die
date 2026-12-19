@@ -7,6 +7,27 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 class RecentWorldEventTest {
     @Test
+    void keepsTheNarratedPhraseAndOfflineQuestionTogether() {
+        var recent = new RecentWorldEvent();
+        var wood = ActionLesson.find("chop");
+        var stone = ActionLesson.find("mine_stone");
+        recent.rememberAction(wood, 1000);
+        recent.observe(WorldEvent.WALK, 2000);
+        recent.observe(wood.question().event(), 3000);
+        assertEquals(wood, recent.actionAt(3100));
+        assertEquals(wood.question(), recent.promptAt(3100));
+        recent.rememberAction(stone, 6000);
+        assertEquals(stone, recent.actionAt(6000));
+        assertEquals(stone.question(), recent.promptAt(6000));
+        recent.observe(WorldEvent.RAIN, 37000);
+        assertNull(recent.actionAt(37000));
+        assertNull(recent.promptAt(37000));
+        recent.rememberAction(wood, 40000);
+        assertNull(recent.actionAt(160000));
+        assertNull(recent.promptAt(160000));
+    }
+
+    @Test
     void keepsTheSpokenCardUntilAnotherEventOrExpiry() {
         RecentWorldEvent recent = new RecentWorldEvent();
         WorldCard card = WorldCard.load().stream().filter(c -> c.event() == WorldEvent.TRADE).findFirst().orElseThrow();

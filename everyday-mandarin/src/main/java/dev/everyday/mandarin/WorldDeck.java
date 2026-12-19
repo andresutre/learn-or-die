@@ -18,15 +18,16 @@ final class WorldDeck {
 
     private final Map<WorldEvent, List<WorldCard>> byEvent = new EnumMap<>(WorldEvent.class);
     private final Map<WorldEvent, List<String>> shown = new EnumMap<>(WorldEvent.class);
-    private final List<WorldCard> cards;
+    private final List<WorldCard> reviewCards;
     private final PracticeLog log;
     private final Random random;
 
     WorldDeck(List<WorldCard> cards, PracticeLog log, Random random) {
-        this.cards = List.copyOf(cards);
+        reviewCards = new ArrayList<>(cards);
+        for (ActionLesson action : ActionLesson.load()) reviewCards.add(action.question());
         this.log = log;
         this.random = random;
-        for (WorldCard card : this.cards) {
+        for (WorldCard card : cards) {
             byEvent.computeIfAbsent(card.event(), event -> new ArrayList<>()).add(card);
         }
     }
@@ -72,7 +73,7 @@ final class WorldDeck {
 
     private Map<String, Integer> reviewCounts(long nowMillis) {
         Map<String, Integer> counts = new LinkedHashMap<>();
-        for (WorldCard card : cards) {
+        for (WorldCard card : reviewCards) {
             if (log.needsPractice(LISTEN, "world." + card.id(), nowMillis)) {
                 counts.merge(card.skill(), 1, Integer::sum);
             }

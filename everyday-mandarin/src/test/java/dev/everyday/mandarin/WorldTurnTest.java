@@ -46,6 +46,25 @@ class WorldTurnTest {
     }
 
     @Test
+    void actionsCanOnlyReplaceUnaidedObservations() {
+        var thought = new WorldTurn(WorldEvent.WALK, WorldTurn.thoughts(WorldEvent.WALK).get(0));
+        assertTrue(thought.canYieldToAction());
+        thought.explain();
+        assertFalse(thought.canYieldToAction());
+
+        var prompt = question();
+        assertFalse(prompt.canYieldToAction());
+        while (!prompt.choicesVisible()) assertTrue(prompt.advance(true));
+        assertFalse(prompt.canYieldToAction());
+        var log = PracticeLog.load(temp.resolve("log"));
+        prompt.answer(false, false, true, true, log, 1);
+        assertFalse(prompt.canYieldToAction());
+        while (!prompt.choicesVisible()) assertTrue(prompt.advance(true));
+        prompt.answer(true, false, true, true, log, 2);
+        assertFalse(prompt.canYieldToAction());
+    }
+
+    @Test
     void leavingOrIgnoringAnInvitationIsFreeAndNeverSavesAnything() {
         var log = PracticeLog.load(temp.resolve("log"));
         var turn = question();

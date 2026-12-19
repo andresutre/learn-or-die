@@ -24,6 +24,7 @@ final class WorldTurn {
     private Lesson.Line line;
     private Help help = Help.NONE;
     private int ticks;
+    private int age;
     private int delay;
     private int quietTicks;
 
@@ -50,6 +51,7 @@ final class WorldTurn {
         line = text;
         help = Help.NONE;
         ticks = asking() ? 320 : 115;
+        age = 0;
         delay = asking() ? 42 : 0;
     }
 
@@ -57,8 +59,10 @@ final class WorldTurn {
     Lesson.Line line() { return line; }
     Help help() { return help; }
     int ticks() { return ticks; }
+    int age() { return age; }
     boolean asking() { return stage == Stage.QUESTION || stage == Stage.RETRY; }
     boolean choicesVisible() { return asking() && delay == 0; }
+    boolean canYieldToAction() { return stage == Stage.THOUGHT && !help.manual(); }
 
     String displayDetail() {
         if (stage == Stage.QUESTION && help == Help.NONE && quietTicks >= 9 * 20) {
@@ -73,6 +77,7 @@ final class WorldTurn {
     }
 
     boolean advance(boolean quiet) {
+        age++;
         if (delay > 0) delay--;
         if (stage == Stage.QUESTION && help == Help.NONE) {
             quietTicks = quiet ? quietTicks + 1 : 0;

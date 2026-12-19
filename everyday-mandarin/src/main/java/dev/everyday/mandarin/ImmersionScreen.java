@@ -83,28 +83,31 @@ final class ImmersionScreen extends Screen {
                 });
             }
             case SETTINGS -> {
-                for (Immersion.Setting setting : Immersion.Setting.values()) {
-                    ButtonWidget control = button(14, 43 + setting.ordinal() * 21, w - 28,
-                            Immersion.label(setting), () -> {
-                                Immersion.cycle(setting);
-                                clearAndInit();
-                            });
-                    if (setting == Immersion.Setting.PACE) {
-                        control.setTooltip(Tooltip.of(Text.literal(
-                                "Minimum time between prompts. Listen only skips reply choices. Off hides all world prompts.")));
-                    }
-                    if (setting == Immersion.Setting.PINYIN) control.active = Immersion.labels();
-                    if (setting == Immersion.Setting.GUIDANCE) {
-                        control.setTooltip(Tooltip.of(Text.literal(
-                                "Show a Chinese clue if you pause. Waiting never sends a message.")));
-                    }
-                }
+                setting(14, 43, half, Immersion.Setting.ACTIONS).setTooltip(Tooltip.of(Text.literal(
+                        "Describe what you do in Chinese. Use the tutor language setting to fade translations.")));
+                setting(19 + half, 43, half, Immersion.Setting.PORTRAIT);
+                setting(14, 68, half, Immersion.Setting.LISTEN);
+                setting(19 + half, 68, half, Immersion.Setting.CUES);
+                setting(14, 93, half, Immersion.Setting.LABELS);
+                setting(19 + half, 93, half, Immersion.Setting.PINYIN).active = Immersion.labels();
+                setting(14, 118, w - 28, Immersion.Setting.PACE).setTooltip(Tooltip.of(Text.literal(
+                        "Time between questions. Action captions can appear sooner. Listen only skips questions. Off hides all world prompts.")));
+                setting(14, 143, w - 28, Immersion.Setting.VOICE);
+                setting(14, 168, w - 28, Immersion.Setting.GUIDANCE).setTooltip(Tooltip.of(Text.literal(
+                        "Show a Chinese clue if you pause. Waiting never sends a message.")));
             }
             case PROGRESS -> {}
         }
     }
 
     private Lesson.Line line() { return Immersion.cue(Recovery.PHRASES.get(phrase)); }
+
+    private ButtonWidget setting(int x, int y, int width, Immersion.Setting setting) {
+        return button(x, y, width, Immersion.label(setting), () -> {
+            Immersion.cycle(setting);
+            clearAndInit();
+        });
+    }
 
     private ButtonWidget button(int dx, int dy, int size, String label, Runnable action) {
         int height = page == Page.SETTINGS ? 19 : 21;
