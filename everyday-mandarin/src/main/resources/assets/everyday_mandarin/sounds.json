@@ -3628,5 +3628,95 @@
     "sounds": [
       "everyday_mandarin:voice/7feb4c431e2d370a_slow"
     ]
+  },
+  "voice/9f30dfe558df4bc5": {
+    "sounds": [
+      "everyday_mandarin:voice/9f30dfe558df4bc5"
+    ]
+  },
+  "voice/9f30dfe558df4bc5_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/9f30dfe558df4bc5_slow"
+    ]
+  },
+  "voice/c5ec583a02b41107": {
+    "sounds": [
+      "everyday_mandarin:voice/c5ec583a02b41107"
+    ]
+  },
+  "voice/c5ec583a02b41107_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/c5ec583a02b41107_slow"
+    ]
+  },
+  "voice/e73c2c5bacaee619": {
+    "sounds": [
+      "everyday_mandarin:voice/e73c2c5bacaee619"
+    ]
+  },
+  "voice/e73c2c5bacaee619_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/e73c2c5bacaee619_slow"
+    ]
+  },
+  "voice/2d154d55c958f793": {
+    "sounds": [
+      "everyday_mandarin:voice/2d154d55c958f793"
+    ]
+  },
+  "voice/2d154d55c958f793_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/2d154d55c958f793_slow"
+    ]
+  },
+  "voice/795dae50eb3dc907": {
+    "sounds": [
+      "everyday_mandarin:voice/795dae50eb3dc907"
+    ]
+  },
+  "voice/795dae50eb3dc907_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/795dae50eb3dc907_slow"
+    ]
+  },
+  "voice/143ea16e390e23d9": {
+    "sounds": [
+      "everyday_mandarin:voice/143ea16e390e23d9"
+    ]
+  },
+  "voice/143ea16e390e23d9_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/143ea16e390e23d9_slow"
+    ]
+  },
+  "voice/23e2818e23f945b1": {
+    "sounds": [
+      "everyday_mandarin:voice/23e2818e23f945b1"
+    ]
+  },
+  "voice/23e2818e23f945b1_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/23e2818e23f945b1_slow"
+    ]
+  },
+  "voice/42efb34af07df62f": {
+    "sounds": [
+      "everyday_mandarin:voice/42efb34af07df62f"
+    ]
+  },
+  "voice/42efb34af07df62f_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/42efb34af07df62f_slow"
+    ]
+  },
+  "voice/4f79aa238979679e": {
+    "sounds": [
+      "everyday_mandarin:voice/4f79aa238979679e"
+    ]
+  },
+  "voice/4f79aa238979679e_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/4f79aa238979679e_slow"
+    ]
   }
 }

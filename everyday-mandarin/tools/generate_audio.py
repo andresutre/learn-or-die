@@ -30,6 +30,9 @@ def lines(lessons):
     for card in json.loads((ASSETS / "world.json").read_text("utf-8")):
         for part in ("prompt", "answer", "simpler"):
             yield card[part]["zh"]
+    for dialogue in json.loads((ASSETS / "offline.json").read_text("utf-8")).values():
+        yield dialogue["question"]["zh"]
+        yield dialogue["answer"]["zh"]
 
 
 def voice(folder, lexicon):
@@ -88,6 +91,8 @@ def generate(model, force, refresh_tones=False):
     for card in json.loads((ASSETS / "world.json").read_text("utf-8")):
         for part in ("prompt", "simpler"):
             speakers[card[part]["zh"]] = 7 if card["event"] in ("VILLAGER", "TRADE") else 5
+    for dialogue in json.loads((ASSETS / "offline.json").read_text("utf-8")).values():
+        speakers.setdefault(dialogue["question"]["zh"], 5)
     folder = ASSETS / "sounds/voice"
     folder.mkdir(parents=True, exist_ok=True)
     sounds = {}

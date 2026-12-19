@@ -47,6 +47,10 @@ class MandarinAudioTest {
             assertVoice(events, card.simpler());
             assertVoice(events, card.answer());
         }
+        for (LocalPractice.Dialogue dialogue : LocalPractice.DIALOGUES.values()) {
+            assertVoice(events, dialogue.question());
+            assertVoice(events, dialogue.answer());
+        }
     }
 
     @Test
