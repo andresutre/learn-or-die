@@ -37,6 +37,21 @@ class TutorPlanTest {
     }
 
     @Test
+    void dailyPracticeUsesAnOutstandingWorldSkillWithoutSendingWorldDataOrReplacingDueTutorReviews() {
+        var plan = TutorPlan.load(file);
+        var task = plan.choices("kitchen", LESSONS, book, NOW, List.of("quantity")).get(0);
+        assertEquals("quantity", task.focus());
+        assertEquals("kitchen", task.scene());
+        assertEquals("", task.review());
+        assertEquals("Ask your friend to crack three eggs.", task.goal());
+        plan.record(task, turn("pass", "quantity", "我要两个"), NOW);
+        var other = plan.choices("farm", LESSONS, book, NOW, List.of("quantity", "directions"));
+        assertEquals("directions", other.get(0).focus());
+        plan.record(task, turn("retry", "quantity", "我要两个"), NOW);
+        assertEquals("quantity", plan.choices("market", LESSONS, book, NOW, List.of("price")).get(0).focus());
+    }
+
+    @Test
     void keepsManualSceneOrderWhenDailyChoiceChanges() {
         TutorPlan plan = TutorPlan.load(file);
         assertNull(plan.error());

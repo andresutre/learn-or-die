@@ -122,6 +122,16 @@ public final class PracticeLog {
         return new Totals(attempts, independent, helped);
     }
 
+    public synchronized Totals totals(Skill skill, String id) {
+        return entries.getOrDefault(new Key(skill, id), UNSEEN).totals();
+    }
+
+    public synchronized boolean needsPractice(Skill skill, String id, long nowMillis) {
+        Progress progress = entries.get(new Key(skill, id));
+        return skill == Skill.LISTEN && progress != null
+                && (progress.step() == 0 || progress.dueMillis() <= nowMillis);
+    }
+
     public synchronized List<String> select(List<String> availableIds, int count, long nowMillis, Random random) {
         if (count <= 0) {
             return List.of();

@@ -1,20 +1,35 @@
 # Everyday Mandarin
 
-Press **Home → 听力 Immersion → Daily mix** in a Minecraft world. When you hear 帮我拿个苹果。, picture the apple, say 好，给你。 and choose the apple. Try to answer before opening the transcript.
+Start playing Homestead. When you get hungry, listen for 我有点饿了。 Say what you want to do next, such as 我去做饭。 Look at a villager for a second and you can hear a question. Try answering aloud before the two Chinese replies appear.
 
 The mod uses simplified Chinese, tone-marked pinyin and English learning aids. All speech is in Mandarin. It runs on the client with Fabric and Fabric API for Minecraft Java 1.20.1. Homestead 2.0.2 includes both dependencies.
 
-## Practice in Homestead
+## Learn while you play
+
+The client listens for changes in your surroundings. You can hear the morning weather after waking up, a reminder to pick a ripe crop or a suggestion to head home at dusk. There are also lines for starting a ride, walking, shopping, eating, cooking, farming, animals, furniture, building and rain. A short caption appears near the top of the screen. Keep playing if you want to skip it. The game never pauses, opens a quiz or counts an ignored line against you.
+
+When a question comes up, the following controls work while you move.
+
+- **Insert** picks the first reply. **End** picks the second. A matching answer plays aloud. If you miss, the speaker asks again in simpler Chinese. Another miss plays a model reply.
+- **Backslash** replays the line slowly and shows Chinese with pinyin. Press it again for the English meaning.
+- To answer by voice, bind **Hold to speak · local Mandarin reply** under **Options > Controls > Key Binds > Everyday Mandarin**. It starts unbound. When the choices appear, hold your key, wait for 录音中, say the matching reply and release. A local recognizer checks the displayed wording, ignoring spaces and punctuation. It also understands requests such as 能再说一遍吗？ and 请说慢一点。 If it cannot match your words, try again or press a reply key. It never scores an unmatched transcript as a mistake.
+- **Home** opens the lessons with a suggestion based on recent activity. You can also rebind all four keyboard shortcuts in Controls.
+
+These are local conversations. Villagers still trade normally. Your answers do not change trades, appear in chat or go to a server. World prompts use packaged audio and never start ChatGPT or turn on the microphone by themselves. A screen, loss of focus or detected danger cancels the current prompt and any recording. Damage, attacks and nearby visible hostile mobs are some of the danger signals. The mod cannot anticipate every threat.
+
+**Home → 听力 Immersion → Settings → World prompts** changes the minimum interval. Normal allows a prompt every 45 seconds, Often every 20 and Calm every 90. Repeated situations wait longer. A prompt also needs a fresh activity, so you can go longer without hearing one. Choose **Listen only** for short observations without reply choices or **Off** to disable them. **World audio** controls sound separately. With audio off, questions appear in writing.
+
+Your first answer to a question updates the listening schedule. A hint, a visible transcript or muted playback counts as assistance. An extra try after a miss is free. After you answer both beginner questions for a situation independently, a longer question becomes available. The next session can bring back missed phrases, and another situation can practice the same skill. The tutor's **Daily practice** can use a weak skill to choose a new roleplay after any pending tutor and lesson reviews. It receives the usual roleplay task, with no raw world events or recordings.
+
+## Practice on demand
 
 1. Find a safe spot. The world keeps running while the screen is open. **Esc** closes it.
-2. Try five listening questions in **Daily mix**. Each round draws from 36 prompts about objects, numbers, times and tones. You can also pick one topic. In **Tones**, listen for the last syllable after 我说的是… and pick its tone. The synthetic training clips exaggerate the pitch changes.
+2. Press **Home → 听力 Immersion → Daily mix** for five listening questions. Each round draws from 36 prompts about objects, numbers, times and tones. You can also pick one topic. In **Tones**, listen for the last syllable after 我说的是… and pick its tone. The synthetic training clips exaggerate the pitch changes.
 3. Use **Replay** as often as you need. **Slow**, **Transcript** and **English** count as help. After answering, hover over **Prompt** for the meanings. Play the model reply and repeat it aloud. **Shadow → Record** lets you check what the local recognizer heard.
 4. Choose one of eight conversations on the **Home** screen. Listen and answer aloud before choosing **Show replies**. Use **Show words & meaning** for text and translation. After three turns, say the new request in **Free practice** before you open the example.
 5. Try **Immersion → Challenge** for a different real-life task each day. Say it once in the game and use it again away from the screen. **Explain** gives you the English instructions. **Try with AI tutor** starts the corresponding scene with its usual tutor goal.
 
 Hover over one of 139 supported items to see the Chinese name and a short everyday phrase. An apple shows 苹果 and 洗两个苹果。 Hold **Shift** for pinyin. The original item names stay visible. The vocabulary includes items from Farmer's Delight and Let's Do mods.
-
-Listen for a greeting when you join a world. Trading, eating, riding, farming, cooking, animals, furniture and building materials can each suggest a conversation once per connection. The short voice cues play only while the game has focus.
 
 In **Immersion → Settings**, turn off **Listen first** to return to reading mode. You can separately change **Item names**, **Item pinyin**, **World audio** and **Tutor voice**. The tutor rotates among three voices between conversations unless you pick a fixed voice. Rebind **Home** under **Options > Controls > Key Binds > Everyday Mandarin**.
 
@@ -66,7 +81,7 @@ The mod keeps audio in memory and passes it to a local process. Offline speaking
 
 ## Build and install
 
-Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.3.0.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
+Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.4.0.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
 
 Offline lessons, reviews and both playback speeds work with the JAR alone. To install or update the tutor, local transcription and local speech synthesis, use 64-bit Python 3.11 on Windows. Run this command from this directory, using the Minecraft folder that contains `mods`.
 
@@ -93,6 +108,6 @@ python -m pip install numpy==2.4.6 sherpa-onnx==2.0.4 soundfile==0.14.0 praat-pa
 python tools/generate_audio.py "C:\path\to\kokoro-int8-multi-lang-v1_1"
 ```
 
-The generator reads `lessons.json`, `ear.json` and `everyday.json`, creates missing normal and slow clips and rebuilds the sound list. Pass `--refresh-tones` to regenerate the nine tone prompts or `--force` to replace all clips. Recheck the final syllable timing if you change the tone prompts or the voice. Listen to both speeds, remove unused recordings, update the answer checks and run the build again.
+The generator reads `lessons.json`, `ear.json`, `everyday.json`, `thoughts.json` and `world.json`, creates missing normal and slow clips and rebuilds the sound list. Pass `--refresh-tones` to regenerate the nine tone prompts or `--force` to replace all clips. Recheck the final syllable timing if you change the tone prompts or the voice. Listen to both speeds, remove unused recordings, update the answer checks and run the build again.
 
 Everyday Mandarin is an independent client mod. It includes no Learn or Die code, recordings or lesson content.

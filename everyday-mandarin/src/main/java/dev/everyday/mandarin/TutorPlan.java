@@ -231,9 +231,16 @@ final class TutorPlan {
     }
 
     List<TutorBridge.Context> choices(String suggested, List<Lesson> lessons, ReviewBook book, long nowMillis) {
+        return choices(suggested, lessons, book, nowMillis, List.of());
+    }
+
+    List<TutorBridge.Context> choices(String suggested, List<Lesson> lessons, ReviewBook book, long nowMillis,
+                                      List<String> worldSkills) {
         Scene preferred = scene(suggested);
         List<TutorBridge.Context> choices = new ArrayList<>();
-        choices.add(daily(preferred, lessons, book, nowMillis));
+        Focus worldSkill = worldSkills.stream().map(Focus::find)
+                .filter(skill -> skill != null && !practiced(skill)).findFirst().orElse(null);
+        choices.add(daily(preferred, lessons, book, nowMillis, worldSkill));
         for (Scene scene : SCENES) {
             choices.add(context(scene, scene.first(), ""));
         }
@@ -305,7 +312,7 @@ final class TutorPlan {
         return error;
     }
 
-    private TutorBridge.Context daily(Scene preferred, List<Lesson> lessons, ReviewBook book, long now) {
+    private TutorBridge.Context daily(Scene preferred, List<Lesson> lessons, ReviewBook book, long now, Focus worldSkill) {
         var target = drills.values().stream()
                 .filter(row -> row.needsReview(now))
                 .min(Comparator.comparing((Progress row) -> !row.retry())
@@ -322,6 +329,16 @@ final class TutorPlan {
         }
         if (offline != null) {
             return offline;
+        }
+        if (worldSkill != null) {
+            if (preferred != null && preferred.goals().containsKey(worldSkill)) {
+                return context(preferred, worldSkill, "");
+            }
+            for (Scene scene : SCENES) {
+                if (scene.goals().containsKey(worldSkill)) {
+                    return context(scene, worldSkill, "");
+                }
+            }
         }
         if (preferred != null && !practiced(preferred.first())) {
             return context(preferred, preferred.first(), "");

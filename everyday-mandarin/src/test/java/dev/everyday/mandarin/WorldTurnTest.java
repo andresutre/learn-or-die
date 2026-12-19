@@ -1,0 +1,116 @@
+package dev.everyday.mandarin;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import static dev.everyday.mandarin.PracticeLog.Skill.LISTEN;
+import static dev.everyday.mandarin.PracticeLog.Skill.SPEAK;
+import static org.junit.jupiter.api.Assertions.*;
+
+class WorldTurnTest {
+    @TempDir Path temp;
+
+    @Test
+    void everySituationHasVoicedThoughtsAndEnoughQuestionsToAdvance() {
+        var ids = new HashSet<String>();
+        var lessons = Lesson.load();
+        for (WorldEvent event : WorldEvent.values()) {
+            assertTrue(lessons.stream().anyMatch(lesson -> lesson.id().equals(event.scene())));
+            assertTrue(WorldTurn.thoughts(event).size() >= 2);
+            WorldTurn thought = new WorldTurn(event, WorldTurn.thoughts(event).get(0));
+            assertFalse(thought.choicesVisible());
+            assertFalse(thought.matches(""));
+            var cards = WorldCard.load().stream().filter(c -> c.event() == event).toList();
+            assertEquals(2, cards.stream().filter(c -> c.level() == 0).count(), event.name());
+            assertEquals(1, cards.stream().filter(c -> c.level() == 1).count());
+            for (var card : cards) {
+                assertTrue(ids.add(card.id()));
+                assertTrue(card.id().matches("[a-z][a-z0-9_]{1,55}"));
+                assertTrue(Set.of("quantity", "ordering", "location", "time", "price", "requests",
+                        "description", "directions").contains(card.skill()));
+                assertNotEquals(card.prompt().zh(), card.simpler().zh());
+                assertNotEquals(card.answer().zh(), card.other());
+                for (var line : List.of(card.prompt(), card.simpler(), card.answer())) {
+                    assertTrue(line.zh().matches(".*\\p{IsHan}.*"));
+                    assertFalse(line.en().isBlank());
+                    assertFalse(line.py().isBlank());
+                }
+            }
+        }
+        assertEquals(WorldCard.load().size(), ids.size());
+    }
+
+    @Test
+    void leavingOrIgnoringAnInvitationIsFreeAndNeverSavesAnything() {
+        var log = PracticeLog.load(temp.resolve("log"));
+        var turn = question();
+        turn.answer(true, false, true, true, log, 1);
+        assertFalse(turn.choicesVisible());
+        for (int i = 0; i < 320; i++) turn.advance();
+        assertEquals(0, turn.ticks());
+        assertEquals(0, log.totals(LISTEN).attempts());
+    }
+
+    @Test
+    void aMissRephrasesAndModelsTheAnswerWithoutPenalizingTheRetry() {
+        var log = PracticeLog.load(temp.resolve("log"));
+        var turn = question();
+        waitForChoices(turn);
+        turn.answer(false, false, true, true, log, 1);
+        assertEquals(WorldTurn.Stage.RETRY, turn.stage());
+        assertEquals(turn.card.simpler(), turn.line());
+        waitForChoices(turn);
+        turn.answer(false, false, true, true, log, 2);
+        assertEquals(turn.card.answer(), turn.line());
+        assertEquals(WorldTurn.Stage.MODEL, turn.stage());
+        assertEquals(new PracticeLog.Totals(1, 0, 0), log.totals(LISTEN));
+        assertTrue(log.needsPractice(LISTEN, "world." + turn.card.id(), 3));
+    }
+
+    @Test
+    void hintsAndMutedOrVisibleQuestionsDoNotEarnIndependentCredit() {
+        var log = PracticeLog.load(temp.resolve("log"));
+        var turn = question();
+        turn.explain();
+        assertEquals(WorldTurn.Help.PINYIN, turn.help());
+        turn.explain();
+        assertEquals(WorldTurn.Help.MEANING, turn.help());
+        turn.answer(true, false, true, true, log, 1);
+        for (int mode = 0; mode < 3; mode++) {
+            var next = question();
+            waitForChoices(next);
+            next.answer(true, false, mode != 0, mode != 1, log, mode + 2);
+        }
+        assertEquals(new PracticeLog.Totals(4, 1, 3), log.totals(LISTEN));
+    }
+
+    @Test
+    void voiceAcceptsOnlyTheModeledLineAndTreatsReadingItAsGuided() {
+        var log = PracticeLog.load(temp.resolve("log"));
+        var turn = question();
+        waitForChoices(turn);
+        String reply = turn.card.answer().zh();
+        assertTrue(turn.matches(" " + reply.replace("。", " ") + "！"));
+        assertFalse(turn.matches("不" + reply));
+        assertFalse(turn.matches(turn.card.other()));
+        assertFalse(turn.matches(""));
+        turn.answer(true, true, true, true, log, 1);
+        assertEquals(new PracticeLog.Totals(1, 0, 1), log.totals(SPEAK));
+        assertEquals(WorldTurn.Stage.CORRECT, turn.stage());
+        assertFalse(turn.choicesVisible());
+    }
+
+    private WorldTurn question() {
+        return new WorldTurn(WorldCard.load().get(0), true);
+    }
+
+    private void waitForChoices(WorldTurn turn) {
+        for (int i = 0; i < 45; i++) assertTrue(turn.advance());
+        assertTrue(turn.choicesVisible());
+    }
+}

@@ -451,7 +451,8 @@ final class TutorScreen extends Screen {
     }
 
     private void refreshContexts() {
-        contexts = plan.choices(suggestedScene, lessons, progress, System.currentTimeMillis());
+        long now = System.currentTimeMillis();
+        contexts = plan.choices(suggestedScene, lessons, progress, now, Immersion.deck().weakSkills(now));
     }
 
     private Context context() {

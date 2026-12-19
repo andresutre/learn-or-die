@@ -84,11 +84,15 @@ final class ImmersionScreen extends Screen {
             }
             case SETTINGS -> {
                 for (Immersion.Setting setting : Immersion.Setting.values()) {
-                    ButtonWidget control = button(14, 47 + setting.ordinal() * 26, w - 28,
+                    ButtonWidget control = button(14, 44 + setting.ordinal() * 24, w - 28,
                             Immersion.label(setting), () -> {
                                 Immersion.cycle(setting);
                                 clearAndInit();
                             });
+                    if (setting == Immersion.Setting.PACE) {
+                        control.setTooltip(Tooltip.of(Text.literal(
+                                "Minimum time between prompts. Listen only skips reply choices. Off hides all world prompts.")));
+                    }
                     if (setting == Immersion.Setting.PINYIN) control.active = Immersion.labels();
                 }
             }
@@ -139,7 +143,7 @@ final class ImmersionScreen extends Screen {
                 note(ctx, "Listen before reading. Choose what you hear, then say the reply aloud.", MUTED);
             }
             case SETTINGS -> note(ctx, Immersion.error() != null ? Immersion.error()
-                    : "World audio plays short Mandarin cues. Hold Shift over an item for pinyin.", MUTED);
+                    : "Use the keys shown during play. Set a hold-to-speak key in Controls for local voice replies.", MUTED);
             case RESCUE -> {
                 label(ctx, (phrase + 1) + " / " + Recovery.PHRASES.size(), 14, 49, GOLD);
                 var matrices = ctx.getMatrices();

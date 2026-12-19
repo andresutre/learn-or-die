@@ -84,6 +84,10 @@ final class SpeakingPractice {
         }
     }
 
+    synchronized boolean opening() {
+        return active != null && active.phase == Phase.OPENING;
+    }
+
     synchronized boolean recording() {
         return active != null && (active.phase == Phase.OPENING || active.phase == Phase.RECORDING);
     }

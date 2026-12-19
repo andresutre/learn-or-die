@@ -15,9 +15,23 @@ import java.util.Map;
 final class Immersion {
     record Situation(String name, List<String> goals, String challenge, Map<String, String> tasks) {}
     enum Setting {
-        LISTEN("Listen first"), LABELS("Item names"), PINYIN("Item pinyin"), CUES("World audio"), VOICE("Tutor voice");
+        LISTEN("Listen first"), LABELS("Item names"), PINYIN("Item pinyin"), CUES("World audio"),
+        PACE("World prompts"), VOICE("Tutor voice");
         final String label;
         Setting(String label) { this.label = label; }
+    }
+
+    enum Pace {
+        NORMAL("Normal · 45s", 45), OFTEN("Often · 20s", 20), CALM("Calm · 90s", 90),
+        AMBIENT("Listen only", 45), OFF("Off", 0);
+
+        final String label;
+        final int seconds;
+
+        Pace(String label, int seconds) {
+            this.label = label;
+            this.seconds = seconds;
+        }
     }
 
     private static final Map<String, Situation> SCENES = Lesson.read("situations",
@@ -31,24 +45,27 @@ final class Immersion {
         boolean labels = true;
         boolean pinyin;
         boolean cues = true;
+        Pace pace = Pace.NORMAL;
         int speaker = -1;
     }
 
     private static Preferences prefs = new Preferences();
     private static Path file;
     private static PracticeLog practice;
+    private static WorldDeck deck;
     private static String error;
     private static boolean damaged;
 
     static void init() {
         Path config = FabricLoader.getInstance().getConfigDir();
         practice = PracticeLog.load(config.resolve("everyday-mandarin-practice.tsv"));
+        deck = new WorldDeck(WorldCard.load(), practice, new java.util.Random());
         file = config.resolve("everyday-mandarin-immersion.json");
         if (Files.notExists(file)) return;
         try {
             if (Files.size(file) > 4096) throw new IOException();
             Preferences loaded = JSON.fromJson(Files.readString(file), Preferences.class);
-            if (loaded == null || !SPEAKERS.contains(loaded.speaker)) throw new IOException();
+            if (loaded == null || loaded.pace == null || !SPEAKERS.contains(loaded.speaker)) throw new IOException();
             prefs = loaded;
         } catch (IOException | JsonParseException | SecurityException ex) {
             damaged = true;
@@ -62,6 +79,7 @@ final class Immersion {
             case LABELS -> prefs.labels = !prefs.labels;
             case PINYIN -> prefs.pinyin = !prefs.pinyin;
             case CUES -> prefs.cues = !prefs.cues;
+            case PACE -> prefs.pace = Pace.values()[(prefs.pace.ordinal() + 1) % Pace.values().length];
             case VOICE -> prefs.speaker = SPEAKERS.get((SPEAKERS.indexOf(prefs.speaker) + 1) % SPEAKERS.size());
         }
         if (damaged) return;
@@ -81,10 +99,13 @@ final class Immersion {
             case LABELS -> labels() ? "On" : "Off";
             case PINYIN -> pinyin() ? "On" : "Shift";
             case CUES -> cues() ? "On" : "Off";
+            case PACE -> prefs.pace.label;
             case VOICE -> speaker() == -1 ? "Rotate" : String.valueOf(SPEAKERS.indexOf(speaker()));
         };
     }
 
+    static Pace pace() { return prefs.pace; }
+    static WorldDeck deck() { return deck; }
     static PracticeLog log() { return practice; }
     static boolean enabled() { return prefs.listen; }
     static boolean labels() { return prefs.labels; }

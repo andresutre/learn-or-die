@@ -39,6 +39,14 @@ class MandarinAudioTest {
         for (var lesson : Lesson.load()) assertVoice(events, Immersion.cue(lesson.id()));
         for (var key : Recovery.PHRASES) assertVoice(events, Immersion.cue(key));
         for (var key : java.util.List.of("morning", "day", "night")) assertVoice(events, Immersion.cue(key));
+        for (WorldEvent event : WorldEvent.values()) {
+            for (var line : WorldTurn.thoughts(event)) assertVoice(events, line);
+        }
+        for (WorldCard card : WorldCard.load()) {
+            assertVoice(events, card.prompt());
+            assertVoice(events, card.simpler());
+            assertVoice(events, card.answer());
+        }
     }
 
     @Test
