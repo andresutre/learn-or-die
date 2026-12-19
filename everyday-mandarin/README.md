@@ -4,6 +4,8 @@ Start playing Homestead. When you get hungry, listen for 我有点饿了。 Say 
 
 The mod uses simplified Chinese, tone-marked pinyin and English learning aids. All speech is in Mandarin. It runs on the client with Fabric and Fabric API for Minecraft Java 1.20.1. Homestead 2.0.2 includes both dependencies.
 
+Chinese characters use a [subset of Noto Sans SC Medium](src/main/resources/assets/everyday_mandarin/font/PROVENANCE.md) wherever Minecraft uses its default font, including in other mods. English and pinyin keep their usual lettering. The JAR includes the font and its [SIL Open Font License](src/main/resources/assets/everyday_mandarin/font/OFL.txt).
+
 ## Learn while you play
 
 The client listens for changes in your surroundings. You can hear the morning weather after waking up, a reminder to pick a ripe crop or a suggestion to head home at dusk. There are also lines for starting a ride, walking, shopping, eating, cooking, farming, animals, furniture, building and rain. A short caption appears near the top of the screen. Keep playing if you want to skip it. The game never pauses, opens a quiz or counts an ignored line against you.
@@ -81,7 +83,7 @@ The mod keeps audio in memory and passes it to a local process. Offline speaking
 
 ## Build and install
 
-Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.4.0.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
+Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.4.1.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
 
 Offline lessons, reviews and both playback speeds work with the JAR alone. To install or update the tutor, local transcription and local speech synthesis, use 64-bit Python 3.11 on Windows. Run this command from this directory, using the Minecraft folder that contains `mods`.
 

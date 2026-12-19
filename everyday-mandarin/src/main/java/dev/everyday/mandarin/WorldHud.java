@@ -117,6 +117,6 @@ final class WorldHud {
     private static void drawChoice(DrawContext ctx, TextRenderer font, List<OrderedText> lines,
                                    int x, int y, int width, int height) {
         ctx.fill(x, y, x + width, y + height, CHOICE);
-        drawLines(ctx, font, lines, x + width / 2, y + GAP / 2, PAPER);
+        drawLines(ctx, font, lines, x + width / 2, y + GAP, PAPER);
     }
 }
