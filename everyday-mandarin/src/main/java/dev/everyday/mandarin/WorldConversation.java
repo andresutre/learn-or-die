@@ -70,7 +70,8 @@ final class WorldConversation {
             }
             return;
         }
-        if (!turn.advance()) {
+        boolean quiet = Immersion.guidance() && !ask && !record && !chooseLeft && !chooseRight;
+        if (!turn.advance(quiet)) {
             stop();
         } else if (ask) {
             help();
@@ -150,23 +151,18 @@ final class WorldConversation {
             case MODEL -> "可以这样说";
             default -> turn.event.title();
         };
-        String hint = help.binding.isUnbound() ? "" : help.label() + (turn.help() == WorldTurn.Help.NONE ? " 提示" : " 解释");
+        String hint = help.binding.isUnbound() ? "" : help.label() + (turn.help().manual() ? " 解释" : " 提示");
         if (show && !speak.binding.isUnbound()) hint += "  " + speak.label() + " 按住说";
         if (!status.isEmpty()) hint = status;
         if (capturing) {
             hint = microphone.opening() ? "准备录音…" : microphone.recording() ? "录音中 · 松开结束" : "识别中…";
         }
         String line = turn.line().zh();
-        String detail = switch (turn.help()) {
-            case PINYIN -> turn.line().py();
-            case MEANING -> turn.line().en();
-            case NONE -> "";
-        };
-        if (turn.asking() && turn.help() == WorldTurn.Help.NONE && Immersion.enabled() && Immersion.cues()
+        if (turn.asking() && !turn.help().manual() && Immersion.enabled() && Immersion.cues()
                 && (!turn.choicesVisible() || MandarinAudio.heard())) {
             line = turn.choicesVisible() ? "" : "听一听…";
         }
-        return new WorldCaption(heading, line, detail,
+        return new WorldCaption(heading, line, turn.displayDetail(),
                 show ? left.label() + " " + choice(true) : "",
                 show ? right.label() + " " + choice(false) : "",
                 hint, turn.ticks(), turn.stage() == WorldTurn.Stage.CORRECT);

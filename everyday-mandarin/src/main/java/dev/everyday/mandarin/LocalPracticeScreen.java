@@ -24,8 +24,7 @@ final class LocalPracticeScreen extends Screen {
     private final Screen parent;
     private final LocalPractice practice;
     private final ClientWorld sourceWorld;
-    private LocalPractice.Choice selection;
-    private boolean meaning;
+    private final LocalPractice.Round round = new LocalPractice.Round();
     private boolean opened;
     private int panelWidth;
     private int left;
@@ -65,15 +64,17 @@ final class LocalPracticeScreen extends Screen {
             MandarinAudio.play(practice.question(), false);
         }
 
-        int cell = selection == null ? (contentWidth() - 8) / 3 : (contentWidth() - 12) / 4;
+        int cell = round.selection() == null ? (contentWidth() - 8) / 3 : (contentWidth() - 12) / 4;
         button(PAD, 193, cell, "返回  Back", this::close);
-        button(PAD + cell + 4, 193, cell, "重听  Replay", () -> MandarinAudio.play(practice.question(), false))
-                .setTooltip(Tooltip.of(Text.literal("Replay the question")));
-        button(PAD + 2 * (cell + 4), 193, cell, meaning ? "隐藏  Hide" : "提示  Help", () -> {
-            meaning = !meaning;
+        button(PAD + cell + 4, 193, cell, "重听  Replay", () -> {
+            round.replay();
+            MandarinAudio.play(practice.question(), false);
+        }).setTooltip(Tooltip.of(Text.literal("Replay the question")));
+        button(PAD + 2 * (cell + 4), 193, cell, round.meaning() ? "隐藏  Hide" : "提示  Help", () -> {
+            round.toggleHelp();
             clearAndInit();
         });
-        if (selection == null) {
+        if (round.selection() == null) {
             for (int i = 0; i < practice.choices().size(); i++) {
                 LocalPractice.Choice choice = practice.choices().get(i);
                 button(PAD, 115 + i * 23, contentWidth(), choice.chinese(), () -> choose(choice));
@@ -81,8 +82,7 @@ final class LocalPracticeScreen extends Screen {
         } else {
             button(PAD + 3 * (cell + 4), 193, cell, "示范  Play", () -> MandarinAudio.play(practice.model(), false));
             button(panelWidth - PAD - 78, 10, 78, "再练  Again", () -> {
-                selection = null;
-                meaning = false;
+                round.again();
                 clearAndInit();
                 MandarinAudio.play(practice.question(), false);
             });
@@ -90,8 +90,7 @@ final class LocalPracticeScreen extends Screen {
     }
 
     private void choose(LocalPractice.Choice choice) {
-        if (selection == null) {
-            selection = choice;
+        if (round.choose(choice)) {
             clearAndInit();
             MandarinAudio.play(practice.model(), false);
         }
@@ -101,7 +100,9 @@ final class LocalPracticeScreen extends Screen {
     public void tick() {
         if (sourceWorld != null && (client.world != sourceWorld || Immersion.pace() == Immersion.Pace.OFF)) {
             close();
+            return;
         }
+        round.tick(client.isWindowFocused() && client.getOverlay() == null, Immersion.guidance());
     }
 
     @Override
@@ -128,9 +129,11 @@ final class LocalPracticeScreen extends Screen {
         line(ctx, practice.title(), PAD, 21, 17, PAPER, 1.25f);
 
         card(ctx, 45, 65);
-        line(ctx, "听一听  Listen and choose", PAD + 9, 51, 11, JADE, 1);
+        String instruction = round.hintVisible() && practice.hint() != null
+                ? "想一想 · " + practice.hint() : "听一听  Listen and choose";
+        line(ctx, instruction, PAD + 9, 51, 11, JADE, 1);
         line(ctx, practice.question().zh(), PAD + 9, 65, 16, PAPER, 1.22f);
-        if (meaning) {
+        if (round.meaning()) {
             line(ctx, practice.question().py(), PAD + 9, 82, 11, GOLD, 0.9f);
             line(ctx, practice.question().en(), PAD + 9, 94, 12, MUTED, 1);
         } else if (!practice.goal().isEmpty()) {
@@ -139,12 +142,13 @@ final class LocalPracticeScreen extends Screen {
             line(ctx, "Minecraft sound is muted.", PAD + 9, 84, 12, GOLD, 1);
         }
 
+        LocalPractice.Choice selection = round.selection();
         if (selection != null) {
             line(ctx, selection.fits() ? "答对了！  That fits." : "可以这样说  A fitting reply",
                     PAD, 116, 14, selection.fits() ? JADE : GOLD, 1);
             card(ctx, 132, 47);
             line(ctx, practice.model().zh(), PAD + 9, 138, 14, PAPER, 1.2f);
-            if (meaning || !Immersion.enabled()) {
+            if (round.meaning() || !Immersion.enabled()) {
                 line(ctx, practice.model().py(), PAD + 9, 151, 11, GOLD, 0.9f);
                 line(ctx, practice.model().en(), PAD + 9, 163, 13, MUTED, 1);
             } else {

@@ -8,15 +8,51 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-record LocalPractice(String title, Lesson.Line question, String goal, List<Choice> choices, Lesson.Line model) {
+record LocalPractice(String title, Lesson.Line question, String goal, String hint,
+                     List<Choice> choices, Lesson.Line model) {
     record Choice(String chinese, boolean fits) {}
     record Dialogue(String goal, Lesson.Line question, Lesson.Line answer, String other) {}
 
+    static final class Round {
+        private enum Help { WAITING, HINT, MEANING, HIDDEN }
+
+        private Choice selection;
+        private Help help = Help.WAITING;
+        private int quietTicks;
+
+        Choice selection() { return selection; }
+        boolean meaning() { return help == Help.MEANING; }
+        boolean hintVisible() { return selection == null && help == Help.HINT; }
+
+        void tick(boolean focused, boolean guidance) {
+            if (selection != null || help != Help.WAITING) return;
+            quietTicks = focused && guidance ? quietTicks + 1 : 0;
+            if (quietTicks == 12 * 20) help = Help.HINT;
+        }
+
+        void replay() { quietTicks = 0; }
+        void toggleHelp() { help = meaning() ? Help.HIDDEN : Help.MEANING; }
+
+        boolean choose(Choice choice) {
+            if (selection != null) return false;
+            selection = choice;
+            return true;
+        }
+
+        void again() {
+            selection = null;
+            help = Help.WAITING;
+            quietTicks = 0;
+        }
+    }
+
     static final Map<String, Dialogue> DIALOGUES = Map.copyOf(Lesson.read("offline",
             new TypeToken<Map<String, Dialogue>>() {}.getType()));
+    private static final Map<String, String> CLUES = Lesson.read("clues",
+            new TypeToken<Map<String, String>>() {}.getType());
 
     static LocalPractice world(WorldCard card, Random random) {
-        return new LocalPractice(card.event().title(), card.prompt(), "", shuffled(
+        return new LocalPractice(card.event().title(), card.prompt(), "", card.simpler().zh(), shuffled(
                 List.of(new Choice(card.answer().zh(), true), new Choice(card.other(), false)), random), card.answer());
     }
 
@@ -25,7 +61,8 @@ record LocalPractice(String title, Lesson.Line question, String goal, List<Choic
         Immersion.Situation situation = Immersion.scene(id);
         Dialogue dialogue = DIALOGUES.get(id);
         if (dialogue != null) {
-            return new LocalPractice(situation.name(), dialogue.question(), dialogue.goal(), shuffled(
+            return new LocalPractice(situation.name(), dialogue.question(), dialogue.goal(),
+                    CLUES.get(dialogue.question().zh()), shuffled(
                     List.of(new Choice(dialogue.answer().zh(), true), new Choice(dialogue.other(), false)), random),
                     dialogue.answer());
         }
@@ -41,8 +78,8 @@ record LocalPractice(String title, Lesson.Line question, String goal, List<Choic
             choices.add(new Choice(turn.choices().get(i).zh(), i == turn.correct()));
         }
         String goal = Immersion.enabled() ? situation.goals().get(lesson.turns().indexOf(turn)) : turn.goal();
-        return new LocalPractice(situation.name(), turn.speaker(), goal, shuffled(choices, random),
-                turn.choices().get(turn.correct()));
+        return new LocalPractice(situation.name(), turn.speaker(), goal, CLUES.get(turn.speaker().zh()),
+                shuffled(choices, random), turn.choices().get(turn.correct()));
     }
 
     private static List<Choice> shuffled(List<Choice> choices, Random random) {

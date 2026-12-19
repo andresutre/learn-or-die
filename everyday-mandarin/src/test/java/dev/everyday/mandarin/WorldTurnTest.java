@@ -51,9 +51,65 @@ class WorldTurnTest {
         var turn = question();
         turn.answer(true, false, true, true, log, 1);
         assertFalse(turn.choicesVisible());
-        for (int i = 0; i < 320; i++) turn.advance();
+        for (int i = 0; i < 320; i++) turn.advance(true);
         assertEquals(0, turn.ticks());
         assertEquals(0, log.totals(LISTEN).attempts());
+    }
+
+    @Test
+    void quietQuestionGetsOneWrittenRephraseAndKeepsItsDeadline() {
+        var turn = question();
+        for (int i = 0; i < 179; i++) assertTrue(turn.advance(true));
+        assertEquals("", turn.displayDetail());
+        for (int i = 179; i < 319; i++) {
+            assertTrue(turn.advance(true));
+            assertEquals(turn.card.simpler().zh(), turn.displayDetail());
+            assertEquals(turn.card.prompt(), turn.line());
+            assertTrue(turn.choicesVisible());
+        }
+        assertFalse(turn.advance(true));
+    }
+
+    @Test
+    void onlyADisplayedClueCountsAsAssistance() {
+        var log = PracticeLog.load(temp.resolve("log"));
+        var guided = question();
+        var independent = question();
+        for (int i = 0; i < 180; i++) {
+            guided.advance(true);
+            independent.advance(true);
+        }
+        assertEquals(guided.card.simpler().zh(), guided.displayDetail());
+        guided.answer(true, false, true, true, log, 1);
+        assertEquals("", guided.displayDetail());
+        assertEquals(new PracticeLog.Totals(1, 0, 1), log.totals(LISTEN));
+        independent.answer(true, false, true, true, log, 2);
+        assertEquals(new PracticeLog.Totals(2, 1, 1), log.totals(LISTEN));
+    }
+
+    @Test
+    void noClueWithGuidanceOffOrDuringARetry() {
+        var turn = question();
+        for (int i = 0; i < 200; i++) turn.advance(false);
+        assertEquals("", turn.displayDetail());
+        turn.answer(false, false, true, true, PracticeLog.load(temp.resolve("log")), 1);
+        for (int i = 0; i < 200; i++) turn.advance(true);
+        assertEquals(turn.card.simpler(), turn.line());
+        assertEquals("", turn.displayDetail());
+    }
+
+    @Test
+    void manualHelpKeepsBothStepsBeforeAndAfterTheClue() {
+        for (int wait : List.of(20, 180)) {
+            var turn = question();
+            for (int i = 0; i < wait; i++) turn.advance(true);
+            assertEquals(wait == 180 ? turn.card.simpler().zh() : "", turn.displayDetail());
+            turn.explain();
+            for (int i = 0; i < 185; i++) turn.advance(true);
+            assertEquals(turn.card.prompt().py(), turn.displayDetail());
+            turn.explain();
+            assertEquals(turn.card.prompt().en(), turn.displayDetail());
+        }
     }
 
     @Test
@@ -110,7 +166,7 @@ class WorldTurnTest {
     }
 
     private void waitForChoices(WorldTurn turn) {
-        for (int i = 0; i < 45; i++) assertTrue(turn.advance());
+        for (int i = 0; i < 45; i++) assertTrue(turn.advance(true));
         assertTrue(turn.choicesVisible());
     }
 }

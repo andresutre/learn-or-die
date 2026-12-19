@@ -7,7 +7,11 @@ import com.google.gson.reflect.TypeToken;
 
 final class WorldTurn {
     enum Stage { THOUGHT, QUESTION, RETRY, MODEL, CORRECT }
-    enum Help { NONE, PINYIN, MEANING }
+    enum Help {
+        NONE, HINT, PINYIN, MEANING;
+
+        boolean manual() { return this == PINYIN || this == MEANING; }
+    }
 
     private static final Pattern PUNCTUATION = Pattern.compile("[\\p{P}\\p{Z}\\s]");
     private static final Map<WorldEvent, List<Lesson.Line>> THOUGHTS = Lesson.read("thoughts",
@@ -21,6 +25,7 @@ final class WorldTurn {
     private Help help = Help.NONE;
     private int ticks;
     private int delay;
+    private int quietTicks;
 
     static List<Lesson.Line> thoughts(WorldEvent event) {
         return THOUGHTS.get(event);
@@ -55,8 +60,23 @@ final class WorldTurn {
     boolean asking() { return stage == Stage.QUESTION || stage == Stage.RETRY; }
     boolean choicesVisible() { return asking() && delay == 0; }
 
-    boolean advance() {
+    String displayDetail() {
+        if (stage == Stage.QUESTION && help == Help.NONE && quietTicks >= 9 * 20) {
+            help = Help.HINT;
+        }
+        return switch (help) {
+            case NONE -> "";
+            case HINT -> card.simpler().zh();
+            case PINYIN -> line.py();
+            case MEANING -> line.en();
+        };
+    }
+
+    boolean advance(boolean quiet) {
         if (delay > 0) delay--;
+        if (stage == Stage.QUESTION && help == Help.NONE) {
+            quietTicks = quiet ? quietTicks + 1 : 0;
+        }
         return --ticks > 0;
     }
 
@@ -65,7 +85,7 @@ final class WorldTurn {
     }
 
     void explain() {
-        help = help == Help.NONE ? Help.PINYIN : Help.MEANING;
+        help = help.manual() ? Help.MEANING : Help.PINYIN;
         delay = 0;
         extend();
     }
