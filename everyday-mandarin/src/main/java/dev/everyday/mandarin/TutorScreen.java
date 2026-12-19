@@ -1151,24 +1151,12 @@ final class TutorScreen extends Screen {
             text(ctx, progressLabel, 20, 51, complete() ? GOLD : JADE);
         }
         box(ctx, 19, 67, panelWidth - 19, 68, RULE);
-        List<Line> lines = page == Page.TEACH ? teachingLines() : chatLines();
-        int textHeight = lines.stream().mapToInt(this::lineHeight).sum();
-        int textTop = chatTextTop();
-        int visibleHeight = CHAT_TEXT_END - textTop;
-        chatOverflow = Math.max(0, textHeight - visibleHeight);
-        scrollChat(0);
-        ctx.enableScissor(left + 19, top + textTop, left + panelWidth - 18, top + CHAT_TEXT_END);
-        int y = textTop - chatScroll;
-        for (Line line : lines) {
-            scaled(ctx, line.text(), 20, y, line.scale(), line.color());
-            y += lineHeight(line);
-        }
-        ctx.disableScissor();
-        if (chatOverflow > 0) {
-            int thumb = Math.max(8, visibleHeight * visibleHeight / textHeight);
-            int position = textTop + (visibleHeight - thumb) * chatScroll / chatOverflow;
-            box(ctx, panelWidth - 17, textTop, panelWidth - 15, CHAT_TEXT_END, RULE);
-            box(ctx, panelWidth - 17, position, panelWidth - 15, position + thumb, JADE);
+        if (page == Page.TEACH && origin.action() != null && teaching.latest() == null) {
+            chatOverflow = chatScroll = 0;
+            WorldHud.study(ctx, origin.action(), plan.language(), showMeaning,
+                    left + panelWidth / 2, top + 86, client.inGameHud.getTicks());
+        } else {
+            drawTranscript(ctx);
         }
         String message = currentStatus();
         if (!microphone.status().isEmpty() && recordingAttempt) {
@@ -1197,19 +1185,32 @@ final class TutorScreen extends Screen {
         }
     }
 
+    private void drawTranscript(DrawContext ctx) {
+        List<Line> lines = page == Page.TEACH ? teachingLines() : chatLines();
+        int textHeight = lines.stream().mapToInt(this::lineHeight).sum();
+        int textTop = chatTextTop();
+        int visibleHeight = CHAT_TEXT_END - textTop;
+        chatOverflow = Math.max(0, textHeight - visibleHeight);
+        scrollChat(0);
+        ctx.enableScissor(left + 19, top + textTop, left + panelWidth - 18, top + CHAT_TEXT_END);
+        int y = textTop - chatScroll;
+        for (Line line : lines) {
+            scaled(ctx, line.text(), 20, y, line.scale(), line.color());
+            y += lineHeight(line);
+        }
+        ctx.disableScissor();
+        if (chatOverflow > 0) {
+            int thumb = Math.max(8, visibleHeight * visibleHeight / textHeight);
+            int position = textTop + (visibleHeight - thumb) * chatScroll / chatOverflow;
+            box(ctx, panelWidth - 17, textTop, panelWidth - 15, CHAT_TEXT_END, RULE);
+            box(ctx, panelWidth - 17, position, panelWidth - 15, position + thumb, JADE);
+        }
+    }
+
     private List<Line> teachingLines() {
         List<Line> lines = new ArrayList<>();
         TutorLanguage language = plan.language();
         var lesson = teaching.latest();
-        if (lesson == null && origin.action() != null) {
-            ActionLesson action = origin.action();
-            Lesson.Line line = action.line();
-            append(lines, line.zh(), PAPER, 1.36f);
-            if (language.englishTask() || showMeaning) append(lines, line.py(), GOLD, 1);
-            if (language == TutorLanguage.ENGLISH || showMeaning) append(lines, line.en(), MUTED, 1);
-            if (language.englishTask() || showMeaning) append(lines, action.tip(), JADE, 1);
-            return lines;
-        }
         if (lesson == null) {
             append(lines, taskLabel(), GOLD, 1);
             if (reveal.includes(Reveal.CHINESE)) append(lines, turn.zh(), PAPER, 1.24f);

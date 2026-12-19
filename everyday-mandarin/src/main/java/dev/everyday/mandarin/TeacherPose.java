@@ -13,16 +13,19 @@ record TeacherPose(int phase, Eyes eyes, int mouth) {
     static final int SHEET_HEIGHT = HEIGHT * PHASES / POSES_PER_ROW;
 
     static TeacherPose at(int ticks, WorldTurn turn, int mouth) {
-        Eyes eyes;
         if (turn.stage() == WorldTurn.Stage.CORRECT && turn.age() < 24) {
-            eyes = turn.age() >= 5 && turn.age() < 12 ? Eyes.WINK : Eyes.OPEN;
-        } else {
-            eyes = switch (ticks % 163) {
-                case 37, 40, 121, 124 -> Eyes.HALF;
-                case 38, 39, 122, 123 -> Eyes.CLOSED;
-                default -> Eyes.OPEN;
-            };
+            Eyes eyes = turn.age() >= 5 && turn.age() < 12 ? Eyes.WINK : Eyes.OPEN;
+            return new TeacherPose(ticks / 2 % PHASES, eyes, mouth);
         }
+        return speaking(ticks, mouth);
+    }
+
+    static TeacherPose speaking(int ticks, int mouth) {
+        Eyes eyes = switch (ticks % 163) {
+            case 37, 40, 121, 124 -> Eyes.HALF;
+            case 38, 39, 122, 123 -> Eyes.CLOSED;
+            default -> Eyes.OPEN;
+        };
         return new TeacherPose(ticks / 2 % PHASES, eyes, mouth);
     }
 

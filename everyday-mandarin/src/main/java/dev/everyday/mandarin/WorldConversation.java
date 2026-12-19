@@ -11,13 +11,15 @@ final class WorldConversation {
     private final SpeakingPractice microphone = new SpeakingPractice();
     private final Random random = new Random();
     private final Control left, right, help, speak;
+    private final KeyBinding menu;
     private WorldTurn turn;
     private ActionLesson action;
     private int portraitTicks;
     private boolean capturing;
     private String status = "";
 
-    WorldConversation(KeyBinding left, KeyBinding right, KeyBinding help, KeyBinding speak) {
+    WorldConversation(KeyBinding left, KeyBinding right, KeyBinding help, KeyBinding speak, KeyBinding menu) {
+        this.menu = menu;
         this.left = new Control(left);
         this.right = new Control(right);
         this.help = new Control(help);
@@ -148,10 +150,6 @@ final class WorldConversation {
             held = binding.isPressed();
             return fresh;
         }
-
-        String label() {
-            return "[" + binding.getBoundKeyLocalizedText().getString() + "]";
-        }
     }
 
     private void help() {
@@ -171,49 +169,28 @@ final class WorldConversation {
     }
 
     void draw(DrawContext ctx) {
-        if (action != null && turn.stage() == WorldTurn.Stage.THOUGHT) {
-            TutorLanguage language = turn.help().manual() ? TutorLanguage.ENGLISH : Immersion.tutor().language();
-            ActionHud.draw(ctx, action, language, Immersion.portrait());
-            if (turn.help().manual()) {
-                WorldHud.draw(ctx, new WorldCaption(action.verb(), action.tip(), "", "", "", "",
-                        turn.ticks(), false));
-            }
-        } else {
-            WorldHud.draw(ctx, caption());
-        }
-        if (Immersion.portrait()) ActionHud.teacher(ctx, TeacherPose.at(portraitTicks, turn, MandarinAudio.mouth()));
-    }
-
-    WorldCaption caption() {
-        if (turn == null) return null;
-        boolean show = turn.choicesVisible();
-        String heading = switch (turn.stage()) {
-            case RETRY -> "换个说法";
-            case CORRECT -> "说得好";
-            case MODEL -> "可以这样说";
-            default -> turn.event.title();
-        };
-        String hint = help.binding.isUnbound() ? "" : help.label() + (turn.help().manual() ? " 解释" : " 提示");
-        if (show && !speak.binding.isUnbound()) hint += "  " + speak.label() + " 按住说";
-        if (!status.isEmpty()) hint = status;
+        boolean narration = action != null && turn.stage() == WorldTurn.Stage.THOUGHT;
+        TutorLanguage language = Immersion.tutor().language();
+        WorldCaption.Controls keys = new WorldCaption.Controls(label(help.binding), label(menu), label(speak.binding),
+                label(left.binding), label(right.binding));
+        String message = status;
         if (capturing) {
-            hint = microphone.opening() ? "准备录音…" : microphone.recording() ? "录音中 · 松开结束" : "识别中…";
+            message = microphone.opening() ? "准备录音…" : microphone.recording() ? "录音中 · 松开结束" : "识别中…";
         }
-        String detail = turn.displayDetail();
-        String line = turn.line().zh();
-        if (turn.help() == WorldTurn.Help.HINT) {
-            line = turn.card.simpler().zh();
-        } else if (turn.asking() && !turn.help().manual() && Immersion.enabled() && Immersion.cues()
-                && (!turn.choicesVisible() || MandarinAudio.heard())) {
-            line = turn.choicesVisible() ? "" : "听一听…";
-        }
-        return new WorldCaption(heading, line, detail,
-                show ? left.label() + " " + choice(true) : "",
-                show ? right.label() + " " + choice(false) : "",
-                hint, turn.ticks(), turn.stage() == WorldTurn.Stage.CORRECT);
+        var caption = WorldCaption.of(turn, language, keys, message, audioMode(), narration);
+        var pose = TeacherPose.at(portraitTicks, turn, MandarinAudio.mouth());
+        WorldHud.draw(ctx, caption, narration ? action : null, language, pose);
     }
 
-    private String choice(boolean first) {
-        return first == turn.firstCorrect ? turn.card.answer().zh() : turn.card.other();
+    private WorldCaption.Audio audioMode() {
+        if (!Immersion.cues()) return WorldCaption.Audio.MUTED;
+        if (Immersion.enabled() && (!turn.choicesVisible() || MandarinAudio.heard())) {
+            return WorldCaption.Audio.LISTEN_FIRST;
+        }
+        return WorldCaption.Audio.VOICED;
+    }
+
+    private static String label(KeyBinding binding) {
+        return binding.isUnbound() ? "" : binding.getBoundKeyLocalizedText().getString();
     }
 }

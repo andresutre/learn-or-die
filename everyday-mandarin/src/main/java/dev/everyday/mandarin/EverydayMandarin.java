@@ -39,7 +39,7 @@ public final class EverydayMandarin implements ClientModInitializer {
         openLessons = binding("open_lessons", GLFW.GLFW_KEY_HOME);
         conversation = new WorldConversation(binding("reply_left", GLFW.GLFW_KEY_INSERT),
                 binding("reply_right", GLFW.GLFW_KEY_END), binding("help", GLFW.GLFW_KEY_BACKSLASH),
-                binding("speak", GLFW.GLFW_KEY_UNKNOWN));
+                binding("speak", GLFW.GLFW_KEY_UNKNOWN), openLessons);
 
         ClientTickEvents.END_CLIENT_TICK.register(this::onTick);
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
