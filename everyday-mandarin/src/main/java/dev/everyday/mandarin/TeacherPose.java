@@ -3,9 +3,9 @@ package dev.everyday.mandarin;
 record TeacherPose(int phase, Eyes eyes, int mouth) {
     enum Eyes { OPEN, HALF, CLOSED, WINK }
 
-    static final int WIDTH = 128;
-    static final int HEIGHT = 160;
-    static final int SPLIT = 79;
+    static final int WIDTH = 64;
+    static final int HEIGHT = 80;
+    static final int SPLIT = 40;
     static final int PHASES = 32;
     private static final int POSES_PER_ROW = 4;
     private static final int EXPRESSIONS = 4;

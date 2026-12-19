@@ -123,7 +123,7 @@ final class ImmersionScreen extends Screen {
                 ctx.fill(l + 1, t + 1, l + size - 1, t + height - 1, hover ? 0xff293f38 : 0xff12221f);
                 int mouth = selected ? MandarinAudio.mouth() : 0;
                 var pose = TeacherPose.speaking(client.inGameHud.getTicks(), mouth);
-                ActionHud.teacher(ctx, teacher, pose, center - 34, t + 88, 68);
+                ActionHud.teacher(ctx, teacher, pose, center - 32, t + 88, 64);
                 ctx.fill(l + 1, t + 88, l + size - 1, t + 89, selected ? JADE : RULE);
                 if (selected) ctx.drawText(textRenderer, "Active", l + 5, t + 5, JADE, false);
                 ctx.drawText(textRenderer, title, center - textRenderer.getWidth(title) / 2, t + 95, PAPER, false);

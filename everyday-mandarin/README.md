@@ -126,7 +126,7 @@ The mod keeps audio in memory and passes it to a local process. Offline speaking
 
 ## Build and install
 
-Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.12.0.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
+Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.12.1.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
 
 Offline lessons, reviews and both playback speeds work with the JAR alone. If your tutor helper predates 1.8.0, rerun the installer for **Teach me** and **Teach this**. The installer also adds the English pronunciation dictionary if it is missing. To install or update the tutor, local transcription and local speech synthesis, use 64-bit Python 3.11 on Windows. Run this command from this directory, using the Minecraft folder that contains `mods`.
 
@@ -150,7 +150,7 @@ The original dialogues live in [lessons.json](src/main/resources/assets/everyday
 
 ## Animate the teacher
 
-Edit [mei.mjs](tools/mei.mjs) for Mei or [portrait.mjs](tools/portrait.mjs) for Lin. With Node.js 24, run `npm ci --prefix tools` and `npm run portrait --prefix tools` from this directory. The generator checks that the eyes and mouth can animate independently and writes both sprite sheets bundled with the mod.
+Both teachers use 64 × 80 pixel art. The top 40 rows control the eyes, and the bottom 40 rows control the mouth. Edit [mei.mjs](tools/mei.mjs) for Mei or [portrait.mjs](tools/portrait.mjs) for Lin. With Node.js 24, run `npm ci --prefix tools` and `npm run portrait --prefix tools` from this directory. The generator checks that the eyes and mouth can animate independently and writes both sprite sheets bundled with the mod.
 
 Each digit in `mouth.json` selects a mouth shape for 50 milliseconds. The audio generator estimates the shapes from each recording’s loudness and frequency distribution. To rebuild the timing alone, run `python tools/generate_mouth.py` with NumPy and SoundFile installed.
 

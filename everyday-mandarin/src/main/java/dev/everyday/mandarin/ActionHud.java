@@ -32,12 +32,13 @@ final class ActionHud {
     static void teacher(DrawContext ctx, Teacher teacher, TeacherPose pose, int left, int bottom, int size) {
         var matrices = ctx.getMatrices();
         matrices.push();
-        matrices.translate(left, bottom - size * 5 / 4f, 0);
-        matrices.scale((float) size / WIDTH, size * 1.25f / (HEIGHT - 2), 1);
+        float scale = (float) size / WIDTH;
+        matrices.translate(left, bottom - HEIGHT * scale, 0);
+        matrices.scale(scale, scale, 1);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        ctx.drawTexture(teacher.texture, 0, 0, pose.eyesX(), pose.y() + 1, WIDTH, SPLIT - 1, SHEET_WIDTH, SHEET_HEIGHT);
-        ctx.drawTexture(teacher.texture, 0, SPLIT - 1, pose.mouthX(), pose.y() + SPLIT, WIDTH, HEIGHT - SPLIT - 1,
+        ctx.drawTexture(teacher.texture, 0, 0, pose.eyesX(), pose.y(), WIDTH, SPLIT, SHEET_WIDTH, SHEET_HEIGHT);
+        ctx.drawTexture(teacher.texture, 0, SPLIT, pose.mouthX(), pose.y() + SPLIT, WIDTH, HEIGHT - SPLIT,
                 SHEET_WIDTH, SHEET_HEIGHT);
         RenderSystem.disableBlend();
         matrices.pop();
