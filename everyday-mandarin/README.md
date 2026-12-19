@@ -19,6 +19,8 @@ When a question comes up, the following controls work while you move.
 
 If you heard a question, this shortcut replays it. After an observation, such as a change in the weather, it offers a question about that event. Choose a Chinese reply and listen to the example. **提示 Help** reveals pinyin and English. **再练 Again** lets you try again without affecting your score.
 
+If you pause, a simpler Chinese question appears in the world caption after about nine seconds. In **刚才** and **Offline practice**, look for a Chinese clue above the question after about twelve seconds. You can turn these clues and the tutor's automatic hints off under **Home → Immersion → Settings → Hints after a pause**. Manual help still works.
+
 The client remembers one event for up to two minutes. For the first 30 seconds, walking or a change in the weather won't replace an interaction such as a trade. Changing worlds or turning off world prompts clears the event.
 
 These are local conversations. Villagers still trade normally. Your answers do not change trades, appear in chat or go to a server. World prompts use packaged audio and never start ChatGPT or turn on the microphone by themselves. A screen, loss of focus or detected danger cancels the current prompt and any recording. Damage, attacks and nearby visible hostile mobs are some of the danger signals. The mod cannot anticipate every threat.
@@ -57,6 +59,10 @@ When **Send** changes to **Repeat**, **Slow** or **Explain**, confirming the req
 
 The daily goal is three correct replies without help. Each roleplay lasts up to five replies. If you have trouble with quantities at the fruit stall, a later task can ask you for the right number of seedlings. The daily plan uses your recent mistakes, due phrases and offline reviews. **Auto** adjusts the tutor's language as you progress. In reading mode, automatic hints fade as you succeed on spaced reviews.
 
+With **Hints after a pause** on, the tutor asks ChatGPT for a short Chinese clue along with its next line. For example, after 你要几个？ you might see **提示  想想要买几个**. The clue appears below the reply box after about twelve seconds of silence. The timer waits for playback to finish and for Minecraft to have focus. Typing, recording or replaying interrupts it. If the tutor receives no usable clue, it encourages you to try one or two words.
+
+Waiting sends no request, activates no microphone and costs no attempt. If you see a clue and answer, the tutor counts your answer as assisted. Ignoring a world prompt leaves your score unchanged.
+
 The tutor can make mistakes. Its assessments affect the tutor schedule and practice totals. If a conversation fails to start, select **离线练习 Offline practice** to practice the selected scene or a related skill with recorded audio. **返回 Back** takes you back to the same scene. **重试 Retry** makes a new request to ChatGPT. Opening offline practice never sends a request. If tutor audio is muted or fails, the Chinese line appears automatically.
 
 ### Account, usage and privacy
@@ -91,7 +97,7 @@ The mod keeps audio in memory and passes it to a local process. Offline speaking
 
 ## Build and install
 
-Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.5.0.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
+Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.6.0.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
 
 Offline lessons, reviews and both playback speeds work with the JAR alone. To install or update the tutor, local transcription and local speech synthesis, use 64-bit Python 3.11 on Windows. Run this command from this directory, using the Minecraft folder that contains `mods`.
 

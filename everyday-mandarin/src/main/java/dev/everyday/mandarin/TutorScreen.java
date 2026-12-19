@@ -48,7 +48,8 @@ final class TutorScreen extends Screen {
         }
     }
 
-    private record Evidence(boolean helped, boolean heard, boolean read, boolean readingHelp, boolean spoken) {
+    private record Evidence(boolean helped, boolean heard, boolean read, boolean readingHelp, boolean spoken,
+                            boolean guided) {
         boolean recallHelp() {
             return helped || !heard;
         }
@@ -96,6 +97,7 @@ final class TutorScreen extends Screen {
     private Action homeRetry;
     private WorldEvent recentEvent;
     private Turn turn;
+    private TutorHint hint;
     private int scene;
     private int pickPage;
     private int replies;
@@ -288,6 +290,7 @@ final class TutorScreen extends Screen {
             composer.setText(draft);
             composer.setChangedListener(value -> {
                 if (!draft.equals(value)) {
+                    hint.interrupt();
                     uneditedTranscript = false;
                 }
                 draft = value;
@@ -332,6 +335,7 @@ final class TutorScreen extends Screen {
                 .active = reveal != Reveal.HIDDEN;
         if (hasFeedback()) {
             button(panelWidth - 82, 71, 62, 16, "Feedback", feedbackVisible ? Style.SELECTED : Style.PLAIN, () -> {
+                hint.interrupt();
                 feedbackVisible = !feedbackVisible;
                 feedbackSeen = true;
                 chatScroll = feedbackVisible ? Integer.MAX_VALUE : 0;
@@ -341,6 +345,7 @@ final class TutorScreen extends Screen {
     }
 
     private void changeReveal(Reveal next) {
+        hint.interrupt();
         reveal = next;
         if (next.includes(mostRevealed)) {
             mostRevealed = next;
@@ -351,6 +356,7 @@ final class TutorScreen extends Screen {
     }
 
     private void playPrompt(boolean slow) {
+        hint.interrupt();
         heardPrompt |= voice.heard();
         usedSlow |= slow;
         voice.play(turn.zh(), slow);
@@ -536,6 +542,12 @@ final class TutorScreen extends Screen {
                 && !microphone.busy() && !recordingAttempt && !draft.isBlank();
     }
 
+    private boolean waitingForReply() {
+        return page == Page.CHAT && !complete() && Immersion.guidance() && connected() && error.isEmpty()
+                && client.currentScreen == this && client.isWindowFocused() && client.getOverlay() == null
+                && draft.isEmpty() && idle() && !recordingAttempt && !microphone.busy() && !voice.busy();
+    }
+
     private Recovery.Action recovery() {
         return immersion ? Recovery.action(draft) : Recovery.Action.NONE;
     }
@@ -612,14 +624,17 @@ final class TutorScreen extends Screen {
 
     private Evidence evidence() {
         boolean read = mostRevealed.includes(Reveal.CHINESE);
-        boolean coached = feedbackSeen || goalHelpSeen || turn.result().equals("retry");
+        boolean coached = feedbackSeen || goalHelpSeen || hint.seen() || turn.result().equals("retry");
         boolean heard = heardPrompt || voice.heard();
         boolean readingHelp = mostRevealed.includes(Reveal.PINYIN) || coached;
-        return new Evidence(read || coached || usedSlow, heard, read, readingHelp, uneditedTranscript);
+        return new Evidence(read || coached || usedSlow, heard, read, readingHelp, uneditedTranscript, hint.seen());
     }
 
     @Override
     public void tick() {
+        if (hint != null) {
+            hint.tick(waitingForReply());
+        }
         if (cancelling && !bridge.busy()) {
             cancelling = false;
             clearAndInit();
@@ -710,6 +725,7 @@ final class TutorScreen extends Screen {
             voice = new TutorVoice();
         }
         turn = received;
+        hint = new TutorHint(received.guide());
         if (immersion) {
             reveal = Reveal.HIDDEN;
             voice.play(received.zh(), false);
@@ -729,7 +745,7 @@ final class TutorScreen extends Screen {
     private void recordPractice(Turn received, Evidence evidence) {
         long now = System.currentTimeMillis();
         boolean assisted = immersion ? evidence.recallHelp() : evidence.readingHelp();
-        boolean automatic = !immersion && helpOverride < 0 && (context().level() == 0
+        boolean automatic = !immersion && !evidence.guided() && helpOverride < 0 && (context().level() == 0
                 || context().level() == 1 && mostRevealed != Reveal.ENGLISH);
         TutorPlan.Support support = !assisted ? TutorPlan.Support.NONE
                 : automatic ? TutorPlan.Support.AUTO : TutorPlan.Support.HELP;
@@ -782,6 +798,7 @@ final class TutorScreen extends Screen {
         stopAttempts();
         pending = null;
         turn = null;
+        hint = null;
         history.clear();
         draft = "";
         status = "";
@@ -853,6 +870,7 @@ final class TutorScreen extends Screen {
     }
 
     private void scrollChat(int distance) {
+        if (distance != 0) hint.interrupt();
         chatScroll = Math.max(0, Math.min(chatOverflow, chatScroll + distance));
     }
 
@@ -951,7 +969,14 @@ final class TutorScreen extends Screen {
         }
         paragraph(ctx, message == null || message.isEmpty() ? defaultChatStatus() : message,
                 PAD, 157, contentWidth(), 19, message == null || message.isEmpty() ? MUTED : GOLD);
-        text(ctx, connected() ? "Signed in to ChatGPT" : "ChatGPT disconnected", PAD, 211, connected() ? JADE : GOLD);
+        String guide = waitingForReply() ? hint.show() : "";
+        if (guide.isEmpty()) {
+            text(ctx, connected() ? "Signed in to ChatGPT" : "ChatGPT disconnected", PAD, 211, connected() ? JADE : GOLD);
+        } else {
+            String clue = "提示  " + guide;
+            float scale = Math.min(1f, (contentWidth() - 96f) / textRenderer.getWidth(clue));
+            scaled(ctx, Text.literal(clue).asOrderedText(), PAD, 211, scale, JADE);
+        }
     }
 
     private List<Line> chatLines() {

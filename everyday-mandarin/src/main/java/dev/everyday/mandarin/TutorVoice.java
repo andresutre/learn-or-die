@@ -104,6 +104,13 @@ final class TutorVoice {
         return active != null && (active.state == State.UNAVAILABLE || active.state == State.MUTED);
     }
 
+    boolean busy() {
+        return active != null && switch (active.state) {
+            case PREPARING, PLAYING, AUDIBLE -> true;
+            case FINISHED, MUTED, UNAVAILABLE -> false;
+        };
+    }
+
     String status() {
         if (active == null) {
             return "";
