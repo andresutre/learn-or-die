@@ -41,17 +41,19 @@ class LocalPracticeTest {
         for (TutorBridge.Context context : plan.choices("", lessons, book, 1_800_000_000_000L)) {
             LocalPractice practice = LocalPractice.scene(lessons, context, new Random(2));
             assertTrue(practice.choices().size() >= 2, context.scene());
+            assertEquals(Immersion.scene(context.scene()).name(), practice.title());
             assertMatchingReply(practice);
         }
     }
 
     @Test
-    void recoveryPracticesTheSelectedSkillAndUsesRelatedRecordedDrillsForTutorOnlyScenes() {
+    void recoveryUsesTheSelectedSkillAndRecordedScene() {
         List<Lesson> lessons = Lesson.load();
         assertEquals("在这儿吃还是打包？", practice(lessons, "cafe", "ordering", "打包，谢谢您。").question().zh());
         assertEquals("三棵就够了。", practice(lessons, "farm", "quantity", "").model().zh());
-        assertEquals("下午三点我在家。", practice(lessons, "clinic", "time", "").model().zh());
-        assertEquals("火车早上八点半开。", practice(lessons, "transport", "location", "").question().zh());
+        assertEquals("明天下午可以吗？", practice(lessons, "clinic", "time", "").model().zh());
+        assertEquals("请问，在哪个站台上车？", practice(lessons, "transport", "location", "").model().zh());
+        assertEquals("每个月的房租是多少？", practice(lessons, "renting", "price", "").model().zh());
     }
 
     private static LocalPractice practice(List<Lesson> lessons, String scene, String skill, String review) {
