@@ -1,0 +1,198 @@
+package dev.everyday.mandarin;
+
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class TutorBridgeTest {
+    private static final String STATUS = """
+            {"ok":true,"active":"saved","accounts":[{"id":"saved","label":"Mandarin user"}],"welcome":false}
+            """;
+    private static final String TURN = """
+            {"ok":true,"turn":{"zh":"还要别的吗？","py":"Hái yào bié de ma?","en":"Anything else?",
+            "note":"","better":"","result":"pass","focus":"quantity","phrase":"两个苹果","done":false}}
+            """;
+
+    @Test
+    void exchangesOneUtf8RequestAndConsumesReplyOnce() throws Exception {
+        var history = new ArrayList<>(List.of(new TutorBridge.Message("assistant", "要几个？")));
+        var context = new TutorBridge.Context("buy", "Market", "Buy two apples", "quantity", 0, "");
+        var request = new TutorBridge.Request("turn", "saved", "model", context, history, "两个苹果");
+        var bridge = new TutorBridge(() -> startFixture("turn"), 5_000, 5_000);
+
+        try {
+            bridge.submit(request);
+            history.clear();
+            TutorBridge.Reply reply = awaitReply(bridge);
+            assertTrue(reply.ok(), reply.error());
+            assertEquals("还要别的吗？", reply.turn().zh());
+            assertEquals("两个苹果", reply.turn().phrase());
+            assertFalse(bridge.busy());
+            assertNull(bridge.poll());
+        } finally {
+            bridge.cancel();
+        }
+    }
+
+    @Test
+    void cancelsTheHelperAndAllowsAnotherRequest() throws Exception {
+        var process = new AtomicReference<Process>();
+        var starts = new AtomicInteger();
+        var bridge = new TutorBridge(() -> {
+            Process helper = startFixture(starts.incrementAndGet() == 1 ? "wait" : "status");
+            process.set(helper);
+            return helper;
+        }, 5_000, 5_000);
+
+        try {
+            bridge.submit(command("status"));
+            awaitIdleOrStart(bridge, process);
+            Process cancelled = process.get();
+            assertNotNull(cancelled);
+            bridge.submit(command("login"));
+            bridge.cancel();
+            assertTrue(cancelled.waitFor(5, TimeUnit.SECONDS));
+            awaitIdle(bridge);
+            assertEquals(1, starts.get());
+            assertNull(bridge.poll());
+
+            bridge.submit(command("status"));
+            assertEquals("saved", awaitReply(bridge).active());
+        } finally {
+            bridge.cancel();
+        }
+    }
+
+    @Test
+    void boundsSlowAndOversizedHelperReplies() throws Exception {
+        assertEquals("timeout", runFixture("wait", 300).error());
+        assertEquals("invalid", runFixture("overflow", 5_000).error());
+        assertEquals("invalid", runFixture("bad-utf8", 5_000).error());
+    }
+
+    @Test
+    void returnsMissingWhenTheHelperIsUnavailable() throws Exception {
+        var bridge = new TutorBridge(() -> null, 5_000, 5_000);
+        bridge.submit(command("status"));
+        assertEquals("missing", awaitReply(bridge).error());
+    }
+
+    @Test
+    void parsesOnlyTheExpectedReplyAndKeepsErrorsOpaque() {
+        assertEquals("saved", TutorBridge.parseReply(command("status"), STATUS).active());
+        assertEquals("invalid", TutorBridge.parseReply(command("models"), STATUS).error());
+        assertEquals("invalid", TutorBridge.parseReply(command("status"), STATUS + STATUS).error());
+        assertEquals("invalid", TutorBridge.parseReply(command("status"), STATUS.replace("false", "\"false\"")).error());
+        assertEquals("invalid", TutorBridge.parseReply(command("status"), STATUS.replace("Mandarin user", "\\u001b")).error());
+        assertEquals("invalid", TutorBridge.parseReply(command("status"), STATUS.replace("\"active\":\"saved\"", "\"active\":\"absent\"")).error());
+        assertEquals("invalid", TutorBridge.parseReply(command("status"), STATUS.replace('"', '\'')).error());
+        assertEquals("network", TutorBridge.parseReply(command("status"),
+                "{\"ok\":false,\"error\":\"network\"}").error());
+        assertEquals("invalid", TutorBridge.parseReply(command("status"),
+                "{\"ok\":false,\"error\":\"sensitive detail\"}").error());
+    }
+
+    @Test
+    void rejectsWrongTurnResultsAndUnsafeFields() {
+        var context = new TutorBridge.Context("buy", "Market", "Buy two apples", "quantity", 0, "");
+        var first = new TutorBridge.Request("turn", "saved", "model", context, List.of(), "");
+        var learner = new TutorBridge.Request("turn", "saved", "model", context, List.of(), "两个苹果");
+        var starter = TURN.replace("pass", "start").replace("两个苹果", "");
+
+        assertTrue(TutorBridge.parseReply(first, starter).ok());
+        assertEquals("invalid", TutorBridge.parseReply(first, TURN).error());
+        assertEquals("invalid", TutorBridge.parseReply(learner, starter).error());
+        assertEquals("invalid", TutorBridge.parseReply(learner, TURN.replace("quantity", "prices")).error());
+        assertEquals("invalid", TutorBridge.parseReply(learner, TURN.replace("还要别的吗？", "你".repeat(51))).error());
+        assertEquals("invalid", TutorBridge.parseReply(learner, TURN.replace("false", "0")).error());
+    }
+
+    private static TutorBridge.Request command(String action) {
+        return new TutorBridge.Request(action, "", "", null, List.of(), "");
+    }
+
+    private static TutorBridge.Reply runFixture(String mode, long timeout) throws Exception {
+        var bridge = new TutorBridge(() -> startFixture(mode), 5_000, timeout);
+        try {
+            bridge.submit(command("status"));
+            return awaitReply(bridge);
+        } finally {
+            bridge.cancel();
+        }
+    }
+
+    private static TutorBridge.Reply awaitReply(TutorBridge bridge) throws InterruptedException {
+        awaitIdle(bridge);
+        var reply = bridge.poll();
+        assertNotNull(reply);
+        return reply;
+    }
+
+    private static void awaitIdle(TutorBridge bridge) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (bridge.busy() && System.nanoTime() < deadline) {
+            Thread.sleep(5);
+        }
+        assertFalse(bridge.busy());
+    }
+
+    private static void awaitIdleOrStart(TutorBridge bridge, AtomicReference<Process> process)
+            throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        while (bridge.busy() && process.get() == null && System.nanoTime() < deadline) {
+            Thread.sleep(5);
+        }
+    }
+
+    private static Process startFixture(String mode) throws IOException {
+        Path classes;
+        try {
+            classes = Path.of(Fixture.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+        } catch (URISyntaxException e) {
+            throw new IOException(e);
+        }
+        var java = Path.of(System.getProperty("java.home"), "bin", "java");
+        return new ProcessBuilder(java.toString(), "-cp", classes.toString(), Fixture.class.getName(), mode)
+                .redirectError(ProcessBuilder.Redirect.DISCARD)
+                .start();
+    }
+
+    public static class Fixture {
+        public static void main(String[] args) throws Exception {
+            String request = new String(System.in.readAllBytes(), StandardCharsets.UTF_8);
+            switch (args[0]) {
+                case "turn" -> {
+                    if (!request.contains("\"answer\":\"两个苹果\"")
+                            || !request.contains("\"history\":[{\"role\":\"assistant\",\"text\":\"要几个？\"}]")) {
+                        System.exit(2);
+                    }
+                    System.out.write(TURN.getBytes(StandardCharsets.UTF_8));
+                }
+                case "status" -> {
+                    if (!request.contains("\"context\":null") || !request.contains("\"action\":\"status\"")) {
+                        System.exit(2);
+                    }
+                    System.out.write(STATUS.getBytes(StandardCharsets.UTF_8));
+                }
+                case "wait" -> Thread.sleep(30_000);
+                case "overflow" -> System.out.write(new byte[64 * 1024 + 1]);
+                case "bad-utf8" -> System.out.write(0xFF);
+                default -> System.exit(2);
+            }
+        }
+    }
+}

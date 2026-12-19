@@ -72,9 +72,13 @@ public final class MandarinScreen extends Screen {
                     entry.setTooltip(Tooltip.of(Text.literal(lesson.title() + nearby + "\n"
                             + progress.learned(lesson) + " / " + lesson.turns().size() + " turns learned")));
                 }
-                reviewButton = button(14, 181, panelWidth - 116, 22, "Review due", this::startReview);
+                int tutorWidth = (panelWidth - 106) / 2;
+                button(14, 181, tutorWidth, 22, "中文  AI tutor", () -> tutor(suggested))
+                        .setTooltip(Tooltip.of(Text.literal("Practice your own replies with ChatGPT")));
+                reviewButton = button(18 + tutorWidth, 181, panelWidth - 102 - tutorWidth, 22,
+                        "Review due", this::startReview);
                 refreshDueCount();
-                button(panelWidth - 96, 181, 82, 22, "Close", this::close);
+                button(panelWidth - 80, 181, 66, 22, "Close", this::close);
             }
             case TURN -> {
                 audioButtons(currentTurn().speaker(), panelWidth - 180, 44);
@@ -109,9 +113,12 @@ public final class MandarinScreen extends Screen {
             }
             case PRACTICE, EXAMPLE -> {
                 if (page == Page.PRACTICE) {
-                    button(14, 158, panelWidth - 28, 20, "Show an example", () -> show(Page.EXAMPLE));
+                    int half = (panelWidth - 32) / 2;
+                    button(14, 158, half, 20, "Show an example", () -> show(Page.EXAMPLE));
+                    button(18 + half, 158, half, 20, "Try with AI tutor", () -> tutor(scene));
                 } else {
                     practiceButtons(lesson().example(), Page.SPEAK_EXAMPLE);
+                    button(192, 162, panelWidth - 206, 17, "AI tutor", () -> tutor(scene));
                 }
                 button(14, 185, 83, 18, "Replay scene", () -> startScene(scene));
                 if (page == Page.EXAMPLE) {
@@ -150,6 +157,10 @@ public final class MandarinScreen extends Screen {
     private void practiceButtons(Lesson.Line line, Page speakingPage) {
         audioButtons(line, 14, 162);
         button(103, 162, 85, 17, "Speak", () -> show(speakingPage));
+    }
+
+    private void tutor(int preferred) {
+        client.setScreen(new TutorScreen(this, lessons, preferred, progress));
     }
 
     private void startScene(int index) {
