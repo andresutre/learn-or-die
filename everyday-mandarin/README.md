@@ -49,6 +49,16 @@ In **Immersion → Settings**, turn off **Listen first** to return to reading mo
 4. Choose **Start conversation**. Listen to the speaker, then type, paste Chinese text or click **Record**. Check the transcript before clicking **Send** or pressing Enter. **Show Chinese**, **Show pinyin** and **Show English** reveal one layer at a time. **Hide** returns to listening.
 5. After a correction, try saying the improved sentence in your own words. For example, 我要两苹果 is missing the measure word 个. Try 我要两个苹果. The tutor can accept different wording that meets the same goal. Scroll inside the conversation or use Page Up and Page Down to see longer feedback.
 
+### Ask your tutor to teach you
+
+During a conversation, choose **Teach me** (**教教我**) to pause on the current line. Try **How do I answer?** or **A polite reply?** to fill the box. You can also type a question in English, Mandarin or pinyin, or use **Record** to speak Mandarin. Check the text, then choose **Ask** (**提问**) or press Enter.
+
+For example, after 你要几个苹果？ ask “Why do I need 个?” The tutor can explain how to count apples, model 我要两个苹果 and ask you to try ordering three. Try 我要三个苹果 in the same box and choose **Ask** for feedback. **Play** repeats the speaker’s line before you ask. Once you get an example, **Play** and **Slow** replay it. The language setting controls how much English and pinyin you see.
+
+**Back to chat** or Escape returns to the shopkeeper with your draft intact. Practice here uses no roleplay turns. Receiving a lesson counts as help on the current reply. Opening the page alone has no effect on your progress. Cancelling a request stops the local wait. A request already sent may still count toward ChatGPT usage.
+
+### Ask the speaker for help
+
 To practice asking for help, open **Immersion → Ask for help**. In a listen-first tutor conversation, try typing or recording one of these requests on its own.
 
 - 能再说一遍吗？ replays the line.
@@ -80,11 +90,11 @@ The tutor can make mistakes. Its assessments affect the tutor schedule and pract
 
 The optional tutor uses OpenAI's [Sign in with ChatGPT](https://developers.openai.com/siwc/token-sharing-open-source) flow. Eligible requests use your plan allowance or permitted credits. Select **Manage usage** to [review your limits](https://chatgpt.com/settings/usage). Plan availability and models depend on your account. The mod never asks for an API key.
 
-Opening the tutor only checks local account status. Opening the model picker or starting a conversation can request the available models. **Start conversation** shares the scenario, goal, skill, help level and selected review phrase with OpenAI. **Send** also shares your confirmed reply and recent lines in this conversation. Use fictional details. The tutor has no game tools and receives no microphone audio, Minecraft chat, server address or player inventory. The mod sends these text requests with `store: false`. Review [OpenAI's data controls](https://developers.openai.com/api/docs/guides/your-data) for service-side policies.
+Opening the tutor only checks local account status. Opening the model picker or starting a conversation can request the available models. **Start conversation** shares the scenario, goal, skill, help level and selected review phrase with OpenAI. **Send** also shares your confirmed reply and recent lines in this conversation. **Ask** shares the scene, current speaker's line, your confirmed question or attempt, and up to two recent teaching exchanges about this line. Questions stay out of roleplay history. Opening **Teach me** and choosing a suggested question send nothing. Use fictional details. The tutor has no game tools and receives no microphone audio, Minecraft chat, server address or player inventory. The mod sends these text requests with `store: false`. Review [OpenAI's data controls](https://developers.openai.com/api/docs/guides/your-data) for service-side policies.
 
 The mod keeps tutor progress in `config/everyday-mandarin-tutor.json` for the whole instance. It stores the language preference, course progress, practice targets from a fixed phrase list, skill levels, mistake counts, schedules and the daily count. It does not save raw replies, recordings or conversation history. Different ChatGPT accounts in the same instance share the learner's progress. To start over, close Minecraft and move the tutor progress file elsewhere.
 
-If the tutor says “ChatGPT is unavailable,” check `minecraft/everyday-mandarin/tutor/last-failure.json`. The helper records the stage of the latest failed model lookup or conversation request. When available, it includes the HTTP status and recognized error codes, types and parameter names. It omits credentials, conversation text and server messages. A successful conversation turn clears the file.
+If the tutor says “ChatGPT is unavailable,” check `minecraft/everyday-mandarin/tutor/last-failure.json`. The helper records the stage of the latest failed model lookup or conversation request. When available, it includes the HTTP status and recognized error codes, types and parameter names. It omits credentials, conversation text and server messages. A successful conversation or teaching reply clears the file.
 
 An HTTP status of `200` means the request got a response. The conversation can still fail while the tutor reads it. For `stage` set to `stream`, check `reason`. For example, `failed` means the service reported a failure and `invalid_event_json` means the helper could not parse an event. The optional `hint` is a clue based on a recognized error phrase or reason.
 
@@ -108,9 +118,9 @@ The mod keeps audio in memory and passes it to a local process. Offline speaking
 
 ## Build and install
 
-Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.7.0.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
+Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.8.0.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
 
-Offline lessons, reviews and both playback speeds work with the JAR alone. Run the tutor installer again when upgrading from a Mandarin-only installation. It adds the English pronunciation dictionary to your existing voice model. To install or update the tutor, local transcription and local speech synthesis, use 64-bit Python 3.11 on Windows. Run this command from this directory, using the Minecraft folder that contains `mods`.
+Offline lessons, reviews and both playback speeds work with the JAR alone. Run the tutor installer again when upgrading to 1.8.0. **Teach me** needs the updated helper. The installer also adds the English pronunciation dictionary if it is missing. To install or update the tutor, local transcription and local speech synthesis, use 64-bit Python 3.11 on Windows. Run this command from this directory, using the Minecraft folder that contains `mods`.
 
 ```powershell
 py -3.11 tools/install_tutor.py "C:\path\to\minecraft"

@@ -23,7 +23,7 @@ import net.minecraft.util.Util;
 import org.lwjgl.glfw.GLFW;
 
 final class TutorScreen extends Screen {
-    private enum Page { HOME, SCENES, CHAT, SETTINGS, ACCOUNTS, MODELS, WELCOME }
+    private enum Page { HOME, SCENES, CHAT, TEACH, SETTINGS, ACCOUNTS, MODELS, WELCOME }
     private enum Style { PLAIN, PRIMARY, SELECTED, SIGN_IN }
     private enum Reveal {
         HIDDEN, CHINESE, PINYIN, ENGLISH;
@@ -39,7 +39,8 @@ final class TutorScreen extends Screen {
         DISMISS("Saving confirmation…"),
         LOGOUT("Signing out…"),
         MODELS("Loading available models…"),
-        TURN("Waiting for your tutor…");
+        TURN("Waiting for your tutor…"),
+        TEACH("Preparing an example…");
 
         private final String status;
 
@@ -55,6 +56,7 @@ final class TutorScreen extends Screen {
         }
     }
     private record Pending(Action action, String answer, Evidence evidence) {}
+    private record ChatView(int scroll, String status, String error) {}
     private record Pick(String label, String detail, boolean selected, Runnable choose) {}
     private record Line(OrderedText text, int color, float scale) {}
 
@@ -74,7 +76,7 @@ final class TutorScreen extends Screen {
     private static final int CHAT_TEXT_END = 152;
     private static final URI USAGE = URI.create("https://chatgpt.com/settings/usage");
     private static final String SIGN_IN = "Continue with ChatGPT";
-    private static final String PRIVACY = "Start and Send share the scene, review phrase and conversation text with ChatGPT.";
+    private static final String PRIVACY = "Start, Send and Ask share scene and conversation text with ChatGPT.";
     private static final String RECOVERY_TIP = "你能再说一遍吗？ Replay\n请说慢一点。 Slow\n我没听懂。 Show meaning\nThese phrases stay on this device.";
 
     private final MandarinScreen parent;
@@ -98,6 +100,10 @@ final class TutorScreen extends Screen {
     private WorldEvent recentEvent;
     private Turn turn;
     private TutorHint hint;
+    private TeachingChat teaching;
+    private String question = "";
+    private ChatView roleplay;
+    private boolean showMeaning;
     private int scene;
     private int pickPage;
     private int replies;
@@ -125,6 +131,8 @@ final class TutorScreen extends Screen {
     private boolean uneditedTranscript;
     private TextFieldWidget composer;
     private ButtonWidget sendButton;
+    private ButtonWidget teachButton;
+    private ButtonWidget politeButton;
     private ButtonWidget recordButton;
     private ButtonWidget playButton;
     private ButtonWidget slowButton;
@@ -165,6 +173,8 @@ final class TutorScreen extends Screen {
         top = (height - PANEL_HEIGHT) / 2;
         composer = null;
         sendButton = null;
+        teachButton = null;
+        politeButton = null;
         recordButton = null;
         playButton = null;
         slowButton = null;
@@ -177,6 +187,7 @@ final class TutorScreen extends Screen {
             case HOME -> buildHome();
             case SCENES -> buildPicker(scenePicks(), Page.HOME);
             case CHAT -> buildChat();
+            case TEACH -> buildTeaching();
             case SETTINGS -> buildSettings();
             case ACCOUNTS -> buildPicker(accountPicks(), Page.SETTINGS);
             case MODELS -> buildModels();
@@ -279,41 +290,116 @@ final class TutorScreen extends Screen {
         if (complete()) {
             button(PAD, 178, contentWidth(), 22, "Back to tutor", Style.PRIMARY, this::endSession);
         } else {
-            composer = addDrawableChild(new TextFieldWidget(textRenderer, left + PAD, top + 178,
-                    panelWidth - 146, 22, Text.literal("Your reply")));
-            composer.setMaxLength(MAX_ANSWER);
-            composer.setEditableColor(PAPER & 0xffffff);
-            composer.setPlaceholder(Text.literal("Type or paste your reply"));
-            composer.setText(draft);
-            composer.setChangedListener(value -> {
-                if (!draft.equals(value)) {
-                    hint.interrupt();
-                    uneditedTranscript = false;
-                }
-                draft = value;
-                refreshComposer();
-            });
-            if (immersion) {
-                composer.setTooltip(Tooltip.of(Text.literal(RECOVERY_TIP)));
-                composer.setTooltipDelay(500);
-            }
-            recordButton = button(panelWidth - 130, 178, 57, 22, "Record", Style.PLAIN, this::record);
-            recordButton.setTooltip(Tooltip.of(Text.literal("Up to 8 seconds. Audio stays on this device.")));
-            sendButton = button(panelWidth - 69, 178, 57, 22, connected() ? "Send" : "Sign in",
-                    limitReached() ? Style.PLAIN : Style.PRIMARY,
-                    () -> {
-                        if (connected() || recovery() != Recovery.Action.NONE) {
-                            send();
-                        } else {
-                            settings(Page.CHAT);
-                        }
-                    });
-            if (idle() && !microphone.busy()) {
-                setInitialFocus(composer);
-            }
+            teachButton = button(panelWidth - 171, 207, 65, 16, language("Teach me", "教教我"),
+                    Style.SELECTED, this::openTeaching);
+            teachButton.setTooltip(Tooltip.of(Text.literal(language(
+                    "Ask about this line or try a reply without using a turn.", "这句话怎么答？在这里提问或试一试，不占回合。"))));
+            buildComposer("Type or paste your reply");
         }
         usage(panelWidth - 102, 207, 90);
         refreshComposer();
+    }
+
+    private String language(String english, String chinese) {
+        return plan.language().englishTask() ? english : chinese;
+    }
+
+    private void openTeaching() {
+        hint.interrupt();
+        voice.stop();
+        heardPrompt |= voice.heard();
+        roleplay = new ChatView(chatScroll, status, error);
+        chatScroll = 0;
+        status = error = "";
+        show(Page.TEACH);
+    }
+
+    private void leaveTeaching() {
+        if (pending != null) {
+            cancelRequest();
+            pending = null;
+        }
+        microphone.cancel();
+        recordingAttempt = false;
+        if (teaching.latest() == null) heardPrompt |= voice.heard();
+        voice.close();
+        chatScroll = roleplay.scroll();
+        status = roleplay.status();
+        error = roleplay.error();
+        roleplay = null;
+        show(Page.CHAT);
+    }
+
+    private void buildTeaching() {
+        button(panelWidth - 91, 12, 79, 21, pending == null ? language("Back to chat", "返回对话")
+                : language("Cancel", "取消"), Style.PLAIN, this::leaveTeaching);
+        if (teaching.latest() == null) {
+            int half = (contentWidth() - 66) / 2;
+            teachButton = preset(20, half, language("How do I answer?", "我该怎么回答？"));
+            politeButton = preset(24 + half, half, language("A polite reply?", "怎么说更有礼貌？"));
+            playButton = button(panelWidth - 62, 46, 42, 18, language("Play", "播放"), Style.PLAIN,
+                    () -> playPrompt(false));
+        } else {
+            if (plan.language() == TutorLanguage.BILINGUAL || plan.language() == TutorLanguage.CHINESE_FIRST) {
+                button(20, 46, panelWidth - 168, 18, showMeaning ? language("Hide meaning", "隐藏拼音和翻译")
+                        : language("Show meaning", "显示拼音和翻译"), Style.PLAIN, () -> {
+                    showMeaning = !showMeaning;
+                    chatScroll = 0;
+                    clearAndInit();
+                });
+            }
+            int audioLeft = panelWidth - 140;
+            playButton = button(audioLeft, 46, 37, 18, language("Play", "播放"), Style.PLAIN,
+                    () -> voice.play(teaching.latest().zh(), false));
+            slowButton = button(audioLeft + 41, 46, 37, 18, language("Slow", "慢速"), Style.PLAIN,
+                    () -> voice.play(teaching.latest().zh(), true));
+            stopButton = button(audioLeft + 82, 46, 37, 18, language("Stop", "停止"), Style.PLAIN, voice::stop);
+        }
+        buildComposer(teaching.latest() == null ? language("Ask in English or Chinese", "用中文或英文提问")
+                : language("Try a reply or ask more", "试着回答，或继续提问"));
+        usage(panelWidth - 102, 207, 90);
+        refreshComposer();
+    }
+
+    private ButtonWidget preset(int x, int w, String prompt) {
+        return button(x, 46, w, 18, prompt, Style.PLAIN, () -> {
+            composer.setText(prompt);
+            setInitialFocus(composer);
+        });
+    }
+
+    private void buildComposer(String prompt) {
+        boolean practice = page == Page.TEACH;
+        composer = addDrawableChild(new TextFieldWidget(textRenderer, left + PAD, top + 178,
+                panelWidth - 146, 22, Text.literal(prompt)));
+        composer.setMaxLength(practice ? 1000 : MAX_ANSWER);
+        composer.setEditableColor(PAPER & 0xffffff);
+        composer.setPlaceholder(Text.literal(prompt));
+        composer.setText(practice ? question : draft);
+        composer.setChangedListener(value -> {
+            if (practice) {
+                question = value;
+            } else if (!draft.equals(value)) {
+                hint.interrupt();
+                uneditedTranscript = false;
+                draft = value;
+            }
+            refreshComposer();
+        });
+        if (immersion && !practice) {
+            composer.setTooltip(Tooltip.of(Text.literal(RECOVERY_TIP)));
+            composer.setTooltipDelay(500);
+        }
+        recordButton = button(panelWidth - 130, 178, 57, 22, "Record", Style.PLAIN, this::record);
+        recordButton.setTooltip(Tooltip.of(Text.literal(practice
+                ? language("Speak Mandarin for up to 8 seconds. Check the text before sending.",
+                "说中文，最多八秒。发送前请核对文字。")
+                : "Up to 8 seconds. Audio stays on this device.")));
+        sendButton = button(panelWidth - 69, 178, 57, 22, "Send", limitReached() ? Style.PLAIN : Style.PRIMARY, () -> {
+            if (connected() || recovery() != Recovery.Action.NONE) send();
+            else settings(page);
+        });
+        if (idle() && !microphone.busy()) setInitialFocus(composer);
     }
 
     private void buildReveal() {
@@ -490,7 +576,7 @@ final class TutorScreen extends Screen {
 
     private Context context() {
         Context chosen = contexts.get(scene);
-        int level = plan.language().level();
+        int level = page == Page.TEACH ? plan.language().teachingLevel() : plan.language().level();
         return level == chosen.level() ? chosen : new Context(chosen.scene(), chosen.situation(), chosen.goal(),
                 chosen.focus(), level, chosen.review());
     }
@@ -528,6 +614,10 @@ final class TutorScreen extends Screen {
 
     private void send() {
         if (canSend()) {
+            if (page == Page.TEACH) {
+                submitAndRefresh(Action.TEACH, activeAccount, question.strip());
+                return;
+            }
             Recovery.Action action = recovery();
             if (action == Recovery.Action.NONE) {
                 submitAndRefresh(Action.TURN, activeAccount, draft.strip());
@@ -538,18 +628,20 @@ final class TutorScreen extends Screen {
     }
 
     private boolean canSend() {
-        return page == Page.CHAT && !complete() && (connected() || recovery() != Recovery.Action.NONE) && idle()
-                && !microphone.busy() && !recordingAttempt && !draft.isBlank();
+        if (composer == null || !idle() || microphone.busy() || recordingAttempt) return false;
+        if (page == Page.TEACH) return connected() && !question.isBlank();
+        return (connected() || recovery() != Recovery.Action.NONE) && !draft.isBlank();
     }
 
     private boolean waitingForReply() {
-        return page == Page.CHAT && !complete() && Immersion.guidance() && connected() && error.isEmpty()
+        return page == Page.CHAT && !complete() && teaching.latest() == null
+                && Immersion.guidance() && connected() && error.isEmpty()
                 && client.currentScreen == this && client.isWindowFocused() && client.getOverlay() == null
                 && draft.isEmpty() && idle() && !recordingAttempt && !microphone.busy() && !voice.busy();
     }
 
     private Recovery.Action recovery() {
-        return immersion ? Recovery.action(draft) : Recovery.Action.NONE;
+        return page == Page.CHAT && immersion ? Recovery.action(draft) : Recovery.Action.NONE;
     }
 
     private void recover(Recovery.Action action) {
@@ -583,21 +675,31 @@ final class TutorScreen extends Screen {
     private void refreshComposer() {
         boolean micBusy = microphone.busy() || recordingAttempt;
         if (composer != null) {
+            boolean practice = page == Page.TEACH;
+            boolean ready = idle() && !micBusy;
+            if (politeButton != null) {
+                teachButton.active = politeButton.active = ready && question.isBlank();
+            } else if (teachButton != null) {
+                teachButton.active = ready && connected();
+            }
             Recovery.Action action = recovery();
-            composer.setEditable(idle() && !micBusy);
-            sendButton.active = (connected() || action != Recovery.Action.NONE) ? canSend() : idle() && !micBusy;
+            composer.setEditable(ready);
+            sendButton.active = (connected() || action != Recovery.Action.NONE) ? canSend() : ready;
             sendButton.setMessage(Text.literal(switch (action) {
-                case NONE -> connected() ? "Send" : "Sign in";
+                case NONE -> !connected() ? "Sign in" : practice ? language("Ask", "提问") : "Send";
                 case REPEAT -> "Repeat";
                 case SLOW -> "Slow";
                 case EXPLAIN -> "Explain";
             }));
-            recordButton.active = idle() && (!micBusy || microphone.recording());
-            recordButton.setMessage(Text.literal(microphone.recording() ? "Finish" : micBusy ? "Working…" : "Record"));
+            boolean recording = microphone.recording();
+            recordButton.active = idle() && (recording || !micBusy && (!practice || question.isBlank()));
+            String label = recording ? "Finish" : micBusy ? "Working…" : "Record";
+            recordButton.setMessage(Text.literal(practice
+                    ? language(label, recording ? "完成" : micBusy ? "处理中" : "录音") : label));
         }
-        if (playButton != null) {
-            playButton.active = !micBusy;
-            slowButton.active = !micBusy;
+        if (playButton != null) playButton.active = !micBusy && idle();
+        if (slowButton != null) {
+            slowButton.active = !micBusy && idle();
             stopButton.active = !micBusy && !voice.status().isEmpty();
         }
     }
@@ -612,20 +714,26 @@ final class TutorScreen extends Screen {
     }
 
     private void submit(Action action, String account, String answer) {
-        boolean inference = action == Action.TURN;
-        Evidence evidence = inference && !answer.isEmpty() ? evidence() : null;
+        boolean inference = action == Action.TURN || action == Action.TEACH;
+        Evidence evidence = action == Action.TURN && !answer.isEmpty() ? evidence() : null;
         pending = new Pending(action, answer, evidence);
-        if (evidence != null) {
+        if (inference && !answer.isEmpty()) {
             voice.stop();
         }
+        List<Message> messages = switch (action) {
+            case TURN -> List.copyOf(history);
+            case TEACH -> teaching.history();
+            default -> List.of();
+        };
         bridge.submit(new Request(action.name().toLowerCase(Locale.ROOT), account, inference ? model : "",
-                inference ? context() : null, inference ? List.copyOf(history) : List.of(), answer));
+                inference ? context() : null, messages, answer));
     }
 
     private Evidence evidence() {
         boolean read = mostRevealed.includes(Reveal.CHINESE);
         boolean heard = heardPrompt || voice.heard();
-        boolean coached = feedbackSeen || goalHelpSeen || hint.seen() || turn.result().equals("retry") || usedSlow;
+        boolean coached = feedbackSeen || goalHelpSeen || hint.seen() || turn.result().equals("retry") || usedSlow
+                || teaching.latest() != null;
         boolean readingHelp = mostRevealed.includes(Reveal.PINYIN) || coached || englishAudio;
         boolean helped = read || coached || englishAudio;
         TutorPlan.Support support;
@@ -662,9 +770,10 @@ final class TutorScreen extends Screen {
                 status = microphone.status();
             } else {
                 composer.setText(transcript);
-                uneditedTranscript = transcript.equals(draft);
+                if (page == Page.CHAT) uneditedTranscript = transcript.equals(draft);
                 setInitialFocus(composer);
-                status = immersion ? "Check the transcript, then send." : "Transcript ready. Edit it, then send.";
+                status = page == Page.TEACH ? language("Check the text, then press Ask.", "核对文字后按「提问」。")
+                        : immersion ? "Check the transcript, then send." : "Transcript ready. Edit it, then send.";
             }
         }
         Reply reply = bridge.poll();
@@ -712,6 +821,14 @@ final class TutorScreen extends Screen {
                 model = models.isEmpty() ? "" : models.get(0).id();
             }
             case TURN -> acceptTurn(completed, reply.turn());
+            case TEACH -> {
+                if (teaching.latest() == null) heardPrompt |= voice.heard();
+                teaching.accept(completed.answer(), reply.teaching());
+                question = "";
+                chatScroll = 0;
+                showMeaning = false;
+                if (immersion) voice.play(teaching.example(plan.language()), false);
+            }
         }
     }
 
@@ -735,6 +852,9 @@ final class TutorScreen extends Screen {
             voice = new TutorVoice();
         }
         turn = received;
+        teaching = new TeachingChat(received.zh());
+        question = "";
+        showMeaning = false;
         hint = new TutorHint(received.guide());
         reveal = initialReveal();
         englishAudio = false;
@@ -791,7 +911,7 @@ final class TutorScreen extends Screen {
             default -> page == Page.HOME ? "No reply from ChatGPT. Practice offline or retry."
                     : "ChatGPT is unavailable. Try again.";
         };
-        if (error.equals("signin") && (action == Action.TURN || action == Action.MODELS)) {
+        if (error.equals("signin") && (action == Action.TURN || action == Action.TEACH || action == Action.MODELS)) {
             needsLogin = true;
         }
         if (action == Action.LOGIN && error.equals("denied")) {
@@ -806,6 +926,9 @@ final class TutorScreen extends Screen {
         stopAttempts();
         pending = null;
         turn = null;
+        teaching = null;
+        roleplay = null;
+        question = "";
         hint = null;
         history.clear();
         draft = "";
@@ -837,7 +960,8 @@ final class TutorScreen extends Screen {
 
     @Override
     public void close() {
-        client.setScreen(parent);
+        if (page == Page.TEACH) leaveTeaching();
+        else client.setScreen(parent);
     }
 
     @Override
@@ -853,13 +977,25 @@ final class TutorScreen extends Screen {
     }
 
     @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        boolean handled = super.mouseClicked(mouseX, mouseY, button);
+        var focused = getFocused();
+        if (focused != null && (!children().contains(focused)
+                || page == Page.TEACH && (focused == teachButton || focused == politeButton))) {
+            setFocused(null);
+            if (composer != null && idle()) setInitialFocus(composer);
+        }
+        return handled;
+    }
+
+    @Override
     public boolean keyPressed(int key, int scanCode, int modifiers) {
         if (composer != null && composer.isFocused()
                 && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) && canSend()) {
             send();
             return true;
         }
-        if (page == Page.CHAT && (key == GLFW.GLFW_KEY_PAGE_UP || key == GLFW.GLFW_KEY_PAGE_DOWN)
+        if ((page == Page.CHAT || page == Page.TEACH) && (key == GLFW.GLFW_KEY_PAGE_UP || key == GLFW.GLFW_KEY_PAGE_DOWN)
                 && chatOverflow > 0) {
             scrollChat(key == GLFW.GLFW_KEY_PAGE_UP ? -36 : 36);
             return true;
@@ -869,7 +1005,7 @@ final class TutorScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-        if (page == Page.CHAT && mouseX >= left + PAD && mouseX <= left + panelWidth - PAD
+        if ((page == Page.CHAT || page == Page.TEACH) && mouseX >= left + PAD && mouseX <= left + panelWidth - PAD
                 && mouseY >= top + chatTextTop() && mouseY <= top + CHAT_TEXT_END && chatOverflow > 0) {
             scrollChat((int) Math.round(-amount * 24));
             return true;
@@ -892,11 +1028,13 @@ final class TutorScreen extends Screen {
         box(ctx, 1, 1, panelWidth - 1, 3, JADE);
         box(ctx, 1, 39, panelWidth - 1, 40, RULE);
         box(ctx, 1, 204, panelWidth - 1, PANEL_HEIGHT - 1, 0xff101b19);
-        text(ctx, page == Page.CHAT ? plan.languageLabel() : "EVERYDAY MANDARIN  /  TUTOR", PAD, 8, JADE);
+        text(ctx, page == Page.CHAT || page == Page.TEACH ? plan.languageLabel() : "EVERYDAY MANDARIN  /  TUTOR",
+                PAD, 8, JADE);
         heading(ctx, switch (page) {
             case HOME -> "Mandarin tutor";
             case SCENES -> "Choose a scene";
             case CHAT -> sceneName(context().scene());
+            case TEACH -> language("Teach me", "教教我") + " · " + sceneName(context().scene());
             case SETTINGS -> "ChatGPT settings";
             case ACCOUNTS -> "Choose an account";
             case MODELS -> "Choose a model";
@@ -904,7 +1042,7 @@ final class TutorScreen extends Screen {
         }, PAD, 21, page == Page.WELCOME ? contentWidth() : panelWidth - 111, 1.24f, PAPER);
         switch (page) {
             case HOME -> drawHome(ctx);
-            case CHAT -> drawChat(ctx);
+            case CHAT, TEACH -> drawChat(ctx);
             case SETTINGS -> drawSettings(ctx);
             case SCENES -> drawPager(ctx, contexts.size() - 1);
             case ACCOUNTS -> drawPager(ctx, accounts.size() + 1);
@@ -943,10 +1081,17 @@ final class TutorScreen extends Screen {
 
     private void drawChat(DrawContext ctx) {
         card(ctx, 43, 155);
-        String progressLabel = complete() ? "Session complete" : "Reply " + (replies + 1) + " / " + MAX_REPLIES;
-        text(ctx, progressLabel, 20, 51, complete() ? GOLD : JADE);
+        if (page == Page.TEACH) {
+            if (teaching.latest() != null && (plan.language() == TutorLanguage.ENGLISH
+                    || plan.language() == TutorLanguage.CHINESE_ONLY)) {
+                text(ctx, language("Example", "例句"), 20, 51, JADE);
+            }
+        } else {
+            String progressLabel = complete() ? "Session complete" : "Reply " + (replies + 1) + " / " + MAX_REPLIES;
+            text(ctx, progressLabel, 20, 51, complete() ? GOLD : JADE);
+        }
         box(ctx, 19, 67, panelWidth - 19, 68, RULE);
-        List<Line> lines = chatLines();
+        List<Line> lines = page == Page.TEACH ? teachingLines() : chatLines();
         int textHeight = lines.stream().mapToInt(this::lineHeight).sum();
         int textTop = chatTextTop();
         int visibleHeight = CHAT_TEXT_END - textTop;
@@ -974,16 +1119,43 @@ final class TutorScreen extends Screen {
         if (message.isEmpty()) {
             message = plan.error();
         }
-        paragraph(ctx, message == null || message.isEmpty() ? defaultChatStatus() : message,
-                PAD, 157, contentWidth(), 19, message == null || message.isEmpty() ? MUTED : GOLD);
         String guide = waitingForReply() ? hint.show() : "";
-        if (guide.isEmpty()) {
-            text(ctx, connected() ? "Signed in to ChatGPT" : "ChatGPT disconnected", PAD, 211, connected() ? JADE : GOLD);
+        String fallback = guide.isEmpty() ? defaultChatStatus() : language(
+                "Need an example? Choose Teach me.", "想看例句？点「教教我」。");
+        paragraph(ctx, message == null || message.isEmpty() ? fallback : message,
+                PAD, 157, contentWidth(), 19, message == null || message.isEmpty() ? MUTED : GOLD);
+        if (page == Page.TEACH) {
+            text(ctx, language("Ask sends this chat to ChatGPT.", "提问会将本段练习发给 ChatGPT。"), PAD, 211, JADE);
+        } else if (guide.isEmpty()) {
+            String account = connected() ? "Signed in to ChatGPT" : "ChatGPT disconnected";
+            text(ctx, trimmed(account, contentWidth() - (complete() ? 96 : 165)),
+                    PAD, 211, connected() ? JADE : GOLD);
         } else {
             String clue = (plan.language().englishTask() ? "Hint  " : "提示  ") + guide;
-            float scale = Math.min(1f, (contentWidth() - 96f) / textRenderer.getWidth(clue));
+            float scale = Math.min(1f, (contentWidth() - 165f) / textRenderer.getWidth(clue));
             scaled(ctx, Text.literal(clue).asOrderedText(), PAD, 211, scale, JADE);
         }
+    }
+
+    private List<Line> teachingLines() {
+        List<Line> lines = new ArrayList<>();
+        var lesson = teaching.latest();
+        if (lesson == null) {
+            append(lines, taskLabel(), GOLD, 1);
+            if (reveal.includes(Reveal.CHINESE)) append(lines, turn.zh(), PAPER, 1.24f);
+            if (reveal.includes(Reveal.ENGLISH)) append(lines, turn.en(), MUTED, 1);
+            append(lines, language("Try a reply or ask me about this line. Press Ask when you're ready.",
+                    "试着回答，或者问问我这句话的意思。准备好后按「提问」。"), JADE, 1);
+            return lines;
+        }
+        TutorLanguage language = plan.language();
+        append(lines, lesson.explanation(), PAPER, 1);
+        if (language == TutorLanguage.ENGLISH) append(lines, lesson.en(), MUTED, 1);
+        append(lines, lesson.zh(), PAPER, 1.36f);
+        if (language.englishTask() || showMeaning) append(lines, lesson.py(), GOLD, 1);
+        if (showMeaning) append(lines, lesson.en(), MUTED, 1);
+        append(lines, lesson.practice(), JADE, 1);
+        return lines;
     }
 
     private List<Line> chatLines() {
@@ -1030,16 +1202,23 @@ final class TutorScreen extends Screen {
     }
 
     private int chatTextTop() {
-        return immersion ? 91 : CHAT_TEXT_TOP;
+        return page == Page.CHAT && immersion ? 91 : CHAT_TEXT_TOP;
     }
 
     private String defaultChatStatus() {
+        if (page == Page.TEACH) {
+            if (chatOverflow > 0) return language("Scroll for more · PgUp / PgDn", "滚动查看更多 · PgUp / PgDn");
+            return teaching.latest() == null
+                    ? language("An example counts as help, but costs no turn.", "看例句算作使用提示，不占回合。")
+                    : language("Try it here or ask another question.", "试着回答，或继续提问。");
+        }
         if (chatOverflow > 0) {
             return "Scroll for more · PgUp / PgDn";
         }
         if (complete()) {
             return plan.summary(System.currentTimeMillis());
         }
+        if (teaching.latest() != null) return language("Try it in your own words.", "请用自己的话回答。");
         if (reveal == Reveal.HIDDEN && !heardPrompt && !voice.heard()) {
             return plan.language().englishTask() ? "Use Play or Show Chinese." : "请重听或显示中文。";
         }
@@ -1119,7 +1298,8 @@ final class TutorScreen extends Screen {
     }
 
     private String currentStatus() {
-        return pending == null ? status : pending.action().status;
+        if (pending == null) return status;
+        return pending.action() == Action.TEACH ? language(pending.action().status, "正在准备例句…") : pending.action().status;
     }
 
     private String sceneName(String id) {

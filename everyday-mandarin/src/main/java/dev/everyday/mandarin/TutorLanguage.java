@@ -22,6 +22,10 @@ enum TutorLanguage {
         return level;
     }
 
+    int teachingLevel() {
+        return englishTask() ? level : CHINESE_ONLY.level;
+    }
+
     boolean englishTask() {
         return this == ENGLISH || this == BILINGUAL;
     }
