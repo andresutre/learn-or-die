@@ -41,7 +41,7 @@ final class WorldHud {
         if (portrait) ActionHud.corner(ctx, pose);
         boolean tip = action != null && !caption.detail().isEmpty();
         ActionCaption words = action == null ? null : ActionHud.caption(action, tip ? TutorLanguage.ENGLISH : language);
-        List<OrderedText> detail = wrap(font, tip ? action.tip() : caption.detail());
+        List<OrderedText> detail = wrap(font, tip ? Immersion.teacher().hint(action) : caption.detail());
         List<OrderedText> meaning = wrap(font, caption.translation());
         boolean choices = caption.left() != null;
         int lineHeight = caption.line().isEmpty() ? 0 : choices ? 13 : 20;
@@ -99,16 +99,18 @@ final class WorldHud {
         boolean portrait = Immersion.portrait();
         if (portrait) {
             var pose = TeacherPose.speaking(ticks, MandarinAudio.mouth());
-            ActionHud.teacher(ctx, pose, center + 65, top + 67, 64);
+            ActionHud.teacher(ctx, Immersion.teacher(), pose, center + 65, top + 67, 64);
             center -= 34;
         }
         TutorLanguage reveal = showMeaning || language == TutorLanguage.ENGLISH ? TutorLanguage.ENGLISH
                 : language == TutorLanguage.BILINGUAL ? TutorLanguage.CHINESE_FIRST : TutorLanguage.CHINESE_ONLY;
         ActionCaption words = ActionHud.caption(lesson, reveal);
-        boolean tip = language.englishTask() || showMeaning;
-        int y = top + 26 - (words.height() + (tip ? 14 : 0)) / 2;
+        var teacher = Immersion.teacher();
+        String tip = language.englishTask() || showMeaning ? teacher.hint(lesson)
+                : teacher == Teacher.MEI ? lesson.example().zh() : "";
+        int y = top + 26 - (words.height() + (tip.isEmpty() ? 0 : 14)) / 2;
         ActionHud.words(ctx, words, center, y, MAX_BODY);
-        if (tip) centered(ctx, MinecraftClient.getInstance().textRenderer, lesson.tip(), center,
+        if (!tip.isEmpty()) centered(ctx, MinecraftClient.getInstance().textRenderer, tip, center,
                 y + words.height() + 8, MAX_BODY, 1, GOLD);
     }
 

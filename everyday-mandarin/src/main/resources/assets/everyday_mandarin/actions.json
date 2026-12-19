@@ -3,6 +3,7 @@
     "id": "chop", "verb": "砍",
     "line": {"zh":"我在砍树。","py":"Wǒ zài kǎn shù.","en":"I'm chopping down a tree."},
     "tip": "砍 means to chop with a blade.",
+    "example": {"zh":"砍价","py":"kǎn jià","en":"haggle"},
     "question": {
       "id": "action_chop", "event": "BUILDING", "skill": "requests", "level": 0,
       "clue": "接受帮忙，别忘了道谢。",
@@ -16,6 +17,7 @@
     "id": "mine_stone", "verb": "挖",
     "line": {"zh":"我在挖石头。","py":"Wǒ zài wā shí tou.","en":"I'm mining stone."},
     "tip": "石头 means stone or rock.",
+    "example": {"zh":"挖坑","py":"wā kēng","en":"dig a hole"},
     "question": {
       "id": "action_mine_stone", "event": "BUILDING", "skill": "description", "level": 0,
       "clue": "用公斤说重量。",
@@ -29,6 +31,7 @@
     "id": "mine_coal", "verb": "挖",
     "line": {"zh":"我在挖煤。","py":"Wǒ zài wā méi.","en":"I'm mining coal."},
     "tip": "煤 is coal. 挖 means to dig.",
+    "example": {"zh":"煤气","py":"méi qì","en":"cooking gas"},
     "question": {
       "id": "action_mine_coal", "event": "BUILDING", "skill": "quantity", "level": 0,
       "clue": "说说还需要几袋。",
@@ -42,6 +45,7 @@
     "id": "mine_iron", "verb": "挖",
     "line": {"zh":"我在挖铁矿。","py":"Wǒ zài wā tiě kuàng.","en":"I'm mining iron ore."},
     "tip": "铁 means iron. 矿 means ore.",
+    "example": {"zh":"地铁","py":"dì tiě","en":"subway"},
     "question": {
       "id": "action_mine_iron", "event": "BUILDING", "skill": "requests", "level": 0,
       "clue": "把锤子交给对方。",
@@ -55,6 +59,7 @@
     "id": "mine_copper", "verb": "挖",
     "line": {"zh":"我在挖铜矿。","py":"Wǒ zài wā tóng kuàng.","en":"I'm mining copper ore."},
     "tip": "铜 means copper. 线 means wire.",
+    "example": {"zh":"铜线","py":"tóng xiàn","en":"copper wire"},
     "question": {
       "id": "action_mine_copper", "event": "BUILDING", "skill": "quantity", "level": 0,
       "clue": "用米说长度。",
@@ -68,6 +73,7 @@
     "id": "mine_diamond", "verb": "挖",
     "line": {"zh":"我在挖钻石。","py":"Wǒ zài wā zuàn shí.","en":"I'm mining diamonds."},
     "tip": "钻石 means diamond.",
+    "example": {"zh":"钻戒","py":"zuàn jiè","en":"diamond ring"},
     "question": {
       "id": "action_mine_diamond", "event": "TRADE", "skill": "price", "level": 0,
       "clue": "说出戒指的价格。",
@@ -81,6 +87,7 @@
     "id": "dig_dirt", "verb": "挖",
     "line": {"zh":"我在挖土。","py":"Wǒ zài wā tǔ.","en":"I'm digging up dirt."},
     "tip": "土 also means garden soil.",
+    "example": {"zh":"泥土","py":"ní tǔ","en":"soil"},
     "question": {
       "id": "action_dig_dirt", "event": "FARM", "skill": "location", "level": 0,
       "clue": "找个装土的地方。",
@@ -94,6 +101,7 @@
     "id": "dig_sand", "verb": "挖",
     "line": {"zh":"我在挖沙子。","py":"Wǒ zài wā shā zi.","en":"I'm digging up sand."},
     "tip": "沙子 means sand. 沙滩 means beach.",
+    "example": {"zh":"沙滩","py":"shā tān","en":"beach"},
     "question": {
       "id": "action_dig_sand", "event": "BUILDING", "skill": "location", "level": 0,
       "clue": "指一指有水的地方。",
@@ -107,6 +115,7 @@
     "id": "dig_gravel", "verb": "挖",
     "line": {"zh":"我在挖碎石。","py":"Wǒ zài wā suì shí.","en":"I'm digging up gravel."},
     "tip": "碎 means broken into pieces.",
+    "example": {"zh":"碎了","py":"suì le","en":"it broke"},
     "question": {
       "id": "action_dig_gravel", "event": "BUILDING", "skill": "directions", "level": 0,
       "clue": "选一个方向。",
@@ -120,6 +129,7 @@
     "id": "dig_clay", "verb": "挖",
     "line": {"zh":"我在挖黏土。","py":"Wǒ zài wā nián tǔ.","en":"I'm digging up clay."},
     "tip": "黏 means sticky. 黏土 means clay.",
+    "example": {"zh":"黏手","py":"nián shǒu","en":"sticky to touch"},
     "question": {
       "id": "action_dig_clay", "event": "BUILDING", "skill": "requests", "level": 0,
       "clue": "想想能捏成什么。",
@@ -133,6 +143,7 @@
     "id": "pick_flower", "verb": "摘",
     "line": {"zh":"我在摘花。","py":"Wǒ zài zhāi huā.","en":"I'm picking flowers."},
     "tip": "摘 also works for picking fruit.",
+    "example": {"zh":"摘苹果","py":"zhāi píng guǒ","en":"pick apples"},
     "question": {
       "id": "action_pick_flower", "event": "FARM", "skill": "requests", "level": 0,
       "clue": "说出收花的人。",
@@ -146,6 +157,7 @@
     "id": "harvest_wheat", "verb": "收",
     "line": {"zh":"我在收小麦。","py":"Wǒ zài shōu xiǎo mài.","en":"I'm harvesting wheat."},
     "tip": "收 means to gather in a crop.",
+    "example": {"zh":"收快递","py":"shōu kuài dì","en":"get a parcel"},
     "question": {
       "id": "action_harvest_wheat", "event": "KITCHEN", "skill": "ordering", "level": 0,
       "clue": "选一样想吃的。",
@@ -159,6 +171,7 @@
     "id": "harvest_carrot", "verb": "拔",
     "line": {"zh":"我在拔胡萝卜。","py":"Wǒ zài bá hú luó bo.","en":"I'm pulling up carrots."},
     "tip": "拔 means to pull something out.",
+    "example": {"zh":"拔牙","py":"bá yá","en":"pull a tooth"},
     "question": {
       "id": "action_harvest_carrot", "event": "KITCHEN", "skill": "quantity", "level": 0,
       "clue": "用根来数胡萝卜。",
@@ -172,6 +185,7 @@
     "id": "harvest_potato", "verb": "挖",
     "line": {"zh":"我在挖土豆。","py":"Wǒ zài wā tǔ dòu.","en":"I'm digging up potatoes."},
     "tip": "土豆 means potato.",
+    "example": {"zh":"土豆泥","py":"tǔ dòu ní","en":"mashed potatoes"},
     "question": {
       "id": "action_harvest_potato", "event": "KITCHEN", "skill": "requests", "level": 0,
       "clue": "说说切多大。",
@@ -185,6 +199,7 @@
     "id": "plant", "verb": "种",
     "line": {"zh":"我在种庄稼。","py":"Wǒ zài zhòng zhuāng jia.","en":"I'm planting crops."},
     "tip": "种 means to plant or grow.",
+    "example": {"zh":"种花","py":"zhòng huā","en":"grow flowers"},
     "question": {
       "id": "action_plant", "event": "FARM", "skill": "time", "level": 0,
       "clue": "说说几点浇水。",
@@ -198,6 +213,7 @@
     "id": "place_torch", "verb": "插",
     "line": {"zh":"我在插火把。","py":"Wǒ zài chā huǒ bǎ.","en":"I'm putting up a torch."},
     "tip": "插 means to stick something in.",
+    "example": {"zh":"插电","py":"chā diàn","en":"plug in"},
     "question": {
       "id": "action_place_torch", "event": "BUILDING", "skill": "requests", "level": 0,
       "clue": "答应帮忙开灯。",
@@ -211,6 +227,7 @@
     "id": "place_table", "verb": "摆",
     "line": {"zh":"我在摆工作台。","py":"Wǒ zài bǎi gōng zuò tái.","en":"I'm setting up a workbench."},
     "tip": "摆 means to put in position.",
+    "example": {"zh":"摆碗筷","py":"bǎi wǎn kuài","en":"set the table"},
     "question": {
       "id": "action_place_table", "event": "FURNITURE", "skill": "location", "level": 0,
       "clue": "选个光线好的地方。",
@@ -224,6 +241,7 @@
     "id": "place_chest", "verb": "放",
     "line": {"zh":"我在放箱子。","py":"Wǒ zài fàng xiāng zi.","en":"I'm putting down a chest."},
     "tip": "箱子 can be a box or a chest.",
+    "example": {"zh":"行李箱","py":"xíng li xiāng","en":"suitcase"},
     "question": {
       "id": "action_place_chest", "event": "FURNITURE", "skill": "description", "level": 0,
       "clue": "说说箱子里的东西。",
@@ -237,6 +255,7 @@
     "id": "place_door", "verb": "装",
     "line": {"zh":"我在装门。","py":"Wǒ zài zhuāng mén.","en":"I'm installing a door."},
     "tip": "装 means to install a fixture.",
+    "example": {"zh":"装软件","py":"zhuāng ruǎn jiàn","en":"install apps"},
     "question": {
       "id": "action_place_door", "event": "BUILDING", "skill": "directions", "level": 0,
       "clue": "说方向，别说时间。",
@@ -250,6 +269,7 @@
     "id": "place_bed", "verb": "摆",
     "line": {"zh":"我在摆床。","py":"Wǒ zài bǎi chuáng.","en":"I'm setting up a bed."},
     "tip": "床 means bed. 一张床 is one bed.",
+    "example": {"zh":"起床","py":"qǐ chuáng","en":"get up"},
     "question": {
       "id": "action_place_bed", "event": "FURNITURE", "skill": "time", "level": 0,
       "clue": "说出睡觉的钟点。",
@@ -263,6 +283,7 @@
     "id": "place_wood", "verb": "放",
     "line": {"zh":"我在放木头。","py":"Wǒ zài fàng mù tou.","en":"I'm putting down wood."},
     "tip": "木头 is wood. 木板 is a plank.",
+    "example": {"zh":"木地板","py":"mù dì bǎn","en":"wood floor"},
     "question": {
       "id": "action_place_wood", "event": "BUILDING", "skill": "requests", "level": 0,
       "clue": "答应一起搬。",
@@ -276,6 +297,7 @@
     "id": "place_stone", "verb": "放",
     "line": {"zh":"我在放石头。","py":"Wǒ zài fàng shí tou.","en":"I'm putting down a stone."},
     "tip": "放 means to put something down.",
+    "example": {"zh":"放下","py":"fàng xià","en":"put down"},
     "question": {
       "id": "action_place_stone", "event": "BUILDING", "skill": "quantity", "level": 0,
       "clue": "数数还缺几块。",
@@ -289,6 +311,7 @@
     "id": "place_glass", "verb": "装",
     "line": {"zh":"我在装玻璃。","py":"Wǒ zài zhuāng bō li.","en":"I'm installing glass."},
     "tip": "玻璃 means glass, the material.",
+    "example": {"zh":"玻璃杯","py":"bō li bēi","en":"a glass"},
     "question": {
       "id": "action_place_glass", "event": "BUILDING", "skill": "requests", "level": 0,
       "clue": "想想擦玻璃要用什么。",
@@ -302,6 +325,7 @@
     "id": "place_block", "verb": "放",
     "line": {"zh":"我在放方块。","py":"Wǒ zài fàng fāng kuài.","en":"I'm placing a block."},
     "tip": "方块 means a square or a block.",
+    "example": {"zh":"方糖","py":"fāng táng","en":"sugar cube"},
     "question": {
       "id": "action_place_block", "event": "BUILDING", "skill": "location", "level": 0,
       "clue": "说出位置。",

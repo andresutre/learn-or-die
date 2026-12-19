@@ -45,6 +45,7 @@ class MandarinAudioTest {
         for (WorldCard card : WorldCard.load()) assertQuestion(events, card);
         for (ActionLesson action : ActionLesson.load()) {
             assertVoice(events, action.line());
+            assertVoice(events, action.example());
             assertQuestion(events, action.question());
         }
         for (LocalPractice.Dialogue dialogue : LocalPractice.DIALOGUES.values()) {

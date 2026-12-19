@@ -17,7 +17,7 @@ final class ImmersionScreen extends Screen {
 
     private enum Page {
         HOME("沉浸练习  Immersion"), RESCUE("没听懂？  Ask for help"),
-        PROGRESS("我的进度  Progress"), SETTINGS("练习设置  Settings");
+        PROGRESS("我的进度  Progress"), SETTINGS("练习设置  Settings"), TEACHERS("选老师  Choose a teacher");
         final String title;
         Page(String title) { this.title = title; }
     }
@@ -92,15 +92,46 @@ final class ImmersionScreen extends Screen {
                 setting(19 + half, 93, half, Immersion.Setting.PINYIN).active = Immersion.labels();
                 setting(14, 118, w - 28, Immersion.Setting.PACE).setTooltip(Tooltip.of(Text.literal(
                         "Time between questions. Action captions can appear sooner. Listen only skips questions. Off hides all world prompts.")));
-                setting(14, 143, w - 28, Immersion.Setting.VOICE);
+                button(14, 143, half, "Teacher · " + Immersion.teacher().name, () -> open(Page.TEACHERS));
+                setting(19 + half, 143, half, Immersion.Setting.VOICE);
                 setting(14, 168, w - 28, Immersion.Setting.GUIDANCE).setTooltip(Tooltip.of(Text.literal(
                         "Show a Chinese clue if you pause. Waiting never sends a message.")));
+            }
+            case TEACHERS -> {
+                teacherCard(Teacher.MEI, 14, half);
+                teacherCard(Teacher.LIN, 19 + half, half);
             }
             case PROGRESS -> {}
         }
     }
 
     private Lesson.Line line() { return Immersion.cue(Recovery.PHRASES.get(phrase)); }
+
+    private void teacherCard(Teacher teacher, int dx, int size) {
+        String title = teacher.title + "  " + teacher.name;
+        var sample = ActionLesson.find("chop");
+        var line = teacher == Teacher.MEI ? sample.example() : sample.line();
+        addDrawableChild(new ButtonWidget(x + dx, y + 46, size, 140, Text.literal(title), b -> {
+            Immersion.chooseTeacher(teacher);
+            MandarinAudio.play(line, false);
+        }, narration -> narration.get()) {
+            @Override protected void renderButton(DrawContext ctx, int mx, int my, float delta) {
+                int l = getX(), t = getY(), center = l + size / 2;
+                boolean selected = Immersion.teacher() == teacher;
+                boolean hover = isHovered() || isFocused();
+                ctx.fill(l, t, l + size, t + height, selected ? JADE : hover ? PAPER : RULE);
+                ctx.fill(l + 1, t + 1, l + size - 1, t + height - 1, hover ? 0xff293f38 : 0xff12221f);
+                int mouth = selected ? MandarinAudio.mouth() : 0;
+                var pose = TeacherPose.speaking(client.inGameHud.getTicks(), mouth);
+                ActionHud.teacher(ctx, teacher, pose, center - 34, t + 88, 68);
+                ctx.fill(l + 1, t + 88, l + size - 1, t + 89, selected ? JADE : RULE);
+                if (selected) ctx.drawText(textRenderer, "Active", l + 5, t + 5, JADE, false);
+                ctx.drawText(textRenderer, title, center - textRenderer.getWidth(title) / 2, t + 95, PAPER, false);
+                ctx.drawText(textRenderer, teacher.focus, center - textRenderer.getWidth(teacher.focus) / 2, t + 110, MUTED, false);
+                ctx.drawText(textRenderer, line.zh(), center - textRenderer.getWidth(line.zh()) / 2, t + 124, GOLD, false);
+            }
+        });
+    }
 
     private ButtonWidget setting(int x, int y, int width, Immersion.Setting setting) {
         return button(x, y, width, Immersion.label(setting), () -> {
@@ -128,6 +159,7 @@ final class ImmersionScreen extends Screen {
 
     @Override public void close() {
         if (page == Page.HOME) client.setScreen(parent);
+        else if (page == Page.TEACHERS) open(Page.SETTINGS);
         else open(Page.HOME);
     }
 
@@ -152,6 +184,8 @@ final class ImmersionScreen extends Screen {
             }
             case SETTINGS -> note(ctx, Immersion.error() != null ? Immersion.error()
                     : "Use the keys shown during play. Set a hold-to-speak key in Controls for local voice replies.", MUTED);
+            case TEACHERS -> note(ctx, Immersion.error() != null ? Immersion.error()
+                    : "Choose a teacher to hear a sample. Use your Hint key during an action caption for a tip.", MUTED);
             case RESCUE -> {
                 label(ctx, (phrase + 1) + " / " + Recovery.PHRASES.size(), 14, 49, GOLD);
                 var matrices = ctx.getMatrices();

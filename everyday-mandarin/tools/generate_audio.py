@@ -31,6 +31,7 @@ def lines(lessons, actions, questions):
             yield line["zh"]
     for action in actions:
         yield action["line"]["zh"]
+        yield action["example"]["zh"]
     for card in questions:
         for part in ("prompt", "answer", "simpler"):
             yield card[part]["zh"]
@@ -95,6 +96,8 @@ def generate(model, force, refresh_tones=False):
     tones = {card["line"]["zh"]: int(card["id"][-1]) for card in cards if card["group"] == "tones"}
     speakers = {card["line"]["zh"]: (0, 3, 7)[i % 3] for i, card in enumerate(cards)
                 if card["group"] != "tones" and card["id"] not in ("numbers.eggs2", "numbers.room23", "objects.bread")}
+    for action in actions:
+        speakers[action["example"]["zh"]] = 5
     for card in questions:
         for part in ("prompt", "simpler"):
             speakers[card[part]["zh"]] = 7 if card["event"] in ("VILLAGER", "TRADE") else 5

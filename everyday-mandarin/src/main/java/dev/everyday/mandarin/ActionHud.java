@@ -5,13 +5,10 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.Arm;
-import net.minecraft.util.Identifier;
 
 import static dev.everyday.mandarin.TeacherPose.*;
 
 final class ActionHud {
-    private static final Identifier TEACHER = new Identifier("everyday_mandarin", "textures/gui/teacher.png");
-
     private record Layout(ActionLesson lesson, TutorLanguage language, TextRenderer font, ActionCaption caption) {}
     private static Layout layout;
 
@@ -29,18 +26,18 @@ final class ActionHud {
         boolean offhand = client.player != null && client.player.getMainArm() == Arm.LEFT
                 && !client.player.getOffHandStack().isEmpty();
         int clearance = client.options.getShowSubtitles().getValue() ? 80 : offhand ? 26 : 0;
-        teacher(ctx, pose, width - size - 4, height - clearance, size);
+        teacher(ctx, Immersion.teacher(), pose, width - size - 4, height - clearance, size);
     }
 
-    static void teacher(DrawContext ctx, TeacherPose pose, int left, int bottom, int size) {
+    static void teacher(DrawContext ctx, Teacher teacher, TeacherPose pose, int left, int bottom, int size) {
         var matrices = ctx.getMatrices();
         matrices.push();
         matrices.translate(left, bottom - size * 5 / 4f, 0);
         matrices.scale((float) size / WIDTH, size * 1.25f / (HEIGHT - 2), 1);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        ctx.drawTexture(TEACHER, 0, 0, pose.eyesX(), pose.y() + 1, WIDTH, SPLIT - 1, SHEET_WIDTH, SHEET_HEIGHT);
-        ctx.drawTexture(TEACHER, 0, SPLIT - 1, pose.mouthX(), pose.y() + SPLIT, WIDTH, HEIGHT - SPLIT - 1,
+        ctx.drawTexture(teacher.texture, 0, 0, pose.eyesX(), pose.y() + 1, WIDTH, SPLIT - 1, SHEET_WIDTH, SHEET_HEIGHT);
+        ctx.drawTexture(teacher.texture, 0, SPLIT - 1, pose.mouthX(), pose.y() + SPLIT, WIDTH, HEIGHT - SPLIT - 1,
                 SHEET_WIDTH, SHEET_HEIGHT);
         RenderSystem.disableBlend();
         matrices.pop();

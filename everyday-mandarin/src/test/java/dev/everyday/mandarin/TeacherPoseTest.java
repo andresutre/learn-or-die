@@ -3,6 +3,8 @@ package dev.everyday.mandarin;
 import com.google.gson.JsonObject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import javax.imageio.ImageIO;
 import java.io.IOException;
@@ -40,9 +42,10 @@ class TeacherPoseTest {
         assertTrue(slow > normal);
     }
 
-    @Test
-    void allEyeAndMouthCombinationsUseTheSamePose() throws IOException {
-        var url = getClass().getResource("/assets/everyday_mandarin/textures/gui/teacher.png");
+    @ParameterizedTest
+    @EnumSource(Teacher.class)
+    void allEyeAndMouthCombinationsUseTheSamePose(Teacher teacher) throws IOException {
+        var url = getClass().getResource("/assets/everyday_mandarin/" + teacher.texture.getPath());
         assertNotNull(url);
         var image = ImageIO.read(url);
         assertEquals(SHEET_WIDTH, image.getWidth());

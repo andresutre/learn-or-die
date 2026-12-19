@@ -43,6 +43,22 @@ class ActionLessonTest {
     }
 
     @Test
+    void teachersGiveDifferentHintsForTheSameAction() {
+        var phrases = new HashSet<String>();
+        for (var action : ActionLesson.load()) {
+            var word = action.example();
+            assertTrue(phrases.add(word.zh()));
+            assertTrue(word.zh().codePoints().anyMatch(c -> action.line().zh().indexOf(c) >= 0), word.zh());
+            assertEquals(word.zh().length(), word.py().split(" ").length, word.zh());
+            assertFalse(word.en().isBlank());
+            assertEquals(action.tip(), Teacher.LIN.hint(action));
+            assertTrue(Teacher.MEI.hint(action).contains(word.zh()));
+            assertTrue(Teacher.MEI.hint(action).contains(word.en()));
+        }
+        assertEquals("砍价", ActionLesson.find("chop").example().zh());
+    }
+
+    @Test
     void eachFollowUpHasAnIndependentPracticeIdAndOneAcceptedReply() {
         var ids = new HashSet<String>();
         var skills = new HashSet<String>();

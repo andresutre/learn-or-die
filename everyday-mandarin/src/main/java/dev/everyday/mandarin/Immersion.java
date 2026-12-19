@@ -51,6 +51,7 @@ final class Immersion {
         boolean guidance = true;
         boolean actions = true;
         boolean portrait = true;
+        Teacher teacher = Teacher.MEI;
         Pace pace = Pace.NORMAL;
         int speaker = -1;
     }
@@ -74,6 +75,7 @@ final class Immersion {
             if (Files.size(file) > 4096) throw new IOException();
             Preferences loaded = JSON.fromJson(Files.readString(file), Preferences.class);
             if (loaded == null || loaded.pace == null || !SPEAKERS.contains(loaded.speaker)) throw new IOException();
+            if (loaded.teacher == null) loaded.teacher = Teacher.MEI;
             prefs = loaded;
         } catch (IOException | JsonParseException | SecurityException ex) {
             damaged = true;
@@ -99,6 +101,15 @@ final class Immersion {
             }
             case VOICE -> prefs.speaker = SPEAKERS.get((SPEAKERS.indexOf(prefs.speaker) + 1) % SPEAKERS.size());
         }
+        save();
+    }
+
+    static void chooseTeacher(Teacher teacher) {
+        prefs.teacher = teacher;
+        save();
+    }
+
+    private static void save() {
         if (damaged) return;
         try {
             Path tmp = file.resolveSibling(file.getFileName() + ".tmp");
@@ -134,6 +145,7 @@ final class Immersion {
     static boolean guidance() { return prefs.guidance; }
     static boolean actions() { return prefs.actions; }
     static boolean portrait() { return prefs.portrait; }
+    static Teacher teacher() { return prefs.teacher; }
     static TutorPlan tutor() { return tutor; }
     static int speaker() { return prefs.speaker; }
     static String error() { return error; }

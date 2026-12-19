@@ -136,6 +136,7 @@ final class TutorScreen extends Screen {
     private ButtonWidget secondPreset;
     private ButtonWidget recordButton;
     private ButtonWidget playButton;
+    private ButtonWidget exampleButton;
     private ButtonWidget slowButton;
     private ButtonWidget stopButton;
     private int left;
@@ -178,6 +179,7 @@ final class TutorScreen extends Screen {
         secondPreset = null;
         recordButton = null;
         playButton = null;
+        exampleButton = null;
         slowButton = null;
         stopButton = null;
         if (!opened) {
@@ -370,14 +372,20 @@ final class TutorScreen extends Screen {
                 : language("Cancel", "取消"), Style.PLAIN, this::leaveTeaching);
         boolean optionalMeaning = plan.language() == TutorLanguage.BILINGUAL || plan.language() == TutorLanguage.CHINESE_FIRST;
         if (teaching.latest() == null) {
-            int half = (contentWidth() - 66) / 2;
+            boolean example = action != null && Immersion.teacher() == Teacher.MEI;
+            int half = (contentWidth() - 66 - (example ? 56 : 0)) / 2;
             if (action == null) {
                 teachButton = preset(20, half, language("How do I answer?", "我该怎么回答？"));
                 secondPreset = preset(24 + half, half, language("A polite reply?", "怎么说更有礼貌？"));
             } else {
-                teachButton = preset(20, half, language("What does it mean?", "这句话是什么意思？"));
+                boolean compact = half < 108;
+                teachButton = preset(20, half, language(compact ? "Meaning?" : "What does it mean?", "这句话是什么意思？"));
                 if (optionalMeaning) meaningButton(24 + half, half);
-                else secondPreset = preset(24 + half, half, language("How do I use it?", "这句话怎么用？"));
+                else secondPreset = preset(24 + half, half, language(compact ? "Usage?" : "How do I use it?", "这句话怎么用？"));
+                if (example) {
+                    exampleButton = button(panelWidth - 118, 46, 52, 18, language("Example", "例词"), Style.PLAIN,
+                            () -> MandarinAudio.play(action.example(), false));
+                }
             }
             playButton = button(panelWidth - 62, 46, 42, 18, language("Play", "播放"), Style.PLAIN, () -> {
                 if (action == null) playPrompt(false);
@@ -626,7 +634,11 @@ final class TutorScreen extends Screen {
         if (page == Page.TEACH && origin.action() != null) {
             ActionLesson action = origin.action();
             WorldEvent event = action.question().event();
-            return new Context(event.scene(), "The learner heard this action in Minecraft. " + action.line().en(),
+            String situation = "The learner heard this action in Minecraft. " + action.line().en();
+            if (Immersion.teacher() == Teacher.MEI) {
+                situation += " Mei also showed the related expression " + Teacher.MEI.hint(action) + ".";
+            }
+            return new Context(event.scene(), situation,
                     "Describe the same action in everyday Mandarin.", "description", level, "");
         }
         Context chosen = contexts.get(scene);
@@ -750,6 +762,7 @@ final class TutorScreen extends Screen {
                     ? language(label, recording ? "完成" : micBusy ? "处理中" : "录音") : label));
         }
         if (playButton != null) playButton.active = !micBusy && idle();
+        if (exampleButton != null) exampleButton.active = !micBusy && idle();
         if (slowButton != null) {
             slowButton.active = !micBusy && idle();
             stopButton.active = !micBusy && !voice.status().isEmpty();

@@ -10,7 +10,9 @@ Chinese characters use a [subset of Noto Sans SC Medium](src/main/resources/asse
 
 Chop a log and the teacher says **我在砍树。** (*Wǒ zài kǎn shù*). It means “I'm chopping down a tree.” The caption pairs each Chinese word with its pinyin in the same color. Look for **我在** before the verb for an action in progress, the action in orange and the object in green. Press **Backslash** while the caption is visible to hear it slowly and see a tip. As the tutor moves to **Chinese first**, the English line disappears. **Chinese only** hides pinyin too.
 
-When a question is due, the teacher might follow up with **要我帮你搬木头吗？** (“Want me to help carry the wood?”). You can answer **好，谢谢你。** (“Yes, thanks.”). Press **Home → AI tutor → Teach this** to revisit the phrase, play it and read the tip offline. **Try it** reopens the question. To get personal feedback, type or choose a question or try your own sentence, then press **Ask**. This sends the lesson and your message to the connected tutor.
+Choose **Home → Immersion → Settings → Teacher** to see both teachers and hear a sample. Your choice is saved locally. **梅老师 (Méi)** is the default. She connects each of the 24 actions to an everyday expression, such as **砍价** (*kǎn jià*, to haggle). **林老师 (Lín)** explains the original words, such as **砍** (to chop). The portrait and tutor voice settings stay independent.
+
+When a question is due, the teacher might follow up with **要我帮你搬木头吗？** (“Want me to help carry the wood?”). You can answer **好，谢谢你。** (“Yes, thanks.”). Press **Home → AI tutor → Teach this** to revisit the phrase, play it and read the tip offline. With Mei, **Play** repeats the action and **Example** plays the related expression. **Try it** reopens the question. To get personal feedback, type or choose a question or try your own sentence, then press **Ask**. This sends the lesson and your message to the connected tutor.
 
 The 24 actions include mining, digging, planting, harvesting and placing blocks. The mod waits for Minecraft to confirm the block change. In Homestead, right-clicking ripe carrots, potatoes or wheat also works when RightClickHarvest replants the crop. Custom crops and tools that bypass ordinary block updates may go unnoticed. A different action can play after four seconds on Normal, three on Often or ten on Calm. Repeating the same action waits for the full prompt interval. A new action leaves an open question alone.
 
@@ -124,7 +126,7 @@ The mod keeps audio in memory and passes it to a local process. Offline speaking
 
 ## Build and install
 
-Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.11.1.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
+Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.12.0.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
 
 Offline lessons, reviews and both playback speeds work with the JAR alone. If your tutor helper predates 1.8.0, rerun the installer for **Teach me** and **Teach this**. The installer also adds the English pronunciation dictionary if it is missing. To install or update the tutor, local transcription and local speech synthesis, use 64-bit Python 3.11 on Windows. Run this command from this directory, using the Minecraft folder that contains `mods`.
 
@@ -148,7 +150,7 @@ The original dialogues live in [lessons.json](src/main/resources/assets/everyday
 
 ## Animate the teacher
 
-Edit [portrait.mjs](tools/portrait.mjs) to change the teacher’s appearance. With Node.js 24, run `npm ci --prefix tools` and `npm run portrait --prefix tools` from this directory. The generator checks that the eyes and mouth can animate independently and writes the sprite sheet bundled with the mod.
+Edit [mei.mjs](tools/mei.mjs) for Mei or [portrait.mjs](tools/portrait.mjs) for Lin. With Node.js 24, run `npm ci --prefix tools` and `npm run portrait --prefix tools` from this directory. The generator checks that the eyes and mouth can animate independently and writes both sprite sheets bundled with the mod.
 
 Each digit in `mouth.json` selects a mouth shape for 50 milliseconds. The audio generator estimates the shapes from each recording’s loudness and frequency distribution. To rebuild the timing alone, run `python tools/generate_mouth.py` with NumPy and SoundFile installed.
 
