@@ -84,7 +84,7 @@ final class ImmersionScreen extends Screen {
             }
             case SETTINGS -> {
                 for (Immersion.Setting setting : Immersion.Setting.values()) {
-                    ButtonWidget control = button(14, 44 + setting.ordinal() * 24, w - 28,
+                    ButtonWidget control = button(14, 43 + setting.ordinal() * 21, w - 28,
                             Immersion.label(setting), () -> {
                                 Immersion.cycle(setting);
                                 clearAndInit();
@@ -94,6 +94,10 @@ final class ImmersionScreen extends Screen {
                                 "Minimum time between prompts. Listen only skips reply choices. Off hides all world prompts.")));
                     }
                     if (setting == Immersion.Setting.PINYIN) control.active = Immersion.labels();
+                    if (setting == Immersion.Setting.GUIDANCE) {
+                        control.setTooltip(Tooltip.of(Text.literal(
+                                "Show a Chinese clue if you pause. Waiting never sends a message.")));
+                    }
                 }
             }
             case PROGRESS -> {}
@@ -103,17 +107,18 @@ final class ImmersionScreen extends Screen {
     private Lesson.Line line() { return Immersion.cue(Recovery.PHRASES.get(phrase)); }
 
     private ButtonWidget button(int dx, int dy, int size, String label, Runnable action) {
-        return addDrawableChild(new ButtonWidget(x + dx, y + dy, size, 21, Text.literal(label),
+        int height = page == Page.SETTINGS ? 19 : 21;
+        return addDrawableChild(new ButtonWidget(x + dx, y + dy, size, height, Text.literal(label),
                 b -> action.run(), narration -> narration.get()) {
             @Override protected void renderButton(DrawContext ctx, int mx, int my, float delta) {
                 int l = getX(), t = getY();
                 boolean highlight = active && (isHovered() || isFocused());
                 boolean primary = page == Page.HOME && dy == 48;
-                ctx.fill(l, t, l + size, t + 21, highlight ? PAPER : primary ? JADE : RULE);
-                ctx.fill(l + 1, t + 1, l + size - 1, t + 20,
+                ctx.fill(l, t, l + size, t + height, highlight ? PAPER : primary ? JADE : RULE);
+                ctx.fill(l + 1, t + 1, l + size - 1, t + height - 1,
                         primary ? highlight ? 0xffb7f4d8 : JADE : highlight ? 0xff355146 : 0xff253a32);
                 ctx.drawText(textRenderer, getMessage(), l + (size - textRenderer.getWidth(getMessage())) / 2,
-                        t + 6, primary ? 0xff10231b : active ? PAPER : MUTED, false);
+                        t + (height - textRenderer.fontHeight) / 2, primary ? 0xff10231b : active ? PAPER : MUTED, false);
             }
         });
     }

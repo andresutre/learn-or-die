@@ -17,7 +17,7 @@ final class Immersion {
     record Situation(String name, List<String> goals, String challenge, Map<String, String> tasks) {}
     enum Setting {
         LISTEN("Listen first"), LABELS("Item names"), PINYIN("Item pinyin"), CUES("World audio"),
-        PACE("World prompts"), VOICE("Tutor voice");
+        PACE("World prompts"), VOICE("Tutor voice"), GUIDANCE("提示  Hints after a pause");
         final String label;
         Setting(String label) { this.label = label; }
     }
@@ -47,6 +47,7 @@ final class Immersion {
         boolean labels = true;
         boolean pinyin;
         boolean cues = true;
+        boolean guidance = true;
         Pace pace = Pace.NORMAL;
         int speaker = -1;
     }
@@ -81,6 +82,7 @@ final class Immersion {
             case LABELS -> prefs.labels = !prefs.labels;
             case PINYIN -> prefs.pinyin = !prefs.pinyin;
             case CUES -> prefs.cues = !prefs.cues;
+            case GUIDANCE -> prefs.guidance = !prefs.guidance;
             case PACE -> {
                 prefs.pace = Pace.values()[(prefs.pace.ordinal() + 1) % Pace.values().length];
                 if (prefs.pace == Pace.OFF) clearRecentEvent();
@@ -104,6 +106,7 @@ final class Immersion {
             case LABELS -> labels() ? "On" : "Off";
             case PINYIN -> pinyin() ? "On" : "Shift";
             case CUES -> cues() ? "On" : "Off";
+            case GUIDANCE -> guidance() ? "On" : "Off";
             case PACE -> prefs.pace.label;
             case VOICE -> speaker() == -1 ? "Rotate" : String.valueOf(SPEAKERS.indexOf(speaker()));
         };
@@ -116,6 +119,7 @@ final class Immersion {
     static boolean labels() { return prefs.labels; }
     static boolean pinyin() { return prefs.pinyin; }
     static boolean cues() { return prefs.cues; }
+    static boolean guidance() { return prefs.guidance; }
     static int speaker() { return prefs.speaker; }
     static String error() { return error; }
     static Situation scene(String id) { return SCENES.get(id); }
