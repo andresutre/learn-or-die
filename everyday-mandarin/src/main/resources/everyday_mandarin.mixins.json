@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "dev.everyday.mandarin.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "ClientWorldMixin",
+    "ClientPlayerInteractionManagerMixin",
+    "BlockItemMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

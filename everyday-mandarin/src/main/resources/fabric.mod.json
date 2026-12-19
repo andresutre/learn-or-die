@@ -1,13 +1,14 @@
 {
   "schemaVersion": 1,
   "id": "everyday_mandarin",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "name": "Everyday Mandarin",
   "description": "Practice Mandarin through offline conversations and optional adaptive roleplay with ChatGPT.",
   "environment": "client",
   "entrypoints": {
     "client": ["dev.everyday.mandarin.EverydayMandarin"]
   },
+  "mixins": ["everyday_mandarin.mixins.json"],
   "depends": {
     "fabricloader": ">=0.15.0",
     "minecraft": "1.20.1",

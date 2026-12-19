@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'dev.everyday.mandarin'
-version = '1.8.0'
+version = '1.9.0'
 
 repositories {
     mavenCentral()
@@ -17,7 +17,14 @@ dependencies {
 
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'net.fabricmc:fabric-loader-junit:0.20.1'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+processResources {
+    filesMatching('assets/everyday_mandarin/font/*') {
+        name = name.toLowerCase(Locale.ROOT)
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -32,4 +39,6 @@ tasks.withType(AbstractArchiveTask).configureEach {
 
 test {
     useJUnitPlatform()
+    workingDir layout.buildDirectory.dir('test-game').get().asFile
+    doFirst { workingDir.mkdirs() }
 }
