@@ -2,7 +2,9 @@ import http.client
 import io
 import json
 import runpy
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -88,6 +90,11 @@ class AuthProblem(Exception):
 
 class TutorServiceTest(unittest.TestCase):
     def setUp(self):
+        self.helper = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.script = self.helper / SCRIPT.name
+        self.failure = self.helper / "last-failure.json"
+        shutil.copyfile(SCRIPT, self.script)
+        shutil.copyfile(SCRIPT.with_name("inference.py"), self.helper / "inference.py")
         self.status = {"active": ACCOUNT, "accounts": [{"id": ACCOUNT, "label": "Learner"}], "welcome": False}
         self.auth = SimpleNamespace(
             status=Mock(return_value=self.status),
@@ -116,7 +123,7 @@ class TutorServiceTest(unittest.TestCase):
             patch.object(http.client, "HTTPSConnection", side_effect=self.connections) as connect,
         ):
             sys.modules.pop("inference", None)
-            runpy.run_path(str(SCRIPT), run_name="__main__")
+            runpy.run_path(str(self.script), run_name="__main__")
         self.connect = connect
         output = stdout.buffer.getvalue().decode("utf-8")
         self.assertEqual(len(output.splitlines()), 1)
@@ -135,6 +142,59 @@ class TutorServiceTest(unittest.TestCase):
 
     def assert_error(self, expected, actual):
         self.assertEqual(actual, {"ok": False, "error": expected})
+
+    def test_last_failure_keeps_only_allowlisted_openai_fields(self):
+        self.assert_error("unavailable", self.exchange(self.turn_request(), json_response({"error": {
+            "code": "subscription_sharing_unsupported_capability",
+            "type": "invalid_request_error",
+            "param": "text.format.schema",
+            "message": "fake private prompt",
+            "request_id": "fake-request-id",
+        }}, 400)))
+        self.assertTrue(self.failure.is_file(), "The failed turn did not create last-failure.json")
+        self.assertEqual(json.loads(self.failure.read_text()), {
+            "stage": "http", "http_status": 400, "code": "subscription_sharing_unsupported_capability",
+            "type": "invalid_request_error", "param": "text.format.schema",
+        })
+
+        self.assert_error("unavailable", self.exchange(self.turn_request(), json_response({"error": {
+            "code": {"private": "text"}, "type": "fake-private-type", "param": "input[88].private",
+        }}, 503)))
+        self.assertEqual(json.loads(self.failure.read_text()), {"stage": "http", "http_status": 503})
+
+    def test_last_failure_distinguishes_catalog_stream_json_and_turn_validation(self):
+        for request, response, stage, diagnostic in (
+            ({"action": "models", "account": ACCOUNT}, json_response({"error": "private"}), "catalog", {}),
+            (self.turn_request(), stream({"type": "error", "code": "invalid_json_schema", "param": "input[0].role",
+                                          "message": "private"}), "stream",
+             {"code": "invalid_json_schema", "param": "input[0].role"}),
+            (self.turn_request(), stream({"type": "response.completed"}), "invalid_json", {}),
+            (self.turn_request(), successful_turn({**OPENING, "extra-private-key": "private"}), "turn_validation", {}),
+        ):
+            with self.subTest(stage=stage):
+                self.assert_error("unavailable", self.exchange(request, response))
+                self.assertTrue(self.failure.is_file(), "The failed request did not create last-failure.json")
+                self.assertEqual(json.loads(self.failure.read_text()), {"stage": stage, "http_status": 200, **diagnostic})
+
+    def test_last_failure_lifetime_and_write_failure(self):
+        self.assertTrue(self.exchange({"action": "status"})["ok"])
+        self.assertFalse(self.failure.exists())
+        self.auth.status.side_effect = RuntimeError("private exception")
+        self.assert_error("unavailable", self.exchange({"action": "status"}))
+        self.assertFalse(self.failure.exists())
+        self.auth.token.side_effect = RuntimeError("private exception")
+        self.assert_error("unavailable", self.exchange(self.turn_request()))
+        self.assertTrue(self.failure.is_file(), "The failed turn did not create last-failure.json")
+        self.assertEqual(json.loads(self.failure.read_text()), {"stage": "companion_exception"})
+        self.auth.token.side_effect = None
+        self.assertTrue(self.exchange({"action": "models", "account": ACCOUNT}, json_response(CATALOG))["ok"])
+        self.assertTrue(self.failure.is_file())
+        self.assertEqual(self.exchange(self.turn_request(), successful_turn(OPENING)), {"ok": True, "turn": OPENING})
+        self.assertFalse(self.failure.exists())
+
+        self.failure.mkdir()
+        self.assert_error("timeout", self.exchange(self.turn_request(), TimeoutError()))
+        self.assertEqual(self.exchange(self.turn_request(), successful_turn(OPENING)), {"ok": True, "turn": OPENING})
 
     def test_local_auth_actions(self):
         self.assertEqual(self.exchange({"action": "status", "context": None}), {"ok": True, **self.status})
