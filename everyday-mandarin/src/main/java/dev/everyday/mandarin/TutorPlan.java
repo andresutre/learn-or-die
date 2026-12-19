@@ -240,7 +240,13 @@ final class TutorPlan {
         return List.copyOf(choices);
     }
 
+    enum Support { NONE, AUTO, HELP }
+
     void record(TutorBridge.Context context, TutorBridge.Turn turn, long nowMillis) {
+        record(context, turn, nowMillis, Support.NONE);
+    }
+
+    void record(TutorBridge.Context context, TutorBridge.Turn turn, long nowMillis, Support support) {
         if (context == null || turn == null || scene(context.scene()) == null) {
             return;
         }
@@ -264,6 +270,8 @@ final class TutorPlan {
             if (previous != null && previous.due() > nowMillis) {
                 step = previous.step();
                 due = previous.due();
+            } else if (support == Support.HELP) {
+                step = previous == null ? 0 : previous.step();
             } else {
                 step = previous == null ? 1 : Math.min(PASS_INTERVALS.size(), previous.step() + 1);
                 due = after(nowMillis, PASS_INTERVALS.get(step - 1).toMillis());
@@ -279,7 +287,7 @@ final class TutorPlan {
             passes = 0;
             day = today;
         }
-        if (pass) {
+        if (pass && support == Support.NONE) {
             passes = Math.min(DAILY_GOAL, passes + 1);
         }
         if (!readFailed) {
@@ -290,7 +298,7 @@ final class TutorPlan {
     String summary(long nowMillis) {
         int today = day == epochDay(nowMillis) ? passes : 0;
         long reviews = drills.values().stream().filter(progress -> progress.needsReview(nowMillis)).count();
-        return "Today " + today + "/" + DAILY_GOAL + " correct · " + reviews + " to review";
+        return "Today " + today + "/" + DAILY_GOAL + " unaided · " + reviews + " to review";
     }
 
     String error() {

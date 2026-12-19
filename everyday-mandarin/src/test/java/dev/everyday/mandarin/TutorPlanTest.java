@@ -95,7 +95,7 @@ class TutorPlanTest {
         assertEquals("Retry · Ask for four cucumber seedlings.", exercise.goal());
         assertEquals("一共几个", exercise.review());
         assertEquals(0, exercise.level());
-        assertEquals("Today 0/3 correct · 1 to review", reloaded.summary(NOW));
+        assertEquals("Today 0/3 unaided · 1 to review", reloaded.summary(NOW));
     }
 
     @Test
@@ -118,11 +118,11 @@ class TutorPlanTest {
         plan.record(market, turn("pass", "price", "多少钱"), NOW);
         plan.record(market, turn("pass", "price", "多少钱"), NOW + 1);
         assertEquals(1, plan.choices("", LESSONS, book, NOW).get(1).level());
-        assertEquals("Today 2/3 correct · 0 to review", plan.summary(NOW));
+        assertEquals("Today 2/3 unaided · 0 to review", plan.summary(NOW));
 
         TutorPlan reloaded = TutorPlan.load(file);
-        assertEquals("Today 2/3 correct · 0 to review", reloaded.summary(NOW));
-        assertEquals("Today 0/3 correct · 1 to review", reloaded.summary(NOW + DAY));
+        assertEquals("Today 2/3 unaided · 0 to review", reloaded.summary(NOW));
+        assertEquals("Today 0/3 unaided · 1 to review", reloaded.summary(NOW + DAY));
         var recall = reloaded.choices("shopping", LESSONS, book, NOW + DAY).get(0);
         assertEquals("shopping", recall.scene());
         assertEquals(1, recall.level());
@@ -179,7 +179,37 @@ class TutorPlanTest {
         plan.record(market, turn("retry", "price", ""), NOW);
         var due = plan.choices("", LESSONS, book, NOW + RETRY).get(0);
         plan.record(due, turn("pass", "price", "多少钱"), NOW + RETRY);
-        assertEquals("Today 1/3 correct · 0 to review", TutorPlan.load(file).summary(NOW + RETRY));
+        assertEquals("Today 1/3 unaided · 0 to review", TutorPlan.load(file).summary(NOW + RETRY));
+    }
+
+    @Test
+    void usingHelpKeepsThePhraseDueSoonAndDoesNotAdvanceTheDailyGoal() {
+        TutorPlan plan = TutorPlan.load(file);
+        var market = plan.choices("", LESSONS, book, NOW).get(1);
+        plan.record(market, turn("pass", "price", "多少钱"), NOW, TutorPlan.Support.HELP);
+        assertEquals("Today 0/3 unaided · 0 to review", plan.summary(NOW));
+        TutorPlan next = TutorPlan.load(file);
+        assertEquals("多少钱", next.choices("", LESSONS, book, NOW + RETRY).get(0).review());
+        assertEquals("Today 0/3 unaided · 1 to review", next.summary(NOW + RETRY));
+        next.record(market, turn("pass", "price", "多少钱"), NOW + RETRY, TutorPlan.Support.NONE);
+        assertEquals("Today 1/3 unaided · 0 to review", next.summary(NOW + RETRY));
+    }
+
+    @Test
+    void automaticReadingHintsFadeWithoutCountingAsUnaidedAndExtraHelpPreservesLevel() {
+        TutorPlan plan = TutorPlan.load(file);
+        var market = plan.choices("", LESSONS, book, NOW).get(1);
+        var answer = turn("pass", "price", "多少钱");
+        plan.record(market, answer, NOW, TutorPlan.Support.AUTO);
+        assertEquals(1, plan.choices("", LESSONS, book, NOW).get(1).level());
+        assertEquals("Today 0/3 unaided · 0 to review", plan.summary(NOW));
+        plan.record(market, answer, NOW + DAY, TutorPlan.Support.AUTO);
+        long due = NOW + 4 * DAY;
+        assertEquals(2, plan.choices("", LESSONS, book, due).get(1).level());
+        plan.record(market, answer, due, TutorPlan.Support.HELP);
+        TutorPlan saved = TutorPlan.load(file);
+        assertEquals(2, saved.choices("", LESSONS, book, due).get(1).level());
+        assertEquals("Today 0/3 unaided · 1 to review", saved.summary(due + RETRY));
     }
 
     @Test

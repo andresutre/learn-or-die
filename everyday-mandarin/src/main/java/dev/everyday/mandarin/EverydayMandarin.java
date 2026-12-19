@@ -70,6 +70,8 @@ public final class EverydayMandarin implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        Immersion.init();
+        MandarinItems.register();
         lessons = Lesson.load();
         progress = ReviewBook.load(FabricLoader.getInstance().getConfigDir().resolve("everyday-mandarin.json"));
         openLessons = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -78,6 +80,7 @@ public final class EverydayMandarin implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(this::onTick);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            MandarinAudio.stop();
             seen.clear();
             pending.clear();
             suggested = null;
@@ -88,6 +91,7 @@ public final class EverydayMandarin implements ClientModInitializer {
     }
 
     private void onTick(MinecraftClient client) {
+        MandarinAudio.tick();
         ClientPlayerEntity player = client.player;
         boolean inWorld = player != null && client.world != null;
         if (inWorld && !(client.currentScreen instanceof MandarinScreen) && !openLessons.isUnbound()) {
@@ -118,11 +122,20 @@ public final class EverydayMandarin implements ClientModInitializer {
         if (!pending.isEmpty()) {
             int index = lessonIndex(takeSuggestion());
             if (index >= 0) {
+                if (Immersion.cues() && client.isWindowFocused()) {
+                    MandarinAudio.play(Immersion.cue(lessons.get(index).id()), false);
+                }
                 client.inGameHud.setOverlayMessage(Text.translatable(
-                        "message.everyday_mandarin.suggestion", lessons.get(index).title(), key), false);
+                        "message.everyday_mandarin.suggestion", Immersion.enabled()
+                                ? Immersion.scene(lessons.get(index).id()).name() : lessons.get(index).title(), key), false);
                 hintCooldown = HINT_COOLDOWN_TICKS;
             }
         } else {
+            if (Immersion.cues() && client.isWindowFocused()) {
+                long hour = Math.floorMod(client.world.getTimeOfDay(), 24000L);
+                String greeting = hour < 5500 ? "morning" : hour < 12500 ? "day" : "night";
+                MandarinAudio.play(Immersion.cue(greeting), false);
+            }
             int due = progress.due(lessons, System.currentTimeMillis()).size();
             Text tip = switch (due) {
                 case 0 -> Text.translatable("message.everyday_mandarin.join", key);

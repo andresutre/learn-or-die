@@ -27,6 +27,21 @@ class ReviewBookTest {
     Path directory;
 
     @Test
+    void aHintDoesNotEraseLearningOrAdvanceTheInterval() {
+        Path file = directory.resolve("progress.json");
+        ReviewBook book = ReviewBook.load(file);
+        book.answer(MARKET, 0, true, NOW);
+        book.answer(MARKET, 0, true, NOW + 100, true);
+        assertEquals(List.of(), book.due(LESSONS, NOW + RETRY + 100));
+        book.answer(MARKET, 0, true, NOW + DAY, true);
+        ReviewBook saved = ReviewBook.load(file);
+        assertEquals(1, saved.level(MARKET, 0));
+        assertEquals(List.of(new ReviewBook.Card(MARKET, 0)), saved.due(LESSONS, NOW + DAY + RETRY));
+        saved.answer(MARKET, 0, true, NOW + DAY + RETRY);
+        assertEquals(2, saved.level(MARKET, 0));
+    }
+
+    @Test
     void retainsProgressWhenTurnsAreReordered() {
         Path file = directory.resolve("config").resolve("progress.json");
         ReviewBook book = ReviewBook.load(file);

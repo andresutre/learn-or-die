@@ -9,6 +9,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioSystem;
@@ -24,34 +25,79 @@ final class TutorVoice {
     private static final int BYTES_PER_SECOND = 24_000 * FRAME_BYTES;
     private static final int MAX_BYTES = 45 * BYTES_PER_SECOND;
     private static final int CHUNK_BYTES = BYTES_PER_SECOND / 50;
-    private static final String UNAVAILABLE = "Tutor audio is unavailable.";
     private static final Gson JSON = new Gson();
+    private static final int[] SPEAKERS = {3, 5, 7};
+    private static final AtomicInteger NEXT_SPEAKER = new AtomicInteger();
 
-    private record Request(String zh, boolean slow) {}
+    private record Request(String zh, boolean slow, int speaker) {}
+    private record Speech(Request request, byte[] pcm) {}
+
+    private static final class SpeechCache {
+        private Speech last;
+    }
+
+    private enum State {
+        PREPARING("Preparing tutor audio...", false),
+        PLAYING("Playing tutor audio...", false),
+        AUDIBLE("Playing tutor audio...", true),
+        FINISHED("", true),
+        MUTED("Minecraft sound is muted.", false),
+        UNAVAILABLE("Tutor audio is unavailable.", false);
+
+        private final String message;
+        private final boolean heard;
+
+        State(String message, boolean heard) {
+            this.message = message;
+            this.heard = heard;
+        }
+    }
 
     private final ReentrantLock playback = new ReentrantLock();
+    private final int speaker;
     private Playback active;
+    private SpeechCache cache = new SpeechCache();
+    private boolean lastHeard;
     private volatile float volume;
+
+    TutorVoice() {
+        int preferred = Immersion.speaker();
+        speaker = preferred == -1
+                ? SPEAKERS[NEXT_SPEAKER.getAndUpdate(index -> (index + 1) % SPEAKERS.length)]
+                : preferred;
+    }
 
     void play(String zh, boolean slow) {
         stop();
+        lastHeard = false;
         if (zh == null || zh.isBlank() || zh.codePointCount(0, zh.length()) > 50) {
             return;
         }
         volume = masterVolume();
-        active = new Playback(new Request(zh, slow));
+        active = new Playback(new Request(zh, slow, speaker), cache);
         if (volume > 0) {
             active.worker.start();
         } else {
-            active.status = "Minecraft sound is muted.";
+            active.state = State.MUTED;
         }
     }
 
     void stop() {
         if (active != null) {
             active.worker.interrupt();
+            lastHeard = active.state.heard;
             active = null;
         }
+    }
+
+    void close() {
+        stop();
+        cache = new SpeechCache();
+        lastHeard = false;
+    }
+
+    boolean heard() {
+        return active == null ? lastHeard : active.state.heard;
     }
 
     String status() {
@@ -59,7 +105,7 @@ final class TutorVoice {
             return "";
         }
         volume = masterVolume();
-        return active.status;
+        return active.state.message;
     }
 
     private static float masterVolume() {
@@ -68,21 +114,34 @@ final class TutorVoice {
 
     private final class Playback {
         private final Thread worker;
-        private volatile String status = "Preparing tutor audio...";
+        private volatile State state = State.PREPARING;
 
-        private Playback(Request request) {
-            worker = daemon("Mandarin tutor audio", () -> run(request));
+        private Playback(Request request, SpeechCache sessionCache) {
+            worker = daemon("Mandarin tutor audio", () -> run(request, sessionCache));
         }
 
-        private void run(Request request) {
+        private void run(Request request, SpeechCache sessionCache) {
             try {
                 playback.lockInterruptibly();
                 try {
-                    Path base = FabricLoader.getInstance().getGameDir().resolve("everyday-mandarin");
-                    byte[] pcm = synthesize(base, request);
-                    status = "Playing tutor audio...";
-                    playPcm(pcm);
-                    status = "";
+                    Speech speech = sessionCache.last;
+                    if (speech == null || !speech.request().equals(request)) {
+                        Path base = FabricLoader.getInstance().getGameDir().resolve("everyday-mandarin");
+                        speech = new Speech(request, synthesize(base, request));
+                        checkInterrupted();
+                        sessionCache.last = speech;
+                    }
+                    if (volume <= 0) {
+                        state = State.MUTED;
+                        return;
+                    }
+                    state = State.PLAYING;
+                    playPcm(speech.pcm(), this);
+                    if (state.heard) {
+                        state = State.FINISHED;
+                    } else {
+                        state = volume <= 0 ? State.MUTED : State.UNAVAILABLE;
+                    }
                 } finally {
                     playback.unlock();
                 }
@@ -90,7 +149,7 @@ final class TutorVoice {
                 Thread.currentThread().interrupt();
             } catch (IOException | ExecutionException | TimeoutException | LineUnavailableException
                      | IllegalArgumentException | IllegalStateException | SecurityException unavailable) {
-                status = UNAVAILABLE;
+                state = State.UNAVAILABLE;
             }
         }
     }
@@ -145,7 +204,7 @@ final class TutorVoice {
         }
     }
 
-    private void playPcm(byte[] pcm) throws IOException, InterruptedException, LineUnavailableException {
+    private void playPcm(byte[] pcm, Playback attempt) throws IOException, InterruptedException, LineUnavailableException {
         checkInterrupted();
         try (SourceDataLine line = AudioSystem.getSourceDataLine(FORMAT)) {
             line.open(FORMAT, CHUNK_BYTES * 3);
@@ -154,10 +213,18 @@ final class TutorVoice {
             long durationMillis = pcm.length * 1000L / BYTES_PER_SECOND;
             long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(durationMillis + 5000);
             byte[] chunk = new byte[CHUNK_BYTES];
+            int firstAudibleFrame = -1;
             int offset = 0;
             try {
-                while (line.getLongFramePosition() < pcm.length / FRAME_BYTES) {
+                while (true) {
                     checkInterrupted();
+                    long played = line.getLongFramePosition();
+                    if (firstAudibleFrame >= 0 && played > firstAudibleFrame) {
+                        attempt.state = State.AUDIBLE;
+                    }
+                    if (played >= pcm.length / FRAME_BYTES) {
+                        break;
+                    }
                     if (System.nanoTime() - deadline >= 0) {
                         throw new IOException("Tutor audio playback timed out.");
                     }
@@ -166,8 +233,12 @@ final class TutorVoice {
                     if (count == 0) {
                         Thread.sleep(10);
                     } else {
-                        scaleSamples(pcm, offset, chunk, count, volume);
-                        offset += line.write(chunk, 0, count);
+                        int firstNonzeroByte = scaleSamples(pcm, offset, chunk, count, volume);
+                        int written = line.write(chunk, 0, count);
+                        if (firstAudibleFrame < 0 && firstNonzeroByte >= 0 && firstNonzeroByte < written) {
+                            firstAudibleFrame = (offset + firstNonzeroByte) / FRAME_BYTES;
+                        }
+                        offset += written;
                     }
                 }
             } finally {
@@ -177,13 +248,18 @@ final class TutorVoice {
         }
     }
 
-    private static void scaleSamples(byte[] pcm, int offset, byte[] chunk, int count, float gain) {
+    private static int scaleSamples(byte[] pcm, int offset, byte[] chunk, int count, float gain) {
+        int firstNonzeroByte = -1;
         for (int i = 0; i < count; i += FRAME_BYTES) {
             int sample = (pcm[offset + i] & 0xFF) | (pcm[offset + i + 1] << 8);
             int scaled = Math.round(sample * gain);
+            if (firstNonzeroByte < 0 && scaled != 0) {
+                firstNonzeroByte = i;
+            }
             chunk[i] = (byte) scaled;
             chunk[i + 1] = (byte) (scaled >> 8);
         }
+        return firstNonzeroByte;
     }
 
     private static void checkInterrupted() throws InterruptedException {

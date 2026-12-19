@@ -27,6 +27,21 @@ class MandarinAudioTest {
     }
 
     @Test
+    void listeningTasksAndEverydayPromptsPlayWithoutTheTutor() throws IOException {
+        JsonObject events;
+        try (InputStreamReader reader = new InputStreamReader(resource("sounds.json"), StandardCharsets.UTF_8)) {
+            events = JsonParser.parseReader(reader).getAsJsonObject();
+        }
+        for (var card : EarCard.load()) {
+            assertVoice(events, card.line());
+            assertVoice(events, card.reply());
+        }
+        for (var lesson : Lesson.load()) assertVoice(events, Immersion.cue(lesson.id()));
+        for (var key : Recovery.PHRASES) assertVoice(events, Immersion.cue(key));
+        for (var key : java.util.List.of("morning", "day", "night")) assertVoice(events, Immersion.cue(key));
+    }
+
+    @Test
     void everyLessonLineHasNormalAndSlowVorbisClips() throws IOException {
         JsonObject events;
         try (InputStreamReader reader = new InputStreamReader(resource("sounds.json"), StandardCharsets.UTF_8)) {

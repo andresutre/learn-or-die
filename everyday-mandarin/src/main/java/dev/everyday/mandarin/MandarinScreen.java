@@ -13,7 +13,7 @@ import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 
 public final class MandarinScreen extends Screen {
-    private enum Page { MENU, TURN, HINTS, REPLY, PRACTICE, EXAMPLE, SPEAK_REPLY, SPEAK_EXAMPLE }
+    private enum Page { MENU, LISTEN, TURN, HINTS, REPLY, PRACTICE, EXAMPLE, SPEAK_REPLY, SPEAK_EXAMPLE }
 
     private static final int PAPER = 0xfff4f0e2;
     private static final int JADE = 0xff8adfb9;
@@ -35,6 +35,10 @@ public final class MandarinScreen extends Screen {
     private int reply = -1;
     private int hintLevel;
     private boolean finishedReview;
+    private boolean assisted;
+    private boolean heard;
+    private boolean translation;
+    private boolean awaitingTranscript;
     private ButtonWidget reviewButton;
     private int dueCount;
     private long nextDueCheck;
@@ -48,6 +52,7 @@ public final class MandarinScreen extends Screen {
         this.lessons = List.copyOf(lessons);
         this.suggested = suggested;
         this.progress = progress;
+        this.translation = !Immersion.enabled();
     }
 
     @Override
@@ -62,12 +67,14 @@ public final class MandarinScreen extends Screen {
         top = (height - PANEL_HEIGHT) / 2;
         switch (page) {
             case MENU -> {
+                button(panelWidth - 114, 9, 100, 23, "听力  Immersion", () ->
+                        client.setScreen(new ImmersionScreen(this)));
                 int cell = (panelWidth - 32) / 2;
                 for (int i = 0; i < lessons.size(); i++) {
                     int index = i;
                     Lesson lesson = lessons.get(i);
                     ButtonWidget entry = button(14 + (i % 2) * (cell + 4) + 22,
-                            69 + (i / 2) * 26, cell - 22, 23, lesson.title(), () -> startScene(index));
+                            69 + (i / 2) * 26, cell - 22, 23, title(lesson), () -> startScene(index));
                     String nearby = i == suggested ? "\nSuggested by your recent activity" : "";
                     entry.setTooltip(Tooltip.of(Text.literal(lesson.title() + nearby + "\n"
                             + progress.learned(lesson) + " / " + lesson.turns().size() + " turns learned")));
@@ -80,12 +87,14 @@ public final class MandarinScreen extends Screen {
                 refreshDueCount();
                 button(panelWidth - 80, 181, 66, 22, "Close", this::close);
             }
+            case LISTEN -> {
+                audioButtons(currentTurn().speaker(), panelWidth - 97, 44);
+                button(14, 147, panelWidth - 28, 23, "回答  Show replies", () -> show(Page.TURN));
+                button(14, 176, panelWidth - 28, 20, "提示  Show words & meaning", this::hints);
+            }
             case TURN -> {
                 audioButtons(currentTurn().speaker(), panelWidth - 180, 44);
-                button(panelWidth - 92, 44, 78, 17, "Reveal hints", () -> {
-                    hintLevel = 0;
-                    show(Page.HINTS);
-                });
+                button(panelWidth - 92, 44, 78, 17, "Reveal hints", this::hints);
                 for (int i = 0; i < choiceOrder.size(); i++) {
                     int original = choiceOrder.get(i);
                     Lesson.Line line = currentTurn().choices().get(original);
@@ -100,6 +109,12 @@ public final class MandarinScreen extends Screen {
             case HINTS -> button(14, 185, panelWidth - 28, 18, "Back to choices", () -> show(Page.TURN));
             case REPLY -> {
                 practiceButtons(selectedLine(), Page.SPEAK_REPLY);
+                if (Immersion.enabled()) {
+                    button(192, 162, panelWidth - 206, 17, translation ? "中文" : "Explain", () -> {
+                        translation = !translation;
+                        clearAndInit();
+                    });
+                }
                 button(14, 185, 98, 18, "Conversations", () -> show(Page.MENU));
                 String next = "Try again";
                 if (correct()) {
@@ -116,6 +131,12 @@ public final class MandarinScreen extends Screen {
                     int half = (panelWidth - 32) / 2;
                     button(14, 158, half, 20, "Show an example", () -> show(Page.EXAMPLE));
                     button(18 + half, 158, half, 20, "Try with AI tutor", () -> tutor(scene));
+                    if (Immersion.enabled()) {
+                        button(14, 130, panelWidth - 28, 18, translation ? "中文" : "Explain", () -> {
+                            translation = !translation;
+                            clearAndInit();
+                        });
+                    }
                 } else {
                     practiceButtons(lesson().example(), Page.SPEAK_EXAMPLE);
                     button(192, 162, panelWidth - 206, 17, "AI tutor", () -> tutor(scene));
@@ -134,6 +155,7 @@ public final class MandarinScreen extends Screen {
                     } else if (!microphone.busy() && client.isWindowFocused()) {
                         MandarinAudio.stop();
                         microphone.start();
+                        awaitingTranscript = true;
                     }
                     refreshRecordButton();
                 });
@@ -150,8 +172,14 @@ public final class MandarinScreen extends Screen {
     }
 
     private void audioButtons(Lesson.Line line, int x, int y) {
-        button(x, y, 40, 17, "Play", () -> MandarinAudio.play(line, false));
-        button(x + 43, y, 40, 17, "Slow", () -> MandarinAudio.play(line, true));
+        button(x, y, 40, 17, "Play", () -> {
+            heard |= MandarinAudio.heard();
+            MandarinAudio.play(line, false);
+        });
+        button(x + 43, y, 40, 17, "Slow", () -> {
+            assisted = true;
+            MandarinAudio.play(line, true);
+        });
     }
 
     private void practiceButtons(Lesson.Line line, Page speakingPage) {
@@ -161,6 +189,26 @@ public final class MandarinScreen extends Screen {
 
     private void tutor(int preferred) {
         client.setScreen(new TutorScreen(this, lessons, preferred, progress));
+    }
+
+    int lessonCount() { return lessons.size(); }
+
+    void challenge(int index) {
+        scene = index;
+        reviewQueue = List.of();
+        translation = !Immersion.enabled();
+        page = Page.PRACTICE;
+        client.setScreen(this);
+    }
+
+    private String title(Lesson lesson) {
+        return Immersion.enabled() ? Immersion.scene(lesson.id()).name() : lesson.title();
+    }
+
+    private void hints() {
+        assisted = true;
+        hintLevel = 0;
+        show(Page.HINTS);
     }
 
     private void startScene(int index) {
@@ -199,18 +247,31 @@ public final class MandarinScreen extends Screen {
 
     private void beginTurn() {
         reply = -1;
-        hintLevel = progress.level(lesson(), turn);
+        hintLevel = Immersion.enabled() ? 2 : progress.level(lesson(), turn);
+        assisted = hintLevel < 2;
+        heard = false;
+        translation = !Immersion.enabled();
         choiceOrder.clear();
         for (int i = 0; i < currentTurn().choices().size(); i++) {
             choiceOrder.add(i);
         }
         Collections.shuffle(choiceOrder);
-        show(Page.TURN);
+        if (Immersion.enabled()) {
+            show(Page.LISTEN);
+            MandarinAudio.play(currentTurn().speaker(), false);
+        } else {
+            show(Page.TURN);
+        }
     }
 
     private void choose(int index) {
         if (reply == -1) {
-            progress.answer(lesson(), turn, index == currentTurn().correct(), System.currentTimeMillis());
+            boolean correct = index == currentTurn().correct();
+            long now = System.currentTimeMillis();
+            boolean usedHelp = assisted || (Immersion.enabled() && !heard && !MandarinAudio.heard());
+            Immersion.log().record(PracticeLog.Skill.READ, "offline." + lesson().id() + "." + turn,
+                    correct, usedHelp, now);
+            progress.answer(lesson(), turn, correct, now, Immersion.enabled() && usedHelp);
         }
         reply = index;
         show(Page.REPLY);
@@ -231,13 +292,15 @@ public final class MandarinScreen extends Screen {
             turn++;
             beginTurn();
         } else {
+            translation = !Immersion.enabled();
             show(Page.PRACTICE);
         }
     }
 
     private void show(Page next) {
         microphone.cancel();
-        MandarinAudio.stop();
+        awaitingTranscript = false;
+        if (page != Page.LISTEN || next != Page.TURN) MandarinAudio.stop();
         page = next;
         clearAndInit();
     }
@@ -270,6 +333,15 @@ public final class MandarinScreen extends Screen {
         if (page == Page.SPEAK_REPLY || page == Page.SPEAK_EXAMPLE) {
             if (!client.isWindowFocused() && (microphone.recording() || microphone.busy())) {
                 microphone.cancel();
+                awaitingTranscript = false;
+            }
+            if (awaitingTranscript && !microphone.busy()) {
+                awaitingTranscript = false;
+                if (!microphone.transcript().isEmpty()) {
+                    String target = page == Page.SPEAK_EXAMPLE ? "example" : String.valueOf(turn);
+                    Immersion.log().record(PracticeLog.Skill.SPEAK, "offline." + lesson().id() + "." + target,
+                            true, true, System.currentTimeMillis());
+                }
             }
             refreshRecordButton();
         }
@@ -311,20 +383,35 @@ public final class MandarinScreen extends Screen {
         ctx.fill(left + 1, top + 39, right - 1, top + 40, RULE);
         ctx.fill(left + 1, bottom - 20, right - 1, bottom - 1, 0xff101b19);
         text(ctx, "EVERYDAY MANDARIN", 14, 8, JADE);
-        paragraph(ctx, page == Page.MENU ? "Choose a conversation" : lesson().title(),
-                14, 21, panelWidth - 28, 15, PAPER, 1.25f);
+        paragraph(ctx, page == Page.MENU ? "Choose a conversation" : title(lesson()),
+                14, 21, panelWidth - (page == Page.MENU ? 132 : 28), 15, PAPER, 1.25f);
 
-        if (page == Page.TURN || page == Page.REPLY || page == Page.HINTS || page == Page.SPEAK_REPLY) {
+        if (page == Page.LISTEN || page == Page.TURN || page == Page.REPLY || page == Page.HINTS || page == Page.SPEAK_REPLY) {
             String counter = reviewQueue.isEmpty() ? "Turn " + (turn + 1) + " / " + lesson().turns().size()
                     : "Review " + (reviewIndex + 1) + " / " + reviewQueue.size();
             text(ctx, counter, panelWidth - 14 - textRenderer.getWidth(counter), 8, GOLD);
         }
         switch (page) {
             case MENU -> drawMenu(ctx);
+            case LISTEN -> {
+                text(ctx, "先听一听  /  LISTEN", 14, 48, JADE);
+                ctx.fill(left + 14, top + 71, right - 14, top + 135, 0xff10241e);
+                ctx.drawItem(icon(lesson()).getDefaultStack(), left + 24, top + 83);
+                paragraph(ctx, Immersion.scene(lesson().id()).goals().get(turn), 50, 84,
+                        panelWidth - 72, 20, PAPER, 1.35f);
+                boolean muted = client.options.getSoundVolume(net.minecraft.sound.SoundCategory.MASTER) <= 0;
+                paragraph(ctx, muted ? "Sound muted. Show the words or turn up Minecraft." : "Say your reply before looking at the choices.",
+                        24, 111, panelWidth - 48, 20, muted ? GOLD : MUTED, 1);
+            }
             case TURN -> {
                 paragraph(ctx, speakerName(), 14, 48, panelWidth - 198, 10, JADE, 1);
-                line(ctx, currentTurn().speaker(), 64, 46, hintLevel);
-                paragraph(ctx, "Goal: " + currentTurn().goal(), 14, 113, panelWidth - 28, 21, GOLD, 1);
+                if (Immersion.enabled() && hintLevel == 2) {
+                    paragraph(ctx, Immersion.scene(lesson().id()).goals().get(turn),
+                            14, 87, panelWidth - 28, 26, GOLD, 1.3f);
+                } else {
+                    line(ctx, currentTurn().speaker(), 64, 46, hintLevel);
+                    paragraph(ctx, currentTurn().goal(), 14, 113, panelWidth - 28, 21, GOLD, 1);
+                }
             }
             case HINTS -> {
                 hintRow(ctx, "Heard", currentTurn().speaker(), 45);
@@ -334,10 +421,11 @@ public final class MandarinScreen extends Screen {
             }
             case REPLY -> {
                 text(ctx, speakerName(), 14, 44, JADE);
-                line(ctx, currentTurn().speaker(), 55, 33, 0);
+                line(ctx, currentTurn().speaker(), 55, 33, translation ? 0 : 2);
                 text(ctx, "YOU SAID", 14, 90, JADE);
-                line(ctx, selectedLine(), 101, 33, 0);
-                String feedback = correct() ? "That fits! " + currentTurn().tip()
+                line(ctx, selectedLine(), 101, 33, translation ? 0 : 2);
+                String feedback = !translation ? (correct() ? "说得好！" : "再试一次。")
+                        : correct() ? "That fits! " + currentTurn().tip()
                         : "Try another reply. " + currentTurn().goal();
                 paragraph(ctx, feedback, 14, 137, panelWidth - 28, 22, GOLD, 1);
             }
@@ -345,7 +433,8 @@ public final class MandarinScreen extends Screen {
                 ctx.drawItem(icon(lesson()).getDefaultStack(), right - 34, top + 48);
                 text(ctx, "SCENE COMPLETE", 14, 51, JADE);
                 paragraph(ctx, "Say it out loud", 14, 72, panelWidth - 28, 18, PAPER, 1.25f);
-                paragraph(ctx, lesson().practice(), 14, 100, panelWidth - 28, 53, PAPER, 1);
+                paragraph(ctx, translation ? lesson().practice() : Immersion.scene(lesson().id()).challenge(),
+                        14, 96, panelWidth - 28, Immersion.enabled() ? 31 : 53, PAPER, 1);
             }
             case EXAMPLE -> {
                 text(ctx, "ONE WAY TO SAY IT", 14, 51, JADE);
@@ -365,8 +454,8 @@ public final class MandarinScreen extends Screen {
 
     private void drawMenu(DrawContext ctx) {
         boolean nearby = suggested >= 0 && suggested < lessons.size();
-        String instruction = finishedReview ? "Review complete." : nearby ? "Try " + lessons.get(suggested).title()
-                : "Say your reply aloud before you choose it.";
+        String instruction = finishedReview ? "Review complete." : nearby ? (Immersion.enabled() ? "推荐  " : "Try ") + title(lessons.get(suggested))
+                : Immersion.enabled() ? "先听，再说。  Listen first, then speak." : "Say your reply aloud before you choose it.";
         paragraph(ctx, instruction, 14, 50, panelWidth - 28, 16, nearby || finishedReview ? GOLD : MUTED, 1);
         int cell = (panelWidth - 32) / 2;
         for (int i = 0; i < lessons.size(); i++) {

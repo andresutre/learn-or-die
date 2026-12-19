@@ -81,6 +81,10 @@ public final class ReviewBook {
     }
 
     public void answer(Lesson lesson, int turnIndex, boolean correct, long nowMillis) {
+        answer(lesson, turnIndex, correct, nowMillis, false);
+    }
+
+    void answer(Lesson lesson, int turnIndex, boolean correct, long nowMillis, boolean assisted) {
         Key key = Key.of(lesson, turnIndex);
         Schedule current = schedules.get(key);
         if (correct && current != null && nowMillis < current.dueMillis()) {
@@ -89,7 +93,9 @@ public final class ReviewBook {
 
         int step = 0;
         long interval = RETRY_MILLIS;
-        if (correct) {
+        if (correct && assisted) {
+            step = current == null ? 0 : current.step();
+        } else if (correct) {
             step = current == null ? 1 : Math.min(current.step() + 1, INTERVALS.size());
             interval = INTERVALS.get(step - 1).toMillis();
         }
