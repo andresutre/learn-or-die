@@ -83,6 +83,18 @@ def successful_turn(turn):
     )
 
 
+def response_envelope(*content, **overrides):
+    return {
+        "object": "response",
+        "status": "completed",
+        "output": [
+            {"type": "reasoning", "summary": []},
+            {"type": "message", "role": "assistant", "status": "completed", "content": list(content)},
+        ],
+        **overrides,
+    }
+
+
 class AuthProblem(Exception):
     def __init__(self, code):
         self.code = code
@@ -323,12 +335,102 @@ class TutorServiceTest(unittest.TestCase):
         self.assert_error("unavailable", self.exchange(self.turn_request(), redirected))
         self.assertEqual(self.connect.call_count, 1)
 
+    def test_sse_reads_to_completion_even_when_the_media_type_is_wrong_or_missing(self):
+        class OpenStream(Response):
+            def read(self, size=-1):
+                if size < 0 or size > len(self.getbuffer()) - self.tell():
+                    raise TimeoutError
+                return super().read(size)
+
+            def readline(self, size=-1):
+                if self.tell() == len(self.getbuffer()):
+                    raise TimeoutError
+                return super().readline(size)
+
+        body = successful_turn(OPENING).getvalue()
+        for headers, line_end in (
+            ({"Content-Type": "text/event-stream"}, b"\r\n"),
+            ({"Content-Type": "application/json"}, b"\n"),
+            ({"Content-Type": "application/octet-stream"}, b"\r\n"),
+            ({}, b"\n"),
+        ):
+            with self.subTest(headers=headers):
+                payload = line_end + body.replace(b"\r\n", line_end)
+                response = OpenStream(200, payload, **headers)
+                self.assertEqual(self.exchange(self.turn_request(), response), {"ok": True, "turn": OPENING})
+                self.connect.assert_called_once()
+
+    def test_completed_json_response_preserves_assistant_text_order(self):
+        turn = json.dumps(OPENING, ensure_ascii=False)
+        body = json.dumps(response_envelope(
+            {"type": "output_text", "text": turn[:23]}, {"type": "output_text", "text": turn[23:]},
+        ), ensure_ascii=False, indent=2).encode("utf-8")
+        for media_type in (None, "application/json; charset=UTF-8", "text/plain"):
+            with self.subTest(media_type=media_type):
+                headers = {} if media_type is None else {"Content-Type": media_type}
+                self.assertEqual(self.exchange(self.turn_request(), Response(200, body, **headers)),
+                                 {"ok": True, "turn": OPENING})
+                self.connect.assert_called_once()
+
+    def test_json_response_failures_discard_partial_output_and_preserve_safe_codes(self):
+        text = {"type": "output_text", "text": json.dumps(OPENING)}
+        for envelope, code, diagnostic in (
+            (response_envelope(text, status="failed", error={
+                "code": "subscription_sharing_usage_limit_exceeded", "message": "private provider message",
+            }), "limit", {"reason": "failed", "code": "subscription_sharing_usage_limit_exceeded"}),
+            (response_envelope(text, status="incomplete", incomplete_details={"reason": "max_output_tokens"}),
+             "unavailable", {"reason": "incomplete", "hint": "max_output_tokens"}),
+            ({"error": {"code": "rate_limit_exceeded", "message": "private provider message"}},
+             "limit", {"reason": "error", "code": "rate_limit_exceeded"}),
+        ):
+            with self.subTest(reason=diagnostic["reason"]):
+                self.assert_error(code, self.exchange(self.turn_request(), json_response(envelope)))
+                self.assertEqual(json.loads(self.failure.read_text()), {
+                    "stage": "stream", "http_status": 200, **diagnostic,
+                })
+                self.connect.assert_called_once()
+
+    def test_unsupported_response_keeps_only_the_media_class(self):
+        content = [{"type": "output_text", "text": json.dumps(OPENING)}]
+        for response, media in (
+            (json_response(OPENING), "json"),
+            (json_response({"status": "completed", "output": response_envelope(*content)["output"]}), "json"),
+            (json_response(response_envelope(*content, status="in_progress")), "json"),
+            (json_response(response_envelope(output=[{
+                "type": "message", "role": "assistant", "status": "incomplete", "content": content,
+            }])), "json"),
+            (json_response(response_envelope(output=[{
+                "type": "message", "role": "user", "status": "completed", "content": content,
+            }])), "json"),
+            (Response(200, b"<html>private body</html>", **{"Content-Type": "text/html; private=secret"}), "html"),
+            (Response(200, b"<html>private body</html>"), "missing"),
+            (Response(200, b"private body", **{"Content-Type": "application/private-header"}), "other"),
+        ):
+            with self.subTest(media=media):
+                self.assert_error("unavailable", self.exchange(self.turn_request(), response))
+                self.assertEqual(json.loads(self.failure.read_text()), {
+                    "stage": "stream", "http_status": 200, "reason": "content_type", "media": media,
+                })
+                self.connect.assert_called_once()
+
+    def test_json_response_limits_apply_to_the_envelope_and_combined_text(self):
+        for response, reason in (
+            (json_response(response_envelope(private="x" * (1024 * 1024))), "stream_limit"),
+            (json_response(response_envelope(
+                {"type": "output_text", "text": "x" * 2048}, {"type": "output_text", "text": "x" * 2049},
+            )), "text_limit"),
+        ):
+            with self.subTest(reason=reason):
+                self.assert_error("unavailable", self.exchange(self.turn_request(), response))
+                self.assertEqual(json.loads(self.failure.read_text()), {
+                    "stage": "stream", "http_status": 200, "reason": reason,
+                })
+
     def test_stream_diagnostic_distinguishes_reader_and_service_failures(self):
         def raw(body):
             return Response(200, body, **{"Content-Type": "text/event-stream"})
 
         for response, reason in (
-            (json_response({"private": "reply"}), "content_type"),
             (raw(b"data: not-json\n\n"), "invalid_event_json"),
             (raw(b"data: null\n\n"), "invalid_event"),
             (raw(b"data: " + b"x" * 65536), "line_limit"),
