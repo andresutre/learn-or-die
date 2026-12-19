@@ -63,7 +63,7 @@ class WorldTurnTest {
         assertEquals("", turn.displayDetail());
         for (int i = 179; i < 319; i++) {
             assertTrue(turn.advance(true));
-            assertEquals(turn.card.simpler().zh(), turn.displayDetail());
+            assertEquals(turn.card.clue(), turn.displayDetail());
             assertEquals(turn.card.prompt(), turn.line());
             assertTrue(turn.choicesVisible());
         }
@@ -79,7 +79,7 @@ class WorldTurnTest {
             guided.advance(true);
             independent.advance(true);
         }
-        assertEquals(guided.card.simpler().zh(), guided.displayDetail());
+        assertEquals(guided.card.clue(), guided.displayDetail());
         guided.answer(true, false, true, true, log, 1);
         assertEquals("", guided.displayDetail());
         assertEquals(new PracticeLog.Totals(1, 0, 1), log.totals(LISTEN));
@@ -103,7 +103,7 @@ class WorldTurnTest {
         for (int wait : List.of(20, 180)) {
             var turn = question();
             for (int i = 0; i < wait; i++) turn.advance(true);
-            assertEquals(wait == 180 ? turn.card.simpler().zh() : "", turn.displayDetail());
+            assertEquals(wait == 180 ? turn.card.clue() : "", turn.displayDetail());
             turn.explain();
             for (int i = 0; i < 185; i++) turn.advance(true);
             assertEquals(turn.card.prompt().py(), turn.displayDetail());

@@ -52,7 +52,7 @@ record LocalPractice(String title, Lesson.Line question, String goal, String hin
             new TypeToken<Map<String, String>>() {}.getType());
 
     static LocalPractice world(WorldCard card, Random random) {
-        return new LocalPractice(card.event().title(), card.prompt(), "", card.simpler().zh(), shuffled(
+        return new LocalPractice(card.event().title(), card.prompt(), "", card.clue(), shuffled(
                 List.of(new Choice(card.answer().zh(), true), new Choice(card.other(), false)), random), card.answer());
     }
 

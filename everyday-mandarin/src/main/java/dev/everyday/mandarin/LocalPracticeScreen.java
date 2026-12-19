@@ -130,7 +130,7 @@ final class LocalPracticeScreen extends Screen {
 
         card(ctx, 45, 65);
         String instruction = round.hintVisible() && practice.hint() != null
-                ? "想一想 · " + practice.hint() : "听一听  Listen and choose";
+                ? "提示 · " + practice.hint() : "听一听  Listen and choose";
         line(ctx, instruction, PAD + 9, 51, 11, JADE, 1);
         line(ctx, practice.question().zh(), PAD + 9, 65, 16, PAPER, 1.22f);
         if (round.meaning()) {

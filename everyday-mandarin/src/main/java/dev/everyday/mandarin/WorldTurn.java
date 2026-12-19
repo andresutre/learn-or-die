@@ -66,7 +66,7 @@ final class WorldTurn {
         }
         return switch (help) {
             case NONE -> "";
-            case HINT -> card.simpler().zh();
+            case HINT -> card.clue();
             case PINYIN -> line.py();
             case MEANING -> line.en();
         };

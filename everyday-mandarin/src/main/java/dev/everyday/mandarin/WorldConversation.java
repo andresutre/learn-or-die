@@ -157,12 +157,15 @@ final class WorldConversation {
         if (capturing) {
             hint = microphone.opening() ? "准备录音…" : microphone.recording() ? "录音中 · 松开结束" : "识别中…";
         }
+        String detail = turn.displayDetail();
         String line = turn.line().zh();
-        if (turn.asking() && !turn.help().manual() && Immersion.enabled() && Immersion.cues()
+        if (turn.help() == WorldTurn.Help.HINT) {
+            line = turn.card.simpler().zh();
+        } else if (turn.asking() && !turn.help().manual() && Immersion.enabled() && Immersion.cues()
                 && (!turn.choicesVisible() || MandarinAudio.heard())) {
             line = turn.choicesVisible() ? "" : "听一听…";
         }
-        return new WorldCaption(heading, line, turn.displayDetail(),
+        return new WorldCaption(heading, line, detail,
                 show ? left.label() + " " + choice(true) : "",
                 show ? right.label() + " " + choice(false) : "",
                 hint, turn.ticks(), turn.stage() == WorldTurn.Stage.CORRECT);

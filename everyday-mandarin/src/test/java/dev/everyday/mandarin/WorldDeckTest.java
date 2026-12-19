@@ -129,7 +129,7 @@ class WorldDeckTest {
         var prompt = new Lesson.Line("你要几个？", "Nǐ yào jǐ ge?", "How many do you want?");
         var answer = new Lesson.Line("我要两个。", "Wǒ yào liǎng ge.", "I want two.");
         var simpler = new Lesson.Line("几个？", "Jǐ ge?", "How many?");
-        return new WorldCard(id, event, skill, level, prompt, answer, "我明天来。", simpler);
+        return new WorldCard(id, event, skill, level, prompt, answer, "我明天来。", simpler, "想想要见谁。");
     }
 
     private static void record(PracticeLog log, WorldCard card, boolean correct, boolean helped) {

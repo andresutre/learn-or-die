@@ -19,7 +19,7 @@ When a question comes up, the following controls work while you move.
 
 If you heard a question, this shortcut replays it. After an observation, such as a change in the weather, it offers a question about that event. Choose a Chinese reply and listen to the example. **提示 Help** reveals pinyin and English. **再练 Again** lets you try again without affecting your score.
 
-If you pause, a simpler Chinese question appears in the world caption after about nine seconds. In **刚才** and **Offline practice**, look for a Chinese clue above the question after about twelve seconds. You can turn these clues and the tutor's automatic hints off under **Home → Immersion → Settings → Hints after a pause**. Manual help still works.
+If you pause, a simpler Chinese question and a clue appear in the world caption after about nine seconds. For example, when a villager asks 你住哪儿？ the clue is 想想家离这里有多远。 In **刚才** and **Offline practice**, look for a Chinese clue above the question after about twelve seconds. You can turn these clues and the tutor's automatic hints off under **Home → Immersion → Settings → Hints after a pause**. Manual help still works.
 
 The client remembers one event for up to two minutes. For the first 30 seconds, walking or a change in the weather won't replace an interaction such as a trade. Changing worlds or turning off world prompts clears the event.
 

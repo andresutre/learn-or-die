@@ -27,7 +27,7 @@ class LocalPracticeTest {
             LocalPractice practice = LocalPractice.world(card, new Random(2));
             assertEquals(event.title(), practice.title());
             assertEquals(card.prompt(), practice.question());
-            assertEquals(card.simpler().zh(), practice.hint());
+            assertEquals(card.clue(), practice.hint());
             assertClue(practice);
             assertEquals(card.answer(), practice.model());
             assertEquals(Set.of(card.answer().zh(), card.other()), Set.copyOf(
@@ -38,6 +38,10 @@ class LocalPracticeTest {
 
     @Test
     void everyOfflineQuestionHasAShortChineseClueThatLeavesTheReplyOpen() {
+        for (WorldCard card : WorldCard.load()) {
+            assertClue(LocalPractice.world(card, new Random(2)));
+            assertFalse(card.clue().equals(card.simpler().zh()));
+        }
         List<Lesson> lessons = Lesson.load();
         for (var lesson : lessons) {
             for (var turn : lesson.turns()) {
