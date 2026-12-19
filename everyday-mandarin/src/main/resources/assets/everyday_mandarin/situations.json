@@ -1,0 +1,60 @@
+{
+  "market": {
+    "name": "水果摊", "goals": ["问苹果的单价", "买两个苹果", "付钱，不用找零"],
+    "challenge": "苹果两块钱一个。买三个，付多少钱？",
+    "tasks": {"price":"先问价，再买两个苹果", "quantity":"买两个梨和三个橙子"}
+  },
+  "cafe": {
+    "name": "点午饭", "goals": ["点一份炒饭", "带走吃", "一点辣都不要"],
+    "challenge": "点两份炒饭带走，只要一点辣。",
+    "tasks": {"ordering":"点一份面，带走吃", "requests":"请店员别在面里放辣椒", "quantity":"点两份饺子"}
+  },
+  "directions": {
+    "name": "找地铁站", "goals": ["问地铁站怎么走", "确认在路口左转", "问步行时间"],
+    "challenge": "问公交车站怎么走。对方说往右拐，跟对方确认一下。",
+    "tasks": {"directions":"问地铁站怎么走，确认在哪儿拐弯", "time":"问走到地铁站需要多长时间", "location":"找路口附近的地铁入口"}
+  },
+  "farm": {
+    "name": "种西红柿", "goals": ["建议种西红柿", "要三棵苗", "主动浇水"],
+    "challenge": "这次种黄瓜，两棵苗就够了。跟邻居说说。",
+    "tasks": {"quantity":"要四棵黄瓜苗", "requests":"建议种黄瓜，主动浇水"}
+  },
+  "kitchen": {
+    "name": "做晚饭", "goals": ["建议做西红柿炒鸡蛋", "请朋友打两个鸡蛋", "主动切西红柿"],
+    "challenge": "换一下分工。你来打三个鸡蛋，请朋友切西红柿。",
+    "tasks": {"requests":"请朋友洗菜，你来切菜", "quantity":"请朋友打三个鸡蛋"}
+  },
+  "animals": {
+    "name": "帮忙喂猫", "goals": ["答应帮忙，问时间", "问猫粮的分量", "确认半碗猫粮和换水"],
+    "challenge": "时间改到晚上六点。确认一下喂猫时间和半碗猫粮的分量。",
+    "tasks": {"time":"确认几点喂猫", "quantity":"确认猫粮放多少"}
+  },
+  "furniture": {
+    "name": "买桌子", "goals": ["想看小餐桌", "问桌子的宽度", "尺寸合适，问能否送货"],
+    "challenge": "这次想买一张小书桌。请店员带你看看，问问高度。",
+    "tasks": {"description":"问小书桌的尺寸", "price":"比较两张书桌的价格", "requests":"问书桌能不能送到家"}
+  },
+  "building": {
+    "name": "预约维修", "goals": ["厨房水龙头漏水", "下午三点在家", "请师傅到时打电话"],
+    "challenge": "厨房的灯坏了。告诉师傅你上午十点在家。",
+    "tasks": {"requests":"请师傅到了以后打电话", "time":"约师傅明天下午来", "description":"说明浴室的水龙头漏水了"}
+  },
+  "shopping": {
+    "name": "买衣服", "tasks": {"price":"问外套的价格，再试着还价", "quantity":"问合适的尺码有没有两件", "description":"说说想要的尺码和款式", "requests":"问能不能把外套送到家"}
+  },
+  "clinic": {
+    "name": "预约挂号", "tasks": {"time":"预约明天下午看医生", "location":"问前台在几楼", "requests":"请前台帮你改时间"}
+  },
+  "renting": {
+    "name": "看房", "tasks": {"price":"问月租和水电费", "description":"问客厅有多大、状况怎么样", "location":"问房子离地铁站多远", "time":"约个时间晚上看房"}
+  },
+  "social": {
+    "name": "约朋友", "tasks": {"time":"和朋友约好周六见面的时间", "location":"确认在哪个公园门口见面", "requests":"约朋友散步后一起吃午饭"}
+  },
+  "transport": {
+    "name": "坐火车", "tasks": {"location":"确认火车在几号站台发车", "directions":"问去站台的路，再确认一下", "time":"问下一班车几点发车"}
+  },
+  "restaurant": {
+    "name": "在餐厅吃饭", "tasks": {"ordering":"点个素菜，再请服务员打包剩菜", "quantity":"要半碗米饭", "requests":"请服务员别放辣椒"}
+  }
+}

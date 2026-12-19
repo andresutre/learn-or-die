@@ -1,0 +1,18 @@
+{
+  "morning": {"zh":"早上好！今天想做什么？","py":"Zǎoshang hǎo! Jīntiān xiǎng zuò shénme?","en":"Good morning! What would you like to do today?"},
+  "day": {"zh":"今天过得怎么样？","py":"Jīntiān guò de zěnmeyàng?","en":"How's your day going?"},
+  "night": {"zh":"这么晚了，还没睡吗？","py":"Zhème wǎn le, hái méi shuì ma?","en":"It's late. Still awake?"},
+  "market": {"zh":"您想买点什么？","py":"Nín xiǎng mǎi diǎn shénme?","en":"What would you like to buy?"},
+  "cafe": {"zh":"好吃吗？","py":"Hǎochī ma?","en":"Does it taste good?"},
+  "directions": {"zh":"你要去哪儿？","py":"Nǐ yào qù nǎr?","en":"Where are you going?"},
+  "farm": {"zh":"今天种点什么？","py":"Jīntiān zhòng diǎn shénme?","en":"What shall we plant today?"},
+  "kitchen": {"zh":"你想吃什么？","py":"Nǐ xiǎng chī shénme?","en":"What would you like to eat?"},
+  "animals": {"zh":"它饿了吗？","py":"Tā è le ma?","en":"Is it hungry?"},
+  "furniture": {"zh":"这张桌子放哪儿？","py":"Zhè zhāng zhuōzi fàng nǎr?","en":"Where shall we put this table?"},
+  "building": {"zh":"需要我帮忙吗？","py":"Xūyào wǒ bāngmáng ma?","en":"Do you need a hand?"},
+  "repeat": {"zh":"能再说一遍吗？","py":"Néng zài shuō yí biàn ma?","en":"Could you say that again?"},
+  "slow": {"zh":"请说慢一点。","py":"Qǐng shuō màn yìdiǎn.","en":"Please speak a little more slowly."},
+  "explain": {"zh":"这是什么意思？","py":"Zhè shì shénme yìsi?","en":"What does this mean?"},
+  "missed": {"zh":"我没听懂。","py":"Wǒ méi tīng dǒng.","en":"I didn't understand."},
+  "name": {"zh":"这个用中文怎么说？","py":"Zhège yòng Zhōngwén zěnme shuō?","en":"How do you say this in Chinese?"}
+}

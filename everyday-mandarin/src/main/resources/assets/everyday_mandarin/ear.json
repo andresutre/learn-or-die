@@ -1,0 +1,434 @@
+[
+  {
+    "id": "objects.apple",
+    "group": "objects",
+    "line": {"zh":"帮我拿个苹果。","py":"Bāng wǒ ná ge píngguǒ.","en":"Grab me an apple."},
+    "options": [
+      {"item":"minecraft:carrot","label":""},
+      {"item":"minecraft:apple","label":""},
+      {"item":"minecraft:bread","label":""}
+    ],
+    "correct": 1,
+    "reply": {"zh":"给你苹果。","py":"Gěi nǐ píngguǒ.","en":"Here's your apple."}
+  },
+  {
+    "id": "objects.egg",
+    "group": "objects",
+    "line": {"zh":"先打个鸡蛋。","py":"Xiān dǎ ge jīdàn.","en":"Crack an egg first."},
+    "options": [
+      {"item":"minecraft:wheat","label":""},
+      {"item":"minecraft:milk_bucket","label":""},
+      {"item":"minecraft:egg","label":""}
+    ],
+    "correct": 2,
+    "reply": {"zh":"鸡蛋打好了。","py":"Jīdàn dǎ hǎo le.","en":"The egg's ready."}
+  },
+  {
+    "id": "objects.milk",
+    "group": "objects",
+    "line": {"zh":"牛奶帮我拿一下。","py":"Niúnǎi bāng wǒ ná yíxià.","en":"Hand me the milk, please."},
+    "options": [
+      {"item":"minecraft:milk_bucket","label":""},
+      {"item":"minecraft:water_bucket","label":""},
+      {"item":"minecraft:honey_bottle","label":""}
+    ],
+    "correct": 0,
+    "reply": {"zh":"牛奶在这儿。","py":"Niúnǎi zài zhèr.","en":"The milk is here."}
+  },
+  {
+    "id": "objects.bread",
+    "group": "objects",
+    "line": {"zh":"早饭想吃面包。","py":"Zǎofàn xiǎng chī miànbāo.","en":"I'd like bread for breakfast."},
+    "options": [
+      {"item":"minecraft:baked_potato","label":""},
+      {"item":"minecraft:bread","label":""},
+      {"item":"minecraft:cooked_beef","label":""}
+    ],
+    "correct": 1,
+    "reply": {"zh":"我买了面包。","py":"Wǒ mǎi le miànbāo.","en":"I bought some bread."}
+  },
+  {
+    "id": "objects.ironaxe",
+    "group": "objects",
+    "line": {"zh":"砍树用铁斧。","py":"Kǎn shù yòng tiěfǔ.","en":"Use an iron axe to chop the tree."},
+    "options": [
+      {"item":"minecraft:iron_pickaxe","label":""},
+      {"item":"minecraft:stone_axe","label":""},
+      {"item":"minecraft:iron_axe","label":""}
+    ],
+    "correct": 2,
+    "reply": {"zh":"我拿上铁斧了。","py":"Wǒ náshàng tiěfǔ le.","en":"I've got the iron axe."}
+  },
+  {
+    "id": "objects.torch",
+    "group": "objects",
+    "line": {"zh":"门口插根火把。","py":"Ménkǒu chā gēn huǒbǎ.","en":"Put a torch by the door."},
+    "options": [
+      {"item":"minecraft:torch","label":""},
+      {"item":"minecraft:lantern","label":""},
+      {"item":"minecraft:candle","label":""}
+    ],
+    "correct": 0,
+    "reply": {"zh":"火把插好了。","py":"Huǒbǎ chā hǎo le.","en":"The torch is in place."}
+  },
+  {
+    "id": "objects.compass",
+    "group": "objects",
+    "line": {"zh":"指南针带上了吗？","py":"Zhǐnánzhēn dàishàng le ma?","en":"Did you bring the compass?"},
+    "options": [
+      {"item":"minecraft:compass","label":""},
+      {"item":"minecraft:clock","label":""},
+      {"item":"minecraft:map","label":""}
+    ],
+    "correct": 0,
+    "reply": {"zh":"指南针带上了。","py":"Zhǐnánzhēn dàishàng le.","en":"I brought the compass."}
+  },
+  {
+    "id": "objects.carrot",
+    "group": "objects",
+    "line": {"zh":"切根胡萝卜煮汤。","py":"Qiē gēn húluóbo zhǔ tāng.","en":"Cut up a carrot for the soup."},
+    "options": [
+      {"item":"minecraft:wheat","label":""},
+      {"item":"minecraft:potato","label":""},
+      {"item":"minecraft:carrot","label":""}
+    ],
+    "correct": 2,
+    "reply": {"zh":"胡萝卜切好了。","py":"Húluóbo qiē hǎo le.","en":"The carrot's chopped."}
+  },
+  {
+    "id": "objects.waterbucket",
+    "group": "objects",
+    "line": {"zh":"拿桶水来浇菜。","py":"Ná tǒng shuǐ lái jiāo cài.","en":"Bring a bucket of water for the vegetables."},
+    "options": [
+      {"item":"minecraft:milk_bucket","label":""},
+      {"item":"minecraft:water_bucket","label":""},
+      {"item":"minecraft:lava_bucket","label":""}
+    ],
+    "correct": 1,
+    "reply": {"zh":"水提来了。","py":"Shuǐ tí lái le.","en":"I've brought the water."}
+  },
+  {
+    "id": "numbers.price14",
+    "group": "numbers",
+    "line": {"zh":"一共十四块。","py":"Yígòng shísì kuài.","en":"That's fourteen yuan altogether."},
+    "options": [
+      {"item":"","label":"¥14"},
+      {"item":"","label":"¥40"},
+      {"item":"","label":"¥44"}
+    ],
+    "correct": 0,
+    "reply": {"zh":"给您十四块。","py":"Gěi nín shísì kuài.","en":"Here's fourteen yuan."}
+  },
+  {
+    "id": "numbers.price40",
+    "group": "numbers",
+    "line": {"zh":"这双鞋四十块。","py":"Zhè shuāng xié sìshí kuài.","en":"These shoes are forty yuan."},
+    "options": [
+      {"item":"","label":"¥44"},
+      {"item":"","label":"¥14"},
+      {"item":"","label":"¥40"}
+    ],
+    "correct": 2,
+    "reply": {"zh":"四十块，我买了。","py":"Sìshí kuài, wǒ mǎi le.","en":"Forty yuan. I'll take them."}
+  },
+  {
+    "id": "numbers.apples5",
+    "group": "numbers",
+    "line": {"zh":"麻烦给我五个苹果。","py":"Máfan gěi wǒ wǔ ge píngguǒ.","en":"Five apples, please."},
+    "options": [
+      {"item":"","label":"4"},
+      {"item":"","label":"5"},
+      {"item":"","label":"6"}
+    ],
+    "correct": 1,
+    "reply": {"zh":"五个苹果，给您。","py":"Wǔ ge píngguǒ, gěi nín.","en":"Here are your five apples."}
+  },
+  {
+    "id": "numbers.eggs2",
+    "group": "numbers",
+    "line": {"zh":"请帮我打两个鸡蛋。","py":"Qǐng bāng wǒ dǎ liǎng ge jīdàn.","en":"Please crack two eggs for me."},
+    "options": [
+      {"item":"","label":"2"},
+      {"item":"","label":"3"},
+      {"item":"","label":"12"}
+    ],
+    "correct": 0,
+    "reply": {"zh":"两个鸡蛋打好了。","py":"Liǎng ge jīdàn dǎ hǎo le.","en":"I've cracked the two eggs."}
+  },
+  {
+    "id": "numbers.price15",
+    "group": "numbers",
+    "line": {"zh":"这袋米十五块。","py":"Zhè dài mǐ shíwǔ kuài.","en":"This bag of rice is fifteen yuan."},
+    "options": [
+      {"item":"","label":"¥50"},
+      {"item":"","label":"¥55"},
+      {"item":"","label":"¥15"}
+    ],
+    "correct": 2,
+    "reply": {"zh":"十五块，给您。","py":"Shíwǔ kuài, gěi nín.","en":"Here's fifteen yuan."}
+  },
+  {
+    "id": "numbers.minutes20",
+    "group": "numbers",
+    "line": {"zh":"再煮二十分钟。","py":"Zài zhǔ èrshí fēnzhōng.","en":"Cook it for another twenty minutes."},
+    "options": [
+      {"item":"","label":"12"},
+      {"item":"","label":"20"},
+      {"item":"","label":"22"}
+    ],
+    "correct": 1,
+    "reply": {"zh":"好的，再煮二十分钟。","py":"Hǎo de, zài zhǔ èrshí fēnzhōng.","en":"Okay, twenty more minutes."}
+  },
+  {
+    "id": "numbers.room23",
+    "group": "numbers",
+    "line": {"zh":"您住二十三号房。","py":"Nín zhù èrshísān hào fáng.","en":"You're in room twenty-three."},
+    "options": [
+      {"item":"","label":"32"},
+      {"item":"","label":"33"},
+      {"item":"","label":"23"}
+    ],
+    "correct": 2,
+    "reply": {"zh":"二十三号房，我知道了。","py":"Èrshísān hào fáng, wǒ zhīdào le.","en":"Room twenty-three. Got it."}
+  },
+  {
+    "id": "numbers.bus16",
+    "group": "numbers",
+    "line": {"zh":"去市中心坐十六路。","py":"Qù shìzhōngxīn zuò shíliù lù.","en":"Take the number sixteen bus downtown."},
+    "options": [
+      {"item":"","label":"16"},
+      {"item":"","label":"6"},
+      {"item":"","label":"60"}
+    ],
+    "correct": 0,
+    "reply": {"zh":"好的，我坐十六路。","py":"Hǎo de, wǒ zuò shíliù lù.","en":"Okay, I'll take the number sixteen."}
+  },
+  {
+    "id": "numbers.price99",
+    "group": "numbers",
+    "line": {"zh":"这件外套九十九块。","py":"Zhè jiàn wàitào jiǔshíjiǔ kuài.","en":"This coat is ninety-nine yuan."},
+    "options": [
+      {"item":"","label":"¥90"},
+      {"item":"","label":"¥99"},
+      {"item":"","label":"¥19"}
+    ],
+    "correct": 1,
+    "reply": {"zh":"九十九块，我买了。","py":"Jiǔshíjiǔ kuài, wǒ mǎi le.","en":"Ninety-nine yuan. I'll take it."}
+  },
+  {
+    "id": "time.wake0645",
+    "group": "time",
+    "line": {"zh":"明早六点四十五起床。","py":"Míngzǎo liù diǎn sìshíwǔ qǐchuáng.","en":"Get up at six forty-five tomorrow morning."},
+    "options": [
+      {"item":"","label":"06:15"},
+      {"item":"","label":"06:45"},
+      {"item":"","label":"07:45"}
+    ],
+    "correct": 1,
+    "reply": {"zh":"好的，六点四十五起床。","py":"Hǎo de, liù diǎn sìshíwǔ qǐchuáng.","en":"Okay, I'll get up at six forty-five."}
+  },
+  {
+    "id": "time.leave0715",
+    "group": "time",
+    "line": {"zh":"早上七点一刻出门。","py":"Zǎoshang qī diǎn yí kè chūmén.","en":"Head out at a quarter past seven in the morning."},
+    "options": [
+      {"item":"","label":"07:15"},
+      {"item":"","label":"07:45"},
+      {"item":"","label":"19:15"}
+    ],
+    "correct": 0,
+    "reply": {"zh":"好的，七点一刻出门。","py":"Hǎo de, qī diǎn yí kè chūmén.","en":"Okay, I'll head out at a quarter past seven."}
+  },
+  {
+    "id": "time.train0830",
+    "group": "time",
+    "line": {"zh":"火车早上八点半开。","py":"Huǒchē zǎoshang bā diǎn bàn kāi.","en":"The train leaves at eight thirty in the morning."},
+    "options": [
+      {"item":"","label":"08:00"},
+      {"item":"","label":"08:15"},
+      {"item":"","label":"08:30"}
+    ],
+    "correct": 2,
+    "reply": {"zh":"八点半开车。","py":"Bā diǎn bàn kāichē.","en":"It leaves at eight thirty."}
+  },
+  {
+    "id": "time.lunch1200",
+    "group": "time",
+    "line": {"zh":"中午十二点一起吃饭。","py":"Zhōngwǔ shí'èr diǎn yìqǐ chīfàn.","en":"Let's have lunch together at noon."},
+    "options": [
+      {"item":"","label":"11:00"},
+      {"item":"","label":"12:00"},
+      {"item":"","label":"12:30"}
+    ],
+    "correct": 1,
+    "reply": {"zh":"好的，十二点见。","py":"Hǎo de, shí'èr diǎn jiàn.","en":"Okay, see you at noon."}
+  },
+  {
+    "id": "time.meet1430",
+    "group": "time",
+    "line": {"zh":"下午两点半在门口见。","py":"Xiàwǔ liǎng diǎn bàn zài ménkǒu jiàn.","en":"See you at the entrance at two thirty in the afternoon."},
+    "options": [
+      {"item":"","label":"13:30"},
+      {"item":"","label":"14:00"},
+      {"item":"","label":"14:30"}
+    ],
+    "correct": 2,
+    "reply": {"zh":"两点半，门口见。","py":"Liǎng diǎn bàn, ménkǒu jiàn.","en":"Two thirty, at the entrance."}
+  },
+  {
+    "id": "time.bus1720",
+    "group": "time",
+    "line": {"zh":"末班车下午五点二十发车。","py":"Mòbānchē xiàwǔ wǔ diǎn èrshí fāchē.","en":"The last bus leaves at five twenty in the afternoon."},
+    "options": [
+      {"item":"","label":"17:20"},
+      {"item":"","label":"17:12"},
+      {"item":"","label":"17:22"}
+    ],
+    "correct": 0,
+    "reply": {"zh":"末班车五点二十。","py":"Mòbānchē wǔ diǎn èrshí.","en":"The last bus is at five twenty."}
+  },
+  {
+    "id": "time.movie1945",
+    "group": "time",
+    "line": {"zh":"晚上差一刻八点开场。","py":"Wǎnshang chà yí kè bā diǎn kāichǎng.","en":"The movie starts at a quarter to eight in the evening."},
+    "options": [
+      {"item":"","label":"20:15"},
+      {"item":"","label":"19:15"},
+      {"item":"","label":"19:45"}
+    ],
+    "correct": 2,
+    "reply": {"zh":"七点四十五开场。","py":"Qī diǎn sìshíwǔ kāichǎng.","en":"It starts at seven forty-five."}
+  },
+  {
+    "id": "time.close2100",
+    "group": "time",
+    "line": {"zh":"超市晚上九点关门。","py":"Chāoshì wǎnshang jiǔ diǎn guānmén.","en":"The supermarket closes at nine in the evening."},
+    "options": [
+      {"item":"","label":"21:00"},
+      {"item":"","label":"19:00"},
+      {"item":"","label":"09:00"}
+    ],
+    "correct": 0,
+    "reply": {"zh":"晚上九点关门。","py":"Wǎnshang jiǔ diǎn guānmén.","en":"It closes at nine in the evening."}
+  },
+  {
+    "id": "time.land2310",
+    "group": "time",
+    "line": {"zh":"飞机晚上十一点十分到。","py":"Fēijī wǎnshang shíyī diǎn shí fēn dào.","en":"The plane gets in at eleven ten at night."},
+    "options": [
+      {"item":"","label":"23:00"},
+      {"item":"","label":"23:10"},
+      {"item":"","label":"23:50"}
+    ],
+    "correct": 1,
+    "reply": {"zh":"十一点十分到。","py":"Shíyī diǎn shí fēn dào.","en":"It gets in at eleven ten."}
+  },
+  {
+    "id": "tones.ji1",
+    "group": "tones",
+    "line": {"zh":"我说的是鸡。","py":"Wǒ shuō de shì jī.","en":"I said “chicken.”"},
+    "options": [
+      {"item":"","label":"jí"},
+      {"item":"","label":"jǐ"},
+      {"item":"","label":"jī"}
+    ],
+    "correct": 2,
+    "reply": {"zh":"鸡蛋。","py":"jīdàn.","en":"egg"}
+  },
+  {
+    "id": "tones.li2",
+    "group": "tones",
+    "line": {"zh":"我说的是梨。","py":"Wǒ shuō de shì lí.","en":"I said “pear.”"},
+    "options": [
+      {"item":"","label":"lí"},
+      {"item":"","label":"lǐ"},
+      {"item":"","label":"lì"}
+    ],
+    "correct": 0,
+    "reply": {"zh":"梨子。","py":"lízi.","en":"pear"}
+  },
+  {
+    "id": "tones.mi3",
+    "group": "tones",
+    "line": {"zh":"我说的是米。","py":"Wǒ shuō de shì mǐ.","en":"I said “rice.”"},
+    "options": [
+      {"item":"","label":"mì"},
+      {"item":"","label":"mǐ"},
+      {"item":"","label":"mí"}
+    ],
+    "correct": 1,
+    "reply": {"zh":"米饭。","py":"mǐfàn.","en":"cooked rice"}
+  },
+  {
+    "id": "tones.fan4",
+    "group": "tones",
+    "line": {"zh":"我说的是饭。","py":"Wǒ shuō de shì fàn.","en":"I said “cooked rice.”"},
+    "options": [
+      {"item":"","label":"fàn"},
+      {"item":"","label":"fān"},
+      {"item":"","label":"fǎn"}
+    ],
+    "correct": 0,
+    "reply": {"zh":"饭店。","py":"fàndiàn.","en":"restaurant"}
+  },
+  {
+    "id": "tones.lan2",
+    "group": "tones",
+    "line": {"zh":"我说的是蓝。","py":"Wǒ shuō de shì lán.","en":"I said “blue.”"},
+    "options": [
+      {"item":"","label":"làn"},
+      {"item":"","label":"lǎn"},
+      {"item":"","label":"lán"}
+    ],
+    "correct": 2,
+    "reply": {"zh":"蓝色。","py":"lánsè.","en":"blue"}
+  },
+  {
+    "id": "tones.lan3",
+    "group": "tones",
+    "line": {"zh":"我说的是懒。","py":"Wǒ shuō de shì lǎn.","en":"I said “lazy.”"},
+    "options": [
+      {"item":"","label":"lán"},
+      {"item":"","label":"lǎn"},
+      {"item":"","label":"làn"}
+    ],
+    "correct": 1,
+    "reply": {"zh":"懒人。","py":"lǎnrén.","en":"lazy person"}
+  },
+  {
+    "id": "tones.la4",
+    "group": "tones",
+    "line": {"zh":"我说的是辣。","py":"Wǒ shuō de shì là.","en":"I said “spicy.”"},
+    "options": [
+      {"item":"","label":"là"},
+      {"item":"","label":"lā"},
+      {"item":"","label":"lǎ"}
+    ],
+    "correct": 0,
+    "reply": {"zh":"辣椒。","py":"làjiāo.","en":"chili pepper"}
+  },
+  {
+    "id": "tones.deng1",
+    "group": "tones",
+    "line": {"zh":"我说的是灯。","py":"Wǒ shuō de shì dēng.","en":"I said “lamp.”"},
+    "options": [
+      {"item":"","label":"dèng"},
+      {"item":"","label":"děng"},
+      {"item":"","label":"dēng"}
+    ],
+    "correct": 2,
+    "reply": {"zh":"灯光。","py":"dēngguāng.","en":"light"}
+  },
+  {
+    "id": "tones.deng3",
+    "group": "tones",
+    "line": {"zh":"我说的是等。","py":"Wǒ shuō de shì děng.","en":"I said “to wait.”"},
+    "options": [
+      {"item":"","label":"dēng"},
+      {"item":"","label":"děng"},
+      {"item":"","label":"dèng"}
+    ],
+    "correct": 1,
+    "reply": {"zh":"等车。","py":"děng chē.","en":"wait for a ride"}
+  }
+]

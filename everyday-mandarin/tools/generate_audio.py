@@ -19,6 +19,11 @@ def lines(lessons):
             for choice in turn["choices"]:
                 yield choice["zh"]
         yield lesson["example"]["zh"]
+    for card in json.loads((ASSETS / "ear.json").read_text("utf-8")):
+        yield card["line"]["zh"]
+        yield card["reply"]["zh"]
+    for cue in json.loads((ASSETS / "everyday.json").read_text("utf-8")).values():
+        yield cue["zh"]
 
 
 def voice(folder, lexicon):
@@ -32,7 +37,9 @@ def voice(folder, lexicon):
         "还是": "ㄏ ㄞ 2 ㄕ 十 5", "早上": "ㄗ ㄠ 3 ㄕ ㄤ 5",
         "晚上": "万 3 ㄕ ㄤ 5", "一碗": "ㄧ 4 万 3", "一个": "ㄧ 2 ㄍ ㄜ 5",
         "一共": "ㄧ 2 ㄍ 中 4", "这儿": "ㄓ ㄜ R 4", "哪儿": "ㄋ ㄚ R 3",
-        "点儿": "ㄉ 言 R 3",
+        "点儿": "ㄉ 言 R 3", "一刻": "ㄧ 2 ㄎ ㄜ 4", "一遍": "ㄧ 2 ㄅ 言 4",
+        "一下": "ㄧ 2 ㄒ 压 4",
+        "差一刻": "ㄔ ㄚ 4 ㄧ 2 ㄎ ㄜ 4", "过得": "ㄍ 我 4 ㄉ ㄜ 5",
     })
     lexicon.write_text("".join(f"{word} {phones}\n" for word, phones in entries.items()), "utf-8")
     kokoro = sherpa_onnx.OfflineTtsKokoroModelConfig(
@@ -43,8 +50,35 @@ def voice(folder, lexicon):
         model=sherpa_onnx.OfflineTtsModelConfig(kokoro=kokoro, num_threads=4)))
 
 
-def generate(model, force):
+def shape_tone(samples, rate, tone, slow):
+    import parselmouth as pm
+    from parselmouth.praat import call
+
+    # These boundaries are specific to 我说的是… in the bundled Kokoro voice.
+    start = 1.47 if slow else 1.035
+    sound = pm.Sound(samples, sampling_frequency=rate)
+    pitch = sound.to_pitch(.01, 110, 440)
+    end = pitch.xs()[pitch.selected_array["frequency"] > 0][-1]
+    if not .16 < end - start < .58:
+        raise ValueError("Check the last syllable of the tone prompt")
+    contours = {1: (267, 267, 263, 260), 2: (195, 188, 226, 290),
+                3: (201, 151, 142, 205), 4: (291, 249, 201, 157)}
+    manipulation = call(sound, "To Manipulation", .01, 110, 440)
+    tier = call(manipulation, "Extract pitch tier")
+    call(tier, "Remove points between", start, sound.duration)
+    for t, hz in zip(np.linspace(start, end, 4), contours[tone]):
+        call(tier, "Add point", float(t), hz)
+    call([tier, manipulation], "Replace pitch tier")
+    result = call(manipulation, "Get resynthesis (overlap-add)").values[0]
+    return result / max(1., np.max(np.abs(result)) * 1.02)
+
+
+def generate(model, force, refresh_tones=False):
     lessons = json.loads((ASSETS / "lessons.json").read_text("utf-8"))
+    cards = json.loads((ASSETS / "ear.json").read_text("utf-8"))
+    tones = {card["line"]["zh"]: int(card["id"][-1]) for card in cards if card["group"] == "tones"}
+    speakers = {card["line"]["zh"]: (0, 3, 7)[i % 3] for i, card in enumerate(cards)
+                if card["group"] != "tones" and card["id"] not in ("numbers.eggs2", "numbers.room23", "objects.bread")}
     folder = ASSETS / "sounds/voice"
     folder.mkdir(parents=True, exist_ok=True)
     sounds = {}
@@ -54,10 +88,12 @@ def generate(model, force):
             event = "voice/" + key + suffix
             sounds[event] = {"sounds": ["everyday_mandarin:" + event]}
             path = ASSETS / "sounds" / (event + ".ogg")
-            if path.exists() and not force:
+            if path.exists() and not force and not (refresh_tones and text in tones):
                 continue
-            clip = model.generate(text, sid=3, speed=speed)
+            clip = model.generate(text, sid=speakers.get(text, 3), speed=speed)
             samples = np.asarray(clip.samples)
+            if text in tones:
+                samples = shape_tone(samples, clip.sample_rate, tones[text], suffix == "_slow")
             if not np.isfinite(samples).all() or len(samples) < clip.sample_rate / 4 or np.max(np.abs(samples)) < .01:
                 raise ValueError(f"Invalid speech for {text}")
             temp = path.with_suffix(".tmp")
@@ -69,4 +105,5 @@ def generate(model, force):
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as work:
-        generate(voice(Path(sys.argv[1]), Path(work) / "lexicon.txt"), "--force" in sys.argv)
+        generate(voice(Path(sys.argv[1]), Path(work) / "lexicon.txt"), "--force" in sys.argv,
+                 "--refresh-tones" in sys.argv)
