@@ -167,7 +167,7 @@ class TutorServiceTest(unittest.TestCase):
             ({"action": "models", "account": ACCOUNT}, json_response({"error": "private"}), "catalog", {}),
             (self.turn_request(), stream({"type": "error", "code": "invalid_json_schema", "param": "input[0].role",
                                           "message": "private"}), "stream",
-             {"code": "invalid_json_schema", "param": "input[0].role"}),
+             {"code": "invalid_json_schema", "param": "input[0].role", "reason": "error"}),
             (self.turn_request(), stream({"type": "response.completed"}), "invalid_json", {}),
             (self.turn_request(), successful_turn({**OPENING, "extra-private-key": "private"}), "turn_validation", {}),
         ):
@@ -322,6 +322,45 @@ class TutorServiceTest(unittest.TestCase):
         redirected = Response(307, b"", Location="https://elsewhere.invalid/")
         self.assert_error("unavailable", self.exchange(self.turn_request(), redirected))
         self.assertEqual(self.connect.call_count, 1)
+
+    def test_stream_diagnostic_distinguishes_reader_and_service_failures(self):
+        def raw(body):
+            return Response(200, body, **{"Content-Type": "text/event-stream"})
+
+        for response, reason in (
+            (json_response({"private": "reply"}), "content_type"),
+            (raw(b"data: not-json\n\n"), "invalid_event_json"),
+            (raw(b"data: null\n\n"), "invalid_event"),
+            (raw(b"data: " + b"x" * 65536), "line_limit"),
+            (raw((b": " + b"x" * 32768 + b"\n\n") * 32), "stream_limit"),
+            (stream({"type": "response.output_text.delta", "delta": 5}), "invalid_delta"),
+            (stream({"type": "response.output_text.delta", "delta": "a" * 4097}), "text_limit"),
+            (stream({"type": "error", "code": "private-code", "message": "private message"}), "error"),
+            (stream({"type": "response.failed", "response": {"error": {"message": "private"}}}), "failed"),
+            (stream({"type": "response.incomplete", "response": {
+                "incomplete_details": {"reason": "private text"}}}), "incomplete"),
+            (stream(), "interrupted"),
+        ):
+            with self.subTest(reason=reason):
+                reply = self.exchange(self.turn_request(), response)
+                self.assert_error("network" if reason == "interrupted" else "unavailable", reply)
+                self.assertEqual(json.loads(self.failure.read_text()),
+                                 {"stage": "stream", "http_status": 200, "reason": reason})
+
+    def test_stream_diagnostic_discards_server_text_and_unknown_details(self):
+        for response, expected in (
+            (stream({"type": "response.failed", "response": {"error": {
+                "message": "At least one user message is required. Private data here."}}}),
+             {"reason": "failed", "hint": "user_message"}),
+            (stream({"type": "error", "error": {"message": "Invalid JSON schema for 'private'."}}),
+             {"reason": "error", "hint": "schema"}),
+            (stream({"type": "response.incomplete", "response": {
+                "incomplete_details": {"reason": "max_output_tokens"}}}),
+             {"reason": "incomplete", "hint": "max_output_tokens"}),
+        ):
+            with self.subTest(expected=expected):
+                self.assert_error("unavailable", self.exchange(self.turn_request(), response))
+                self.assertEqual(json.loads(self.failure.read_text()), {"stage": "stream", "http_status": 200, **expected})
 
     def test_stream_errors_discard_all_partial_output(self):
         delta = {"type": "response.output_text.delta", "delta": json.dumps(OPENING)}
