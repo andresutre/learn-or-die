@@ -253,7 +253,7 @@ final class TutorScreen extends Screen {
 
     private void localPractice() {
         var practice = LocalPractice.scene(lessons, context(), ThreadLocalRandom.current());
-        client.setScreen(new LocalPracticeScreen(this, practice, null));
+        client.setScreen(new LocalPracticeScreen(this, practice, null, plan.language()));
     }
 
     private void selectScene(int index) {

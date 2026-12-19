@@ -1,36 +1,42 @@
 {
   "shopping": {
     "goal": "试着讲价",
-    "question": {"zh": "这件外套九十九块。", "py": "Zhè jiàn wàitào jiǔshíjiǔ kuài.", "en": "This coat is 99 yuan."},
+    "englishGoal": "Ask for a lower price.",
+    "question": {"zh": "这件外套九十九块。", "py": "Zhè jiàn wàitào jiǔshíjiǔ kuài.", "en": "This coat is ninety nine yuan."},
     "answer": {"zh": "能便宜一点吗？", "py": "Néng piányi yìdiǎn ma?", "en": "Could you lower the price a little?"},
     "other": "有大一点的吗？"
   },
   "clinic": {
     "goal": "预约明天下午的号",
+    "englishGoal": "Book an appointment for tomorrow afternoon.",
     "question": {"zh": "您想约什么时候？", "py": "Nín xiǎng yuē shénme shíhou?", "en": "When would you like an appointment?"},
     "answer": {"zh": "明天下午可以吗？", "py": "Míngtiān xiàwǔ kěyǐ ma?", "en": "Would tomorrow afternoon work?"},
     "other": "昨天上午十点。"
   },
   "renting": {
     "goal": "问每月的租金",
+    "englishGoal": "Ask about the monthly rent.",
     "question": {"zh": "这套房子您还想了解什么？", "py": "Zhè tào fángzi nín hái xiǎng liǎojiě shénme?", "en": "What else would you like to know about this flat?"},
     "answer": {"zh": "每个月的房租是多少？", "py": "Měi ge yuè de fángzū shì duōshao?", "en": "How much is the monthly rent?"},
     "other": "客厅有多大？"
   },
   "social": {
     "goal": "确认见面时间",
-    "question": {"zh": "下午两点半在门口见。", "py": "Xiàwǔ liǎng diǎn bàn zài ménkǒu jiàn.", "en": "Meet at the entrance at 2:30 this afternoon."},
+    "englishGoal": "Confirm the meeting time.",
+    "question": {"zh": "下午两点半在门口见。", "py": "Xiàwǔ liǎng diǎn bàn zài ménkǒu jiàn.", "en": "Meet at the entrance at two thirty this afternoon."},
     "answer": {"zh": "两点半，门口见。", "py": "Liǎng diǎn bàn, ménkǒu jiàn.", "en": "See you at the entrance at 2:30."},
     "other": "三点半，门口见。"
   },
   "transport": {
     "goal": "问在哪儿上车",
+    "englishGoal": "Ask which platform you need.",
     "question": {"zh": "您的火车快开了。", "py": "Nín de huǒchē kuài kāi le.", "en": "Your train leaves soon."},
     "answer": {"zh": "请问，在哪个站台上车？", "py": "Qǐngwèn, zài nǎ ge zhàntái shàng chē?", "en": "Excuse me, which platform do I board at?"},
     "other": "请问，车票多少钱？"
   },
   "restaurant": {
     "goal": "点一道素菜",
+    "englishGoal": "Order a vegetable dish.",
     "question": {"zh": "你们想点什么菜？", "py": "Nǐmen xiǎng diǎn shénme cài?", "en": "What would you like to order?"},
     "answer": {"zh": "来一份炒青菜。", "py": "Lái yí fèn chǎo qīngcài.", "en": "One order of stir-fried greens, please."},
     "other": "来一份红烧肉。"

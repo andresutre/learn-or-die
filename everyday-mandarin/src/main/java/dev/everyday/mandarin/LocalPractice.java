@@ -8,10 +8,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-record LocalPractice(String title, Lesson.Line question, String goal, String hint,
+record LocalPractice(String title, Lesson.Line question, String goal, String englishGoal, String hint,
                      List<Choice> choices, Lesson.Line model) {
     record Choice(String chinese, boolean fits) {}
-    record Dialogue(String goal, Lesson.Line question, Lesson.Line answer, String other) {}
+    record Dialogue(String goal, String englishGoal, Lesson.Line question, Lesson.Line answer, String other) {}
 
     static final class Round {
         private enum Help { WAITING, HINT, MEANING, HIDDEN }
@@ -52,7 +52,7 @@ record LocalPractice(String title, Lesson.Line question, String goal, String hin
             new TypeToken<Map<String, String>>() {}.getType());
 
     static LocalPractice world(WorldCard card, Random random) {
-        return new LocalPractice(card.event().title(), card.prompt(), "", card.clue(), shuffled(
+        return new LocalPractice(card.event().title(), card.prompt(), "", "", card.clue(), shuffled(
                 List.of(new Choice(card.answer().zh(), true), new Choice(card.other(), false)), random), card.answer());
     }
 
@@ -61,7 +61,7 @@ record LocalPractice(String title, Lesson.Line question, String goal, String hin
         Immersion.Situation situation = Immersion.scene(id);
         Dialogue dialogue = DIALOGUES.get(id);
         if (dialogue != null) {
-            return new LocalPractice(situation.name(), dialogue.question(), dialogue.goal(),
+            return new LocalPractice(situation.name(), dialogue.question(), dialogue.goal(), dialogue.englishGoal(),
                     CLUES.get(dialogue.question().zh()), shuffled(
                     List.of(new Choice(dialogue.answer().zh(), true), new Choice(dialogue.other(), false)), random),
                     dialogue.answer());
@@ -77,8 +77,8 @@ record LocalPractice(String title, Lesson.Line question, String goal, String hin
         for (int i = 0; i < turn.choices().size(); i++) {
             choices.add(new Choice(turn.choices().get(i).zh(), i == turn.correct()));
         }
-        String goal = Immersion.enabled() ? situation.goals().get(lesson.turns().indexOf(turn)) : turn.goal();
-        return new LocalPractice(situation.name(), turn.speaker(), goal, CLUES.get(turn.speaker().zh()),
+        String goal = situation.goals().get(lesson.turns().indexOf(turn));
+        return new LocalPractice(situation.name(), turn.speaker(), goal, turn.goal(), CLUES.get(turn.speaker().zh()),
                 shuffled(choices, random), turn.choices().get(turn.correct()));
     }
 

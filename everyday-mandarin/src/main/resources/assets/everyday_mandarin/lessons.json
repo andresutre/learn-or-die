@@ -687,7 +687,7 @@
           "py": "Wǒ míngtiān néng guòqù, nín jǐ diǎn zài jiā?",
           "en": "I can come tomorrow. What time will you be home?"
         },
-        "goal": "Say you'll be home at 3 p.m.",
+        "goal": "Say three in the afternoon works.",
         "choices": [
           {
             "zh": "下午三点我在家。",

@@ -63,7 +63,7 @@ class LessonTest {
             furniture | Find out how wide the table is. | 这张多宽？ | How wide is this one?
             furniture | Say it fits and ask about home delivery. | 合适，能送到家吗？ | It fits. Can you deliver it to my home?
             building | Report a leaking kitchen tap. | 厨房的水龙头漏水。 | The kitchen tap is leaking.
-            building | Say you'll be home at 3 p.m. | 下午三点我在家。 | I'll be home at three in the afternoon.
+            building | Say three in the afternoon works. | 下午三点我在家。 | I'll be home at three in the afternoon.
             building | Ask for a phone call on arrival. | 到了给我打个电话吧。 | Call me when you arrive.
             """)
     void marksTheReplyThatMatchesTheGoal(String scene, String goal, String mandarin, String meaning) {

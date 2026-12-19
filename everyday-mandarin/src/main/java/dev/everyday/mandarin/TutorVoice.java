@@ -29,7 +29,7 @@ final class TutorVoice {
     private static final int[] SPEAKERS = {3, 5, 7};
     private static final AtomicInteger NEXT_SPEAKER = new AtomicInteger();
 
-    private record Request(String zh, boolean slow, int speaker) {}
+    private record Request(String zh, String english, boolean englishFirst, boolean slow, int speaker) {}
     private record Speech(Request request, byte[] pcm) {}
 
     private static final class SpeechCache {
@@ -68,13 +68,23 @@ final class TutorVoice {
     }
 
     void play(String zh, boolean slow) {
+        play(new TutorSpeech(zh, "", false), slow);
+    }
+
+    void play(TutorSpeech speech, boolean slow) {
         stop();
         lastHeard = false;
+        String zh = speech.zh();
         if (zh == null || zh.isBlank() || zh.codePointCount(0, zh.length()) > 50) {
             return;
         }
+        String english = speech.english();
+        if (english == null || english.isBlank() || english.codePointCount(0, english.length()) > 280) {
+            english = "";
+        }
+        Request request = new Request(zh, english, !english.isEmpty() && speech.englishFirst(), slow, speaker);
         volume = masterVolume();
-        active = new Playback(new Request(zh, slow, speaker), cache);
+        active = new Playback(request, cache);
         if (volume > 0) {
             active.worker.start();
         } else {

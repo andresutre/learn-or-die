@@ -13,16 +13,22 @@ import install_voice
 MODEL = "kokoro-int8-multi-lang-v1_1"
 DOWNLOAD = f"https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/{MODEL}.tar.bz2"
 CHECKSUM = "259c9c8bc906d6078e4e0570421885dabb68b539c2f970fcbb890a58eeaf3e9c"
+ENGLISH = "lexicon-us-en.txt"
+ENGLISH_CHECKSUM = "7daaab53a181be9885b853a8582bf1838186317e5dadacbcef9c426d6fa0da14"
 SPEAKER_FILES = {"model.int8.onnx", "voices.bin", "tokens.txt", "lexicon-zh.txt",
-                 "number-zh.fst", "LICENSE", "README.md"}
+                 "number-zh.fst", "LICENSE", "README.md", ENGLISH}
 
 
 def install_speaker(root, archive=None):
     dest = root / MODEL
-    if dest.exists():
-        if all((dest / name).is_file() for name in SPEAKER_FILES) and (dest / "espeak-ng-data").is_dir():
+    upgrade = dest.exists()
+    required = {ENGLISH} if upgrade else SPEAKER_FILES
+    if upgrade:
+        if not (dest / "espeak-ng-data").is_dir() or not all(
+                (dest / name).is_file() for name in SPEAKER_FILES - {ENGLISH}):
+            sys.exit(f"Incomplete local voice. Move {dest} aside and run setup again.")
+        if (dest / ENGLISH).is_file() and install_voice.digest(dest / ENGLISH) == ENGLISH_CHECKSUM:
             return
-        sys.exit(f"Incomplete local voice. Move {dest} aside and run setup again.")
     with tempfile.TemporaryDirectory(dir=root) as work:
         if archive is None:
             archive = Path(work) / "voice.tar.bz2"
@@ -36,7 +42,7 @@ def install_speaker(root, archive=None):
                 if not entry.isfile() or not entry.name.startswith(MODEL + "/"):
                     continue
                 relative = entry.name[len(MODEL) + 1:]
-                if relative not in SPEAKER_FILES and not relative.startswith("espeak-ng-data/"):
+                if relative not in required and (upgrade or not relative.startswith("espeak-ng-data/")):
                     continue
                 target = (stage / relative).resolve()
                 if not target.is_relative_to(stage.resolve()):
@@ -44,9 +50,17 @@ def install_speaker(root, archive=None):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 with source.extractfile(entry) as data, target.open("xb") as file:
                     shutil.copyfileobj(data, file)
-        if not all((stage / name).is_file() for name in SPEAKER_FILES):
+                if upgrade:
+                    break
+        if not all((stage / name).is_file() for name in required) or (
+                not upgrade and not (stage / "espeak-ng-data").is_dir()):
             raise ValueError("Incomplete voice model")
-        stage.rename(dest)
+        if install_voice.digest(stage / ENGLISH) != ENGLISH_CHECKSUM:
+            sys.exit("English dictionary failed checksum verification.")
+        if upgrade:
+            (stage / ENGLISH).replace(dest / ENGLISH)
+        else:
+            stage.rename(dest)
 
 
 def install(game, archive):
