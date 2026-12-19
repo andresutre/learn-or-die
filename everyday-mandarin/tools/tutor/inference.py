@@ -1,6 +1,7 @@
 import http.client
 import json
 from contextlib import closing
+from itertools import chain
 
 import auth
 
@@ -174,10 +175,18 @@ def stream_problem(reason, error=None):
     return failure
 
 
-def events(response):
+def incomplete_problem(result):
+    error = result.get("error") if isinstance(result, dict) else None
+    failure = stream_problem("incomplete", error)
+    details = result.get("incomplete_details") if isinstance(result, dict) else None
+    if isinstance(details, dict) and details.get("reason") in ("max_output_tokens", "content_filter"):
+        failure.diagnostic["hint"] = details["reason"]
+    return failure
+
+
+def events(lines, remaining):
     data = []
-    remaining = MAX_BODY_BYTES
-    while line := response.readline(MAX_LINE_BYTES + 1):
+    for line in lines:
         remaining -= len(line)
         if remaining < 0:
             raise stream_problem("stream_limit")
@@ -200,13 +209,10 @@ def events(response):
             yield event
 
 
-def read_output(response):
-    if response.getheader("Content-Type", "").split(";", 1)[0].strip().lower() != "text/event-stream":
-        raise stream_problem("content_type")
-
+def read_event_output(lines, remaining):
     parts = []
     size = 0
-    for event in events(response):
+    for event in events(lines, remaining):
         kind = event.get("type")
         if kind == "response.output_text.delta":
             delta = event.get("delta")
@@ -226,14 +232,94 @@ def read_output(response):
             error = event.get("error", event)
             raise stream_problem("error", error)
         elif kind == "response.incomplete":
-            failure = stream_problem("incomplete")
-            result = event.get("response")
-            details = result.get("incomplete_details") if isinstance(result, dict) else None
-            if isinstance(details, dict) and details.get("reason") in ("max_output_tokens", "content_filter"):
-                failure.diagnostic["hint"] = details["reason"]
-            raise failure
+            raise incomplete_problem(event.get("response"))
 
     raise stream_problem("interrupted")
+
+
+def unsupported_response(media):
+    failure = Problem("invalid", "stream")
+    failure.diagnostic.update(reason="content_type", media=media)
+    return failure
+
+
+def read_json_output(raw, media):
+    try:
+        result = json.loads(raw)
+    except (ValueError, RecursionError):
+        raise unsupported_response(media) from None
+    if not isinstance(result, dict):
+        raise unsupported_response(media)
+
+    error = result.get("error")
+    if result.get("object") == "response":
+        status = result.get("status")
+        if status == "failed":
+            raise stream_problem("failed", error)
+        if status == "incomplete":
+            raise incomplete_problem(result)
+        output = result.get("output")
+    else:
+        status, output = None, None
+    if isinstance(error, dict):
+        raise stream_problem("error", error)
+    if error is not None or status != "completed" or not isinstance(output, list):
+        raise unsupported_response(media)
+
+    parts = []
+    size = 0
+    for item in output:
+        if not isinstance(item, dict):
+            raise unsupported_response(media)
+        if item.get("type") != "message" or item.get("role") != "assistant":
+            continue
+        content = item.get("content")
+        if item.get("status") != "completed" or not isinstance(content, list):
+            raise unsupported_response(media)
+        for part in content:
+            if not isinstance(part, dict) or part.get("type") != "output_text" or not isinstance(part.get("text"), str):
+                raise unsupported_response(media)
+            text = part["text"]
+            size += len(text)
+            if size > MAX_TEXT_CHARS:
+                raise stream_problem("text_limit")
+            parts.append(text)
+    if not parts:
+        raise unsupported_response(media)
+    return "".join(parts)
+
+
+def read_output(response):
+    content_type = response.getheader("Content-Type", "").split(";", 1)[0].strip().lower()
+    media = {
+        "": "missing", "text/event-stream": "event-stream", "application/json": "json",
+        "text/html": "html", "application/xhtml+xml": "html",
+    }.get(content_type, "other")
+    remaining = MAX_BODY_BYTES
+    lines = iter(lambda: response.readline(MAX_LINE_BYTES + 1), b"")
+    for line in lines:
+        if len(line) > remaining:
+            raise stream_problem("stream_limit")
+        content = line.lstrip(b" \t\r\n")
+        if not content:
+            if len(line) > MAX_LINE_BYTES:
+                raise stream_problem("line_limit")
+            remaining -= len(line)
+            continue
+        if content.startswith(b"{"):
+            raw = line + response.read(remaining - len(line) + 1)
+            if len(raw) > remaining:
+                raise stream_problem("stream_limit")
+            return read_json_output(raw, media)
+        if not content.startswith(b"<") and (
+            media == "event-stream" or line.startswith((b":", b"data:", b"event:", b"id:", b"retry:"))
+        ):
+            return read_event_output(chain((line,), lines), remaining)
+        break
+    else:
+        if media == "event-stream":
+            raise stream_problem("interrupted")
+    raise unsupported_response(media)
 
 
 def respond(account, model, instructions, messages, schema):
