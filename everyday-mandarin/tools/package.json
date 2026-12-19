@@ -1,0 +1,11 @@
+{
+  "name": "everyday-mandarin-art",
+  "private": true,
+  "scripts": {
+    "portrait": "node teacher-sprite.mjs"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "pngjs": "7.0.0"
+  }
+}

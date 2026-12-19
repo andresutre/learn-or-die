@@ -1,156 +1,36 @@
-import {writeFileSync, mkdirSync} from "node:fs";
-import {crc32, deflateSync} from "node:zlib";
+import {writeFileSync} from "node:fs";
+import {Resvg} from "@resvg/resvg-js";
+import {PNG} from "pngjs";
+import {portrait} from "./portrait.mjs";
 
-const palette = {
-    ".": "00000000",
-    "#": "1a1928", "@": "fedca2",
-    "d": "2c2336", "h": "3b3046", "l": "55435a", "L": "78576a", "H": "a87673",
-    "s": "9e504b", "b": "cf7159", "t": "ed9e75", "a": "ffbc87", "f": "ffcf9c", "w": "ffe0af", "W": "fff2c9", "r": "f98a72", "R": "ed6f64",
-    "B": "703744", "o": "a45837", "O": "e89344", "i": "fff2da", "I": "ffffff",
-    "v": "822f45", "u": "bf4955", "p": "f97162", "P": "ffb87c",
-    "c": "a85539", "g": "e39244", "G": "ffc655", "Y": "fff292",
-    "x": "113344", "m": "135056", "n": "177170", "j": "1c9380", "J": "34b798", "k": "79e5b3", "K": "d8ffc7"
-};
+const width = 128, height = 160;
+const phases = 32, expressions = 4, posesPerRow = 4;
+const split = 79;
 
-const portrait = `
-...........................................@@@@@@@@@@...........
-........................................@@@##########@@@........
-......................................@@###hhhhlllllh###@.......
-....................................@@##hllLLLlllhlLLlh##@......
-...................................@##hllLllhhhhhddhlLLlh#@.....
-..................................@#hllLllhhhlddddddhlLLlh#@....
-.................................@#hhlLlhhhhhhhdddddddhLLl#@....
-.................................@#hlllhhhdddhhhdddddddhlhh#@...
-................................@#hhllhddddddddhhddddddhhhd#@...
-....................@@@@@@@@@@@@@#hhlhhdddddddddddddddhhddd#@...
-.................@@@##############hhhddddddddddddddddhhdddh#@...
-...............@@###hhllLLllhhhddd####ddddddddddddddhhdddhl#@...
-.............@@##hhllLLLlllhhhhhdddhhh##dddddddddddhhdddhh#@....
-............@##hllLLllllhhhhhhhddddddhll##dddd##dhhh####hh#@@@@.
-...........@#hllLllhhhhhlLlhhhhhhdddddhhhl##d#kJ#dd#jJkm##@@###@
-..........@#hlllhhhhhhhlLlhhhhhlhhddddddhhhl#d#Jn##nJjm##@##gYG#
-.........@#hllhhhhddhlllhhhdddhhlhhdddddddhhh#d#mnnnm#######Gg#@
-........@#hllhhddddhlllhhhddddhdhhhhhddddddhhh#d#vvv#####Jkm##@.
-.......@#hllhhddddhllhhddddddddhhhhhlhhdddddhhh#pPPpu##Jjnm#@@..
-.......@#hlhhddddhllhhdddddhd#dhhhhhlllhlddd###ppPppu#Jnm##@@...
-......@#hllhhdddhllhhdddddhd#s#dhhhhhllLLlh#PPpvpppupvppv##G#@..
-......@#hllhhddhlLhhddddhhddbatb#dhhhhllLLL#PpppuuuupPpppv#g#@..
-.....@#hllhhddhlLlhdddhhhhdawfat#dddhhhlllL#pppuuGYGuppppv#G#@..
-.....@#hlhhdhhlLlhdddhhhdtawfffat#dddhhhhhll#uuvGYWYGuuuv##g#@..
-.....@#hhhhdhlllhdddhhhdtafwffffat#ddddhhhhh#vupvGYGvupv#@#G#@..
-.....@#hhddhhllhdddhhhdtaffwfffffat#dddhhhh#upPppuvuupppv#cGc#@.
-.....@#hddhhhlhdddhhhbtawwwwfffffatb#dddhhh#ppppuv#vppPpv#GYG#@.
-.....@hhhhlhhhhddhhdbtawwwwwwfffffatb#dddhh#uppuv#d#vuppv#cgc#@.
-....@#hhllhdhhhh##bttafwwwwwwffffffatbdhhdhh#uvv#dd##vvv#@#Y#@..
-....@#hlhhdhlh##BBBBaffwwwwwwffffBBBBB#dhhdhh###hhh#@###@#nJn#@.
-...@#hhhhdhllhbBBaafBBffffffffBBBffffab#dhhdhhlhhhh#@@@@@#jkj#@.
-...@#hhhdhhlhbBaaaffffwwwwfffffffffffftb#dhhhhhhhhh#@...@#jJj#@.
-...@#hhdhhlh#taaffffffwwwwwwwwfffffffaaab##dhhhhhh#@....@#njn#@.
-...@#hd#hhlhdtattttttaawwwwwwwaatttttaaaab#dhhhdhh#@.....@#m#@..
-..@#hd##hlhd#tBBddddBBfwwwwwwfBBddddddBBdd#dhhddhh#@......@#@...
-..@#hd##hlhd#td######dfwwwwwfB#########ddb#dh###h#@........@....
-..@#d@@#hlhd#tai#I###iBwwwwwfi#I####iiiBBb#dh#tt##@.............
-..@#d@@#hhdh#tai####diiwwwwwfi####dIiiaatb#dh#aat#@.............
-..@#@.@#hhdh#taiOoodoiawwwwwfiOoodOiiaaatb#dh#bbt#@.............
-..@#@..@#hhd#taatoOOaafwwwwwfatBOOBaaaaatb#dh#stb#@.............
-...@...@#hhd#tfafttaaffwwwwfffaattfffffftb#dh#bab#@.............
-.......@#hlhdtaattatawwwwWwwffffaattttatta#dh#tbs#@.............
-.......@#hlhdtttrrrttwwwatwwffffttrrrrrtta#dd#bs#@..............
-......@#hlhddtrtrtrttwwwwbtwffffrtrtrtrttat#d##G#@..............
-......@#hlhdd#tatttaawwwwwwfffffaatttttaa#b#d##Y#@..............
-......@#hhdhd#taffffffwwwwfffffffffffaaatb###@#g#@..............
-......@#hhdhhd#tafffffffBffffffBBfffaaattb#@@@#G#@..............
-.......@#hdhhdd#tafffffffBvvvvvBfffaaattb##@.@#g#@..............
-.......@#dhhlhdd#tafffffffrrrrafffaaattb#s#@@#mjn#@.............
-........@#dhhlddd#tafffffffawfffffattbb#bs#@@#jKj#@.............
-.........@#dhhhddd#btafffffffaaaattbbss#bs#@@#Jkj#@.............
-..........@#ddhhdddd#btaffffaaattbbss#tbbbs#@#Jjn#@.............
-...........@##ddh#dddd#btaaaattbbss#attbbbs#@@#m#@..............
-............@@###dddd#sb#sbttbbss#aaattbbbs#@.@#@...............
-..............@#######sbbb#ssss#aaaaattbbbs#@..@................
-...............@@@@@@#bbbbtttaaaaaaaattbbbs#@...................
-..................@###bbtttaaaaaaaaaattt####@...................
-.................@#jK#btttaaaaaaaaaaa###GYn#@...................
-.................@#nJK#ttaaaaaaaaa###YYGnjjm#@..................
-.................@#njkK#taaaaaa###YYGnnjjjmn#@..................
-.................@#mJjkK#aaa###YYGnnjJJjnnnn#@..................
-...............@@#xmjJjkK###YYGnnjjJJjnnnnnmx#@@................
-.............@@##mxmnjJjnGYGnnjjJJJjnnnnmmmxmm##@@..............
-...........@@##njnxmGGGnGYgnjGGGjnnnnmmmmmxxmnnm##@@............
-.........@@##kjjJJnGxxxGYGGGGxxxGmmmmmxxxmmnnjjjnm##@@..........
-........@##JkjJjjjjgGGGYWYGGgGGGgmmxxxmnjnjjjjjjjjnm##@.........
-.......@#kJjjJjnnnnjmmmGGGmmmmmmxxxmnnjnjjjjjJjjjjjnnm#@........
-......@#kJjjjjnnnnjJGYgnjjjnxxxmnjnjjjjjjjjJjjnnjJJjjnm#@.......
-.....@#kjjjjnnnnnjJGYgnjjjnnnnjjjjjjjjjjjjjjnnnnjkJjjJkm#@......
-....@#kJjjjnnnnnjJGYgnjjjnnnjjjjjjjjjjjjjjnnnnjjjJjjjkJnm#@.....
-...@#kJjjjnnnnnjJGYgnjjjnnnjjjjjjjjjjjjjnnnnnnJkJjjJJjnnnm#@....
-...@#JjjjnnnnnjJGYgnjjjnnnjjjjjjjjjjjjjnnnnnnnjJjGjjjJJnjnm#@...
-..@#kJjjnnnnnjJGYgnjjjnnnjjjjjjjjjjjjjnnnnnnnnnjjjjjJKJjnjnm#@..
-..@#JjjnmnnGGGGYgnjjGGGnjjjjjjjjjjjjjnnnnnnnnnjJjjJjjjjjnjnm#@..
-.@#kJjnmnnGxxxGYGGGGxxxGjjjjjjjjjjjjnnnnnnnnnjJKjjjJJjjjjnjnm#@.
-.@#JjnnmnngGGGYWYGGgGGGgjjjjjjjjjjjnnnnnnnnnnjjjjnjKJjjjjnjnm#@.
-@#kJjnmmnjJmmmGGGmmmmmmjjjjjjjjjjjnnnnnnnnnnnnnjnnnjjjjjjnjnmm#@
-@#JjnmmnjJGYgnjjjnnnjjjjjjjjjjjjjnnnnnnnnnnnnnjnnnnnjjjjjjnjnm#@
-@#xxmmmmxxmmxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxmm#@
-@##############################################################@
-`.trim().split("\n");
+function render(phase, eyes, mouth) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"
+        stroke-linecap="round" stroke-linejoin="round">${portrait(phase / phases, eyes, mouth)}</svg>`;
+    return PNG.sync.read(new Resvg(svg, {font: {loadSystemFonts: false}}).render().asPng());
+}
 
-function pose(x, y, art) {
-    const rows = [...portrait];
-    for (const patch of art.trim().split("\n")) {
-        rows[y] = rows[y].slice(0, x) + patch + rows[y].slice(x + patch.length);
-        y++;
+const sheet = new PNG({width: width * expressions * posesPerRow, height: height * phases / posesPerRow});
+for (let phase = 0; phase < phases; phase++) {
+    const neutral = render(phase, 0, 0);
+    for (let i = 0; i < expressions; i++) {
+        const cell = i === 0 ? neutral : render(phase, i, i);
+        if (i !== 0) {
+            const eyes = render(phase, i, 0);
+            const upperEnd = width * (split + 1) * 4;
+            const lowerStart = width * (split - 1) * 4;
+            if (!eyes.data.subarray(0, upperEnd).equals(cell.data.subarray(0, upperEnd)) ||
+                !eyes.data.subarray(lowerStart).equals(neutral.data.subarray(lowerStart))) {
+                throw Error(`Eyes and lips overlap the split at phase ${phase}, expression ${i}`);
+            }
+        }
+        const column = (phase % posesPerRow) * expressions + i;
+        PNG.bitblt(cell, sheet, 0, 0, width, height, column * width, Math.floor(phase / posesPerRow) * height);
     }
-    return rows;
 }
 
-const speaking = pose(24, 46, `
-BiiiiiiBB
-fBvvvuvBf
-ffBpppBff
-fffrrrffa
-`);
-
-const rounded = pose(24, 46, `
-ffBvvBffa
-ffB#pBffa
-fffrrfffa
-ffffwffaa
-`);
-
-const blink = pose(14, 33, `
-aaafffffwwwwwwwffffffffaaa
-ataaffffwwwwwwwffffffffaaa
-BtaaafffwwwwwwwfffffffaatB
-dBttaaaafwwwwwffaaaattBBdd
-ab######BwwwwfB########aaa
-aaattttaawwwwffaattattaaaa
-aaaffffawwwwffffaaaafffaaa
-`);
-
-function uint32(n) {
-    const word = Buffer.alloc(4);
-    word.writeUInt32BE(n);
-    return word;
-}
-
-function chunk(name, data) {
-    const bytes = Buffer.concat([Buffer.from(name), data]);
-    return Buffer.concat([uint32(data.length), bytes, uint32(crc32(bytes))]);
-}
-
-if (portrait.length !== 80 || portrait.some(row => row.length !== 64)) throw Error("Portrait size");
-const rows = portrait.map((rest, y) => {
-    const line = rest + speaking[y] + rounded[y] + blink[y];
-    const pixels = [...line].map(c => palette[c].padEnd(8, "f")).join("");
-    return Buffer.from("00" + pixels, "hex");
-});
-const header = Buffer.concat([uint32(256), uint32(80), Buffer.from([8, 6, 0, 0, 0])]);
-const dir = new URL("../src/main/resources/assets/everyday_mandarin/textures/gui/", import.meta.url);
-mkdirSync(dir, {recursive: true});
-writeFileSync(new URL("teacher.png", dir), Buffer.concat([
-    Buffer.from("89504e470d0a1a0a", "hex"),
-    chunk("IHDR", header),
-    chunk("IDAT", deflateSync(Buffer.concat(rows))),
-    chunk("IEND", Buffer.alloc(0))
-]));
+const dest = new URL("../src/main/resources/assets/everyday_mandarin/textures/gui/teacher.png", import.meta.url);
+writeFileSync(dest, PNG.sync.write(sheet));

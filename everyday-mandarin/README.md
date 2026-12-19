@@ -31,7 +31,7 @@ The client remembers one event for up to two minutes. For the first 30 seconds, 
 
 These are local conversations. Villagers still trade normally. Your answers do not change trades, appear in chat or go to a server. World prompts use packaged audio and never start ChatGPT or turn on the microphone by themselves. A screen, loss of focus or detected danger cancels the current prompt and any recording. Damage, attacks and nearby visible hostile mobs are some of the danger signals. The mod cannot anticipate every threat.
 
-**Home → 听力 Immersion → Settings → World prompts** sets the minimum interval for world prompts and follow-up questions. Normal allows a prompt every 45 seconds, Often every 20 and Calm every 90. Repeated situations wait longer. A prompt also needs a fresh activity, so you can go longer without hearing one. Choose **Listen only** for short observations without reply choices or **Off** to disable them. **Action captions** controls action narration and its questions. **Teacher portrait** toggles the character independently. **World audio** controls sound separately. With audio off, questions appear in writing.
+**Home → 听力 Immersion → Settings → World prompts** sets the minimum interval for world prompts and follow-up questions. Normal allows a prompt every 45 seconds, Often every 20 and Calm every 90. Repeated situations wait longer. A prompt also needs a fresh activity, so you can go longer without hearing one. Choose **Listen only** for short observations without reply choices or **Off** to disable them. **Action captions** controls action narration and its questions. **Teacher portrait** shows or hides the animated teacher. She winks when you get an answer right. **World audio** controls sound separately. With audio off, questions appear in writing.
 
 Your first answer to a question updates the listening schedule. A hint, a visible transcript or muted playback counts as assistance. An extra try after a miss is free. After you answer both beginner questions for a situation independently, a longer question becomes available. The next session can bring back missed phrases, and another situation can practice the same skill. The tutor's **Daily practice** can use a weak skill to choose a new roleplay after any pending tutor and lesson reviews. It receives the usual roleplay task, with no raw world events or recordings.
 
@@ -124,7 +124,7 @@ The mod keeps audio in memory and passes it to a local process. Offline speaking
 
 ## Build and install
 
-Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.9.0.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
+Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.10.0.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
 
 Offline lessons, reviews and both playback speeds work with the JAR alone. If your tutor helper predates 1.8.0, rerun the installer for **Teach me** and **Teach this**. The installer also adds the English pronunciation dictionary if it is missing. To install or update the tutor, local transcription and local speech synthesis, use 64-bit Python 3.11 on Windows. Run this command from this directory, using the Minecraft folder that contains `mods`.
 
@@ -144,7 +144,15 @@ To uninstall, close the game and move the JAR out of `mods`. You can remove the 
 
 The original dialogues live in [lessons.json](src/main/resources/assets/everyday_mandarin/lessons.json). A review is tied to the scene ID and the exact correct Chinese reply. Changing either starts a new review for that turn.
 
-[actions.json](src/main/resources/assets/everyday_mandarin/actions.json) pairs each action with a sentence, a tip and a practice question. Use one space-separated syllable per Chinese character in the action line and keep the 我在 + verb + object pattern. To regenerate the original teacher portrait, run `node tools/teacher-sprite.mjs` with Node.js 24.
+[actions.json](src/main/resources/assets/everyday_mandarin/actions.json) pairs each action with a sentence, a tip and a practice question. Use one space-separated syllable per Chinese character in the action line and keep the 我在 + verb + object pattern.
+
+## Animate the teacher
+
+Edit [portrait.mjs](tools/portrait.mjs) to change the teacher’s appearance. With Node.js 24, run `npm ci --prefix tools` and `npm run portrait --prefix tools` from this directory. The generator checks that the eyes and mouth can animate independently and writes the sprite sheet bundled with the mod.
+
+Each digit in `mouth.json` selects a mouth shape for 50 milliseconds. The audio generator estimates the shapes from each recording’s loudness and frequency distribution. To rebuild the timing alone, run `python tools/generate_mouth.py` with NumPy and SoundFile installed.
+
+## Generate audio
 
 The bundled audio uses [Kokoro Mandarin](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh). To add lines, unpack the [sherpa-onnx Kokoro model](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_1.tar.bz2) outside the source tree. In a separate Python 3.11 environment, run
 

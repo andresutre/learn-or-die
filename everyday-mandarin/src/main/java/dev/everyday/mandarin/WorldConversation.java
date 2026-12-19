@@ -13,6 +13,7 @@ final class WorldConversation {
     private final Control left, right, help, speak;
     private WorldTurn turn;
     private ActionLesson action;
+    private int portraitTicks;
     private boolean capturing;
     private String status = "";
 
@@ -67,6 +68,7 @@ final class WorldConversation {
             capturing = false;
             status = "";
             action = null;
+            portraitTicks = 0;
             turn = null;
         }
     }
@@ -81,6 +83,7 @@ final class WorldConversation {
             return;
         }
         if (turn == null) return;
+        portraitTicks++;
         if (capturing) {
             if (microphone.recording() && !speak.held) microphone.finish();
             if (!microphone.busy()) {
@@ -170,15 +173,15 @@ final class WorldConversation {
     void draw(DrawContext ctx) {
         if (action != null && turn.stage() == WorldTurn.Stage.THOUGHT) {
             TutorLanguage language = turn.help().manual() ? TutorLanguage.ENGLISH : Immersion.tutor().language();
-            ActionHud.draw(ctx, action, language, Immersion.portrait(), turn.age());
+            ActionHud.draw(ctx, action, language, Immersion.portrait());
             if (turn.help().manual()) {
                 WorldHud.draw(ctx, new WorldCaption(action.verb(), action.tip(), "", "", "", "",
                         turn.ticks(), false));
             }
         } else {
             WorldHud.draw(ctx, caption());
-            if (Immersion.portrait()) ActionHud.teacher(ctx, turn.age());
         }
+        if (Immersion.portrait()) ActionHud.teacher(ctx, TeacherPose.at(portraitTicks, turn, MandarinAudio.mouth()));
     }
 
     WorldCaption caption() {

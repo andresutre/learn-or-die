@@ -1,11 +1,14 @@
 package dev.everyday.mandarin;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Identifier;
+
+import static dev.everyday.mandarin.TeacherPose.*;
 
 final class ActionHud {
     private static final Identifier TEACHER = new Identifier("everyday_mandarin", "textures/gui/teacher.png");
@@ -17,7 +20,7 @@ final class ActionHud {
 
     private ActionHud() {}
 
-    static void draw(DrawContext ctx, ActionLesson lesson, TutorLanguage language, boolean portrait, int age) {
+    static void draw(DrawContext ctx, ActionLesson lesson, TutorLanguage language, boolean portrait) {
         MinecraftClient client = MinecraftClient.getInstance();
         TextRenderer font = client.textRenderer;
         if (layout == null || layout.lesson() != lesson || layout.language() != language || layout.font() != font) {
@@ -61,7 +64,6 @@ final class ActionHud {
             matrices.pop();
         }
         matrices.pop();
-        if (portrait) teacher(ctx, age);
     }
 
     private static void panel(DrawContext ctx, int x, int y, int right, int bottom) {
@@ -80,13 +82,7 @@ final class ActionHud {
         return Math.min(preferred, Math.max(32, width / 2 - HOTBAR_CLEARANCE));
     }
 
-    static void teacher(DrawContext ctx, int age) {
-        int frame = switch (age) {
-            case 18, 19, 20, 84, 85, 86 -> 3;
-            case 2, 3, 4, 10, 11, 12, 21, 22, 23, 24, 30, 31 -> 1;
-            case 5, 6, 14, 15, 16, 26, 27, 32, 33 -> 2;
-            default -> 0;
-        };
+    static void teacher(DrawContext ctx, TeacherPose pose) {
         int width = ctx.getScaledWindowWidth();
         int height = ctx.getScaledWindowHeight();
         int w = teacherWidth(width, height);
@@ -95,6 +91,16 @@ final class ActionHud {
         boolean offhand = client.player != null && !client.player.getOffHandStack().isEmpty()
                 && client.player.getMainArm() == Arm.LEFT;
         int clearance = client.options.getShowSubtitles().getValue() ? 80 : offhand ? 26 : 0;
-        ctx.drawTexture(TEACHER, width - w - 3, height - clearance - h, w, h, frame * 64f, 0f, 64, 80, 256, 80);
+        var matrices = ctx.getMatrices();
+        matrices.push();
+        matrices.translate(width - w - 3, height - clearance - h, 0);
+        matrices.scale((float) w / WIDTH, (float) h / (HEIGHT - 2), 1);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        ctx.drawTexture(TEACHER, 0, 0, pose.eyesX(), pose.y() + 1, WIDTH, SPLIT - 1, SHEET_WIDTH, SHEET_HEIGHT);
+        ctx.drawTexture(TEACHER, 0, SPLIT - 1, pose.mouthX(), pose.y() + SPLIT, WIDTH, HEIGHT - SPLIT - 1,
+                SHEET_WIDTH, SHEET_HEIGHT);
+        RenderSystem.disableBlend();
+        matrices.pop();
     }
 }
