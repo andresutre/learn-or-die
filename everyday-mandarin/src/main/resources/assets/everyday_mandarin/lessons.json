@@ -1,0 +1,281 @@
+[
+  {
+    "id": "market",
+    "title": "At the fruit stall",
+    "turns": [
+      {
+        "speaker": {
+          "zh": "想买点什么？",
+          "py": "Xiǎng mǎi diǎn shénme?",
+          "en": "What would you like to buy?"
+        },
+        "goal": "Find out the price of one apple.",
+        "choices": [
+          {
+            "zh": "苹果甜吗？",
+            "py": "Píngguǒ tián ma?",
+            "en": "Are the apples sweet?"
+          },
+          {
+            "zh": "苹果多少钱一个？",
+            "py": "Píngguǒ duōshao qián yí ge?",
+            "en": "How much is one apple?"
+          },
+          {
+            "zh": "苹果在哪儿？",
+            "py": "Píngguǒ zài nǎr?",
+            "en": "Where are the apples?"
+          }
+        ],
+        "correct": 1,
+        "tip": "Use 多少钱 to ask the price. Add 一个 to ask for the price per item."
+      },
+      {
+        "speaker": {
+          "zh": "三块钱一个。要几个？",
+          "py": "Sān kuài qián yí ge. Yào jǐ ge?",
+          "en": "Three yuan each. How many would you like?"
+        },
+        "goal": "Buy two apples.",
+        "choices": [
+          {
+            "zh": "我要一个。",
+            "py": "Wǒ yào yí ge.",
+            "en": "I'd like one."
+          },
+          {
+            "zh": "我要三个。",
+            "py": "Wǒ yào sān ge.",
+            "en": "I'd like three."
+          },
+          {
+            "zh": "我要两个。",
+            "py": "Wǒ yào liǎng ge.",
+            "en": "I'd like two."
+          }
+        ],
+        "correct": 2,
+        "tip": "Use 两 before the counter 个 when ordering two apples."
+      },
+      {
+        "speaker": {
+          "zh": "一共六块钱。",
+          "py": "Yígòng liù kuài qián.",
+          "en": "That's six yuan altogether."
+        },
+        "goal": "Hand the seller the exact amount.",
+        "choices": [
+          {
+            "zh": "给您六块。",
+            "py": "Gěi nín liù kuài.",
+            "en": "Here's six yuan."
+          },
+          {
+            "zh": "给您十块。",
+            "py": "Gěi nín shí kuài.",
+            "en": "Here's ten yuan."
+          },
+          {
+            "zh": "便宜点儿行吗？",
+            "py": "Piányi diǎnr xíng ma?",
+            "en": "Could you lower the price a little?"
+          }
+        ],
+        "correct": 0,
+        "tip": "块 is an everyday way to say yuan. Use 给您 when handing someone money."
+      }
+    ],
+    "practice": "This time apples cost two yuan each. Ask for three apples and hand over the exact amount.",
+    "example": {
+      "zh": "我要三个苹果。给您六块。",
+      "py": "Wǒ yào sān ge píngguǒ. Gěi nín liù kuài.",
+      "en": "I'd like three apples. Here's six yuan."
+    }
+  },
+  {
+    "id": "cafe",
+    "title": "At the lunch counter",
+    "turns": [
+      {
+        "speaker": {
+          "zh": "今天想吃什么？",
+          "py": "Jīntiān xiǎng chī shénme?",
+          "en": "What would you like to eat today?"
+        },
+        "goal": "Order one serving of fried rice.",
+        "choices": [
+          {
+            "zh": "来一碗面。",
+            "py": "Lái yì wǎn miàn.",
+            "en": "A bowl of noodles, please."
+          },
+          {
+            "zh": "来一碗汤。",
+            "py": "Lái yì wǎn tāng.",
+            "en": "A bowl of soup, please."
+          },
+          {
+            "zh": "来一份炒饭。",
+            "py": "Lái yí fèn chǎofàn.",
+            "en": "One serving of fried rice, please."
+          }
+        ],
+        "correct": 2,
+        "tip": "Use 来一份 plus the dish name to order one serving."
+      },
+      {
+        "speaker": {
+          "zh": "在这儿吃还是打包？",
+          "py": "Zài zhèr chī háishi dǎbāo?",
+          "en": "For here or to go?"
+        },
+        "goal": "Take your lunch away.",
+        "choices": [
+          {
+            "zh": "打包，谢谢。",
+            "py": "Dǎbāo, xièxie.",
+            "en": "To go, thanks."
+          },
+          {
+            "zh": "在这儿吃。",
+            "py": "Zài zhèr chī.",
+            "en": "I'll eat here."
+          },
+          {
+            "zh": "我再想想。",
+            "py": "Wǒ zài xiǎngxiang.",
+            "en": "I'll think about it some more."
+          }
+        ],
+        "correct": 0,
+        "tip": "Listen for 还是 between two options. You can answer with just the option you want."
+      },
+      {
+        "speaker": {
+          "zh": "要放辣椒吗？",
+          "py": "Yào fàng làjiāo ma?",
+          "en": "Would you like chili in it?"
+        },
+        "goal": "Ask for no chili at all.",
+        "choices": [
+          {
+            "zh": "少放点儿。",
+            "py": "Shǎo fàng diǎnr.",
+            "en": "Just add a little."
+          },
+          {
+            "zh": "请别放辣椒。",
+            "py": "Qǐng bié fàng làjiāo.",
+            "en": "Please leave out the chili."
+          },
+          {
+            "zh": "多放点儿。",
+            "py": "Duō fàng diǎnr.",
+            "en": "Add some extra."
+          }
+        ],
+        "correct": 1,
+        "tip": "Use 请别放 plus an ingredient to ask the cook to leave it out."
+      }
+    ],
+    "practice": "Order two servings of fried rice to go. This time ask for just a little chili.",
+    "example": {
+      "zh": "来两份炒饭，少放点儿辣椒。打包，谢谢。",
+      "py": "Lái liǎng fèn chǎofàn, shǎo fàng diǎnr làjiāo. Dǎbāo, xièxie.",
+      "en": "Two orders of fried rice with just a little chili. To go, thanks."
+    }
+  },
+  {
+    "id": "directions",
+    "title": "Finding the subway",
+    "turns": [
+      {
+        "speaker": {
+          "zh": "需要帮忙吗？",
+          "py": "Xūyào bāngmáng ma?",
+          "en": "Do you need a hand?"
+        },
+        "goal": "Ask how to get to the subway station.",
+        "choices": [
+          {
+            "zh": "请问，地铁站怎么走？",
+            "py": "Qǐngwèn, dìtiězhàn zěnme zǒu?",
+            "en": "Excuse me, how do I get to the subway station?"
+          },
+          {
+            "zh": "请问，地铁票多少钱？",
+            "py": "Qǐngwèn, dìtiě piào duōshao qián?",
+            "en": "Excuse me, how much is a subway ticket?"
+          },
+          {
+            "zh": "请问，公交车站怎么走？",
+            "py": "Qǐngwèn, gōngjiāochēzhàn zěnme zǒu?",
+            "en": "Excuse me, how do I get to the bus stop?"
+          }
+        ],
+        "correct": 0,
+        "tip": "Say 请问 to get someone's attention. Follow the place name with 怎么走 to ask for directions."
+      },
+      {
+        "speaker": {
+          "zh": "到路口往左拐。",
+          "py": "Dào lùkǒu wǎng zuǒ guǎi.",
+          "en": "Turn left when you reach the intersection."
+        },
+        "goal": "Check that you turn left at the intersection.",
+        "choices": [
+          {
+            "zh": "在路口往右拐，对吗？",
+            "py": "Zài lùkǒu wǎng yòu guǎi, duì ma?",
+            "en": "I turn right at the intersection, correct?"
+          },
+          {
+            "zh": "在路口往左拐，对吗？",
+            "py": "Zài lùkǒu wǎng zuǒ guǎi, duì ma?",
+            "en": "I turn left at the intersection, correct?"
+          },
+          {
+            "zh": "过了路口直走，对吗？",
+            "py": "Guò le lùkǒu zhí zǒu, duì ma?",
+            "en": "I go straight past the intersection, correct?"
+          }
+        ],
+        "correct": 1,
+        "tip": "Repeat a direction and add 对吗 to check you heard it correctly."
+      },
+      {
+        "speaker": {
+          "zh": "对，地铁站不远。",
+          "py": "Duì, dìtiězhàn bù yuǎn.",
+          "en": "Yes, the subway station isn't far."
+        },
+        "goal": "Find out how long the walk takes.",
+        "choices": [
+          {
+            "zh": "走路要多久？",
+            "py": "Zǒulù yào duōjiǔ?",
+            "en": "How long does it take to walk there?"
+          },
+          {
+            "zh": "坐车要多久？",
+            "py": "Zuò chē yào duōjiǔ?",
+            "en": "How long does it take to get there by vehicle?"
+          },
+          {
+            "zh": "地铁站几点关门？",
+            "py": "Dìtiězhàn jǐ diǎn guānmén?",
+            "en": "What time does the subway station close?"
+          }
+        ],
+        "correct": 0,
+        "tip": "Put the way you travel before 要多久 to ask how long the trip takes."
+      }
+    ],
+    "practice": "Ask for directions to the bus stop. You hear 'turn right.' Confirm the turn.",
+    "example": {
+      "zh": "请问，公交车站怎么走？往右拐，对吗？",
+      "py": "Qǐngwèn, gōngjiāochēzhàn zěnme zǒu? Wǎng yòu guǎi, duì ma?",
+      "en": "Excuse me, how do I get to the bus stop? I turn right, correct?"
+    }
+  }
+]
