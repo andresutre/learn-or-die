@@ -247,7 +247,8 @@ class TutorServiceTest(unittest.TestCase):
         cases = [
             (403, {"error": {"code": "subscription_sharing_user_not_eligible"}}, "plan"),
             (403, {"error": {"code": "subscription_sharing_route_not_supported"}}, "unavailable"),
-            (403, {"detail": "Policy diagnostic text"}, "plan"),
+            (403, {"detail": "Policy diagnostic text"}, "permission"),
+            (403, {"error": {"code": "unknown_policy_code"}}, "permission"),
             (401, {"error": {"code": "chatpass_v2_invalid_authorization_context"}}, "permission"),
             (429, {"error": {"code": "subscription_sharing_usage_limit_exceeded"}}, "limit"),
             (503, {"error": {"code": "subscription_sharing_usage_unavailable"}}, "unavailable"),
