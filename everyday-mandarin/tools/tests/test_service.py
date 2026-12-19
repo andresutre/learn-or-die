@@ -1,0 +1,291 @@
+import http.client
+import io
+import json
+import runpy
+import sys
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, call, patch
+
+SCRIPT = Path(__file__).resolve().parents[1] / "tutor" / "main.py"
+ACCOUNT = "a" * 64
+CONTEXT = {
+    "scene": "market",
+    "situation": "Buy fruit at a market.",
+    "goal": "Ask how much the apples cost.",
+    "focus": "price",
+    "level": 0,
+    "review": "多少钱",
+}
+OPENING = {
+    "zh": "你好，你想买什么？",
+    "py": "Nǐ hǎo, nǐ xiǎng mǎi shénme?",
+    "en": "Hi, what would you like to buy?",
+    "note": "",
+    "better": "",
+    "result": "start",
+    "focus": "price",
+    "phrase": "",
+    "done": False,
+}
+FOLLOWUP = {
+    "zh": "苹果五块钱一个。你要几个？",
+    "py": "Píngguǒ wǔ kuài qián yí ge. Nǐ yào jǐ ge?",
+    "en": "The apples are five yuan each. How many would you like?",
+    "note": "Use 一个 to ask about the price per apple.",
+    "better": "苹果多少钱一个？",
+    "result": "pass",
+    "focus": "price",
+    "phrase": "多少钱",
+    "done": False,
+}
+CATALOG = {
+    "models": [
+        {"slug": "hidden", "display_name": "Hidden", "visibility": "internal"},
+        {"slug": "ordered-first", "display_name": "First", "visibility": "list"},
+        {"slug": "ordered-second", "display_name": "Second", "visibility": "list"},
+    ]
+}
+
+
+class Response(io.BytesIO):
+    def __init__(self, status, body, **headers):
+        super().__init__(body)
+        self.status = status
+        self.headers = headers
+
+    def getheader(self, name, default=None):
+        return self.headers.get(name, default)
+
+
+def json_response(body, status=200):
+    return Response(status, json.dumps(body).encode("utf-8"), **{"Content-Type": "application/json"})
+
+
+def stream(*events):
+    body = b": keepalive\r\n\r\n"
+    for event in events:
+        body += b"event: " + event["type"].encode() + b"\r\n"
+        body += b"data: " + json.dumps(event, ensure_ascii=False).encode("utf-8") + b"\r\n\r\n"
+    return Response(200, body, **{"Content-Type": "text/event-stream; charset=utf-8"})
+
+
+def successful_turn(turn):
+    text = json.dumps(turn, ensure_ascii=False)
+    return stream(
+        {"type": "response.created"},
+        {"type": "response.output_text.delta", "delta": text[:23]},
+        {"type": "response.output_text.delta", "delta": text[23:]},
+        {"type": "response.completed"},
+    )
+
+
+class AuthProblem(Exception):
+    def __init__(self, code):
+        self.code = code
+
+
+class TutorServiceTest(unittest.TestCase):
+    def setUp(self):
+        self.status = {"active": ACCOUNT, "accounts": [{"id": ACCOUNT, "label": "Learner"}], "welcome": False}
+        self.auth = SimpleNamespace(
+            status=Mock(return_value=self.status),
+            dismiss=Mock(return_value=self.status),
+            login=Mock(return_value={**self.status, "welcome": True}),
+            logout=Mock(return_value={"active": "", "accounts": self.status["accounts"], "welcome": False}),
+            token=Mock(return_value="fake-access"),
+            Problem=AuthProblem,
+        )
+
+    def exchange(self, request, *responses):
+        self.connections = [Mock(spec=http.client.HTTPSConnection) for _ in responses]
+        for connection, response in zip(self.connections, responses):
+            if isinstance(response, Exception):
+                connection.getresponse.side_effect = response
+            else:
+                connection.getresponse.return_value = response
+        payload = request if isinstance(request, bytes) else json.dumps(request).encode("utf-8")
+        stdin = SimpleNamespace(buffer=io.BytesIO(payload))
+        stdout = SimpleNamespace(buffer=io.BytesIO())
+        with (
+            patch.dict(sys.modules, {"auth": self.auth}),
+            patch.object(sys, "path", list(sys.path)),
+            patch.object(sys, "stdin", stdin),
+            patch.object(sys, "stdout", stdout),
+            patch.object(http.client, "HTTPSConnection", side_effect=self.connections) as connect,
+        ):
+            sys.modules.pop("inference", None)
+            runpy.run_path(str(SCRIPT), run_name="__main__")
+        self.connect = connect
+        output = stdout.buffer.getvalue().decode("utf-8")
+        self.assertEqual(len(output.splitlines()), 1)
+        return json.loads(output)
+
+    def turn_request(self, **overrides):
+        return {
+            "action": "turn",
+            "account": ACCOUNT,
+            "model": "ordered-second",
+            "context": CONTEXT,
+            "history": [],
+            "answer": "",
+            **overrides,
+        }
+
+    def assert_error(self, expected, actual):
+        self.assertEqual(actual, {"ok": False, "error": expected})
+
+    def test_local_auth_actions(self):
+        self.assertEqual(self.exchange({"action": "status", "context": None}), {"ok": True, **self.status})
+        self.assertTrue(self.exchange({"action": "login", "account": ""})["welcome"])
+        self.assertFalse(self.exchange({"action": "dismiss", "account": ACCOUNT})["welcome"])
+        self.auth.dismiss.assert_called_once_with(ACCOUNT)
+        self.assertEqual(self.exchange({"action": "logout", "account": ACCOUNT})["active"], "")
+        self.auth.login.assert_called_once_with("")
+        self.auth.logout.assert_called_once_with(ACCOUNT)
+        self.auth.token.assert_not_called()
+        self.connect.assert_not_called()
+
+    def test_catalog_preserves_visible_order(self):
+        actual = self.exchange({"action": "models", "account": ACCOUNT}, json_response(CATALOG))
+        self.assertEqual(actual, {"ok": True, "models": [
+            {"id": "ordered-first", "label": "First"},
+            {"id": "ordered-second", "label": "Second"},
+        ]})
+        self.assertEqual(self.connect.call_args.args, ("api.openai.com",))
+        self.connections[0].request.assert_called_once_with(
+            "GET", "/v1/models", body=None,
+            headers={"Accept": "application/json", "Authorization": "Bearer fake-access"},
+        )
+
+    def test_opening_uses_first_model_and_no_synthetic_user_message(self):
+        actual = self.exchange(self.turn_request(model=""), json_response(CATALOG), successful_turn(OPENING))
+        self.assertEqual(actual, {"ok": True, "turn": OPENING})
+        args, kwargs = self.connections[1].request.call_args
+        self.assertEqual(args, ("POST", "/v1/responses"))
+        self.assertEqual(kwargs["headers"]["Accept"], "text/event-stream")
+        body = json.loads(kwargs["body"])
+        self.assertEqual(body["model"], "ordered-first")
+        self.assertFalse(body["store"])
+        self.assertTrue(body["stream"])
+        self.assertEqual(set(body), {"model", "instructions", "input", "store", "stream", "text"})
+        output = body["text"]["format"]
+        self.assertTrue(output["strict"])
+        self.assertFalse(output["schema"]["additionalProperties"])
+        self.assertEqual(set(output["schema"]["required"]), set(OPENING))
+        self.assertEqual(output["schema"]["properties"]["result"]["enum"], ["start"])
+        self.assertEqual([message["role"] for message in body["input"]], ["developer"])
+        self.assertIn("多少钱", body["input"][0]["content"])
+
+    def test_confirmed_answer_and_prior_lines_are_the_only_dialogue(self):
+        history = [
+            {"role": "assistant", "text": "你想买什么？"},
+            {"role": "user", "text": "我想要苹果。"},
+            {"role": "assistant", "text": "你想问什么？"},
+        ]
+        answer = "苹果多少钱一个？"
+        actual = self.exchange(self.turn_request(history=history, answer=answer), successful_turn(FOLLOWUP))
+        self.assertEqual(actual, {"ok": True, "turn": FOLLOWUP})
+        body = json.loads(self.connections[0].request.call_args.kwargs["body"])
+        self.assertEqual(body["model"], "ordered-second")
+        self.assertEqual(body["input"][1:], [
+            {"role": line["role"], "content": line["text"]}
+            for line in history + [{"role": "user", "text": answer}]
+        ])
+
+    def test_private_phrase_is_excluded_and_fifth_reply_closes_scene(self):
+        history = [{"role": "assistant", "text": OPENING["zh"]}]
+        for _ in range(4):
+            history.extend([{"role": "user", "text": "多谢。"}, {"role": "assistant", "text": FOLLOWUP["zh"]}])
+        turn = {**FOLLOWUP, "phrase": "我叫李大明"}
+        actual = self.exchange(self.turn_request(history=history, answer="我叫李大明"), successful_turn(turn))
+        self.assertEqual(actual, {"ok": True, "turn": {**FOLLOWUP, "phrase": "", "done": True}})
+
+    def test_local_validation_precedes_inference(self):
+        for request in (
+            b"{",
+            b" " * (64 * 1024 + 1),
+            self.turn_request(context={**CONTEXT, "level": True}),
+            self.turn_request(history=[{"role": "user", "text": "多少钱"}], answer="多少钱"),
+            self.turn_request(history=[{"role": "assistant", "text": OPENING["zh"]}]),
+            self.turn_request(answer="苹果多少钱？"),
+        ):
+            with self.subTest(request_type=type(request)):
+                self.assert_error("invalid", self.exchange(request))
+        self.auth.token.assert_not_called()
+
+    def test_invalid_coaching_shape_is_not_exposed(self):
+        for turn in (
+            {**OPENING, "result": "pass"},
+            {**OPENING, "done": 0},
+            {**OPENING, "zh": "你" * 51},
+            {**OPENING, "py": ""},
+            {**OPENING, "focus": "new-focus"},
+            {**OPENING, "unexpected": "private text"},
+        ):
+            with self.subTest(turn=turn):
+                self.assert_error("unavailable", self.exchange(self.turn_request(), successful_turn(turn)))
+
+    def test_401_refreshes_at_most_once(self):
+        self.auth.token.side_effect = ["fake-access", "fake-renewed"]
+        denied = {"detail": "Policy diagnostic text"}
+        actual = self.exchange(
+            self.turn_request(), json_response(denied, 401), json_response(denied, 401),
+        )
+        self.assert_error("signin", actual)
+        self.assertEqual(self.auth.token.call_args_list, [call(ACCOUNT), call(ACCOUNT, force=True)])
+        self.assertEqual(self.connect.call_count, 2)
+        self.assertEqual(self.connections[1].request.call_args.kwargs["headers"]["Authorization"], "Bearer fake-renewed")
+
+    def test_unavailable_token_stops_before_connection(self):
+        self.auth.token.side_effect = AuthProblem("denied")
+        self.assert_error("denied", self.exchange(self.turn_request()))
+        self.connect.assert_not_called()
+
+    def test_http_errors_and_redirect_are_never_retried(self):
+        cases = [
+            (403, {"error": {"code": "subscription_sharing_user_not_eligible"}}, "plan"),
+            (403, {"error": {"code": "subscription_sharing_route_not_supported"}}, "unavailable"),
+            (403, {"detail": "Policy diagnostic text"}, "plan"),
+            (401, {"error": {"code": "chatpass_v2_invalid_authorization_context"}}, "permission"),
+            (429, {"error": {"code": "subscription_sharing_usage_limit_exceeded"}}, "limit"),
+            (503, {"error": {"code": "subscription_sharing_usage_unavailable"}}, "unavailable"),
+            (400, {"error": {"code": "subscription_sharing_unsupported_capability", "param": "model"}}, "model"),
+            (400, {"error": {"code": "subscription_sharing_unsupported_capability", "param": "tools"}}, "unavailable"),
+        ]
+        for status, body, expected in cases:
+            with self.subTest(status=status, body=body):
+                self.assert_error(expected, self.exchange(self.turn_request(), json_response(body, status)))
+                self.assertEqual(self.connect.call_count, 1)
+        redirected = Response(307, b"", Location="https://elsewhere.invalid/")
+        self.assert_error("unavailable", self.exchange(self.turn_request(), redirected))
+        self.assertEqual(self.connect.call_count, 1)
+
+    def test_stream_errors_discard_all_partial_output(self):
+        delta = {"type": "response.output_text.delta", "delta": json.dumps(OPENING)}
+        cases = [
+            ((), "network"),
+            (({"type": "response.incomplete"},), "unavailable"),
+            (({"type": "response.failed", "response": {
+                "error": {"code": "subscription_sharing_usage_limit_exceeded", "message": "private"}
+            }},), "limit"),
+            (({"type": "response.failed", "response": {
+                "error": {"code": "subscription_sharing_usage_unavailable"}
+            }},), "unavailable"),
+            (({"type": "error", "code": "rate_limit_exceeded"},), "limit"),
+        ]
+        for events, expected in cases:
+            with self.subTest(events=events):
+                self.assert_error(expected, self.exchange(self.turn_request(), stream(delta, *events)))
+                self.assertEqual(self.connect.call_count, 1)
+
+    def test_transport_timeout_and_disconnect(self):
+        for failure, expected in ((TimeoutError(), "timeout"), (http.client.RemoteDisconnected(), "network")):
+            with self.subTest(failure=failure):
+                self.assert_error(expected, self.exchange(self.turn_request(), failure))
+                self.assertEqual(self.connect.call_count, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
