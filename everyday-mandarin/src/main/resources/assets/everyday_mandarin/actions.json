@@ -1,0 +1,314 @@
+[
+  {
+    "id": "chop", "verb": "砍",
+    "line": {"zh":"我在砍树。","py":"Wǒ zài kǎn shù.","en":"I'm chopping down a tree."},
+    "tip": "砍 means to chop with a blade.",
+    "question": {
+      "id": "action_chop", "event": "BUILDING", "skill": "requests", "level": 0,
+      "clue": "接受帮忙，别忘了道谢。",
+      "prompt": {"zh":"要我帮你搬木头吗？","py":"Yào wǒ bāng nǐ bān mùtou ma?","en":"Want me to help carry the wood?"},
+      "answer": {"zh":"好，谢谢你。","py":"Hǎo, xièxie nǐ.","en":"Yes, thanks."},
+      "other": "树很高。",
+      "simpler": {"zh":"要帮忙吗？","py":"Yào bāngmáng ma?","en":"Need a hand?"}
+    }
+  },
+  {
+    "id": "mine_stone", "verb": "挖",
+    "line": {"zh":"我在挖石头。","py":"Wǒ zài wā shí tou.","en":"I'm mining stone."},
+    "tip": "石头 means stone or rock.",
+    "question": {
+      "id": "action_mine_stone", "event": "BUILDING", "skill": "description", "level": 0,
+      "clue": "用公斤说重量。",
+      "prompt": {"zh":"这块石头有几公斤？","py":"Zhè kuài shítou yǒu jǐ gōngjīn?","en":"How many kilos does this rock weigh?"},
+      "answer": {"zh":"有两公斤。","py":"Yǒu liǎng gōngjīn.","en":"It weighs two kilos."},
+      "other": "有两块。",
+      "simpler": {"zh":"几公斤？","py":"Jǐ gōngjīn?","en":"How many kilos?"}
+    }
+  },
+  {
+    "id": "mine_coal", "verb": "挖",
+    "line": {"zh":"我在挖煤。","py":"Wǒ zài wā méi.","en":"I'm mining coal."},
+    "tip": "煤 is coal. 挖 means to dig.",
+    "question": {
+      "id": "action_mine_coal", "event": "BUILDING", "skill": "quantity", "level": 0,
+      "clue": "说说还需要几袋。",
+      "prompt": {"zh":"还要几袋煤？","py":"Hái yào jǐ dài méi?","en":"How many more bags of coal do we need?"},
+      "answer": {"zh":"再来一袋。","py":"Zài lái yí dài.","en":"One more bag, please."},
+      "other": "一袋五块钱。",
+      "simpler": {"zh":"几袋？","py":"Jǐ dài?","en":"How many bags?"}
+    }
+  },
+  {
+    "id": "mine_iron", "verb": "挖",
+    "line": {"zh":"我在挖铁矿。","py":"Wǒ zài wā tiě kuàng.","en":"I'm mining iron ore."},
+    "tip": "铁 means iron. 矿 means ore.",
+    "question": {
+      "id": "action_mine_iron", "event": "BUILDING", "skill": "requests", "level": 0,
+      "clue": "把锤子交给对方。",
+      "prompt": {"zh":"能把铁锤递给我吗？","py":"Néng bǎ tiěchuí dì gěi wǒ ma?","en":"Can you pass me the hammer?"},
+      "answer": {"zh":"给你。","py":"Gěi nǐ.","en":"Here you go."},
+      "other": "一把十块钱。",
+      "simpler": {"zh":"能递给我吗？","py":"Néng dì gěi wǒ ma?","en":"Can you pass it to me?"}
+    }
+  },
+  {
+    "id": "mine_copper", "verb": "挖",
+    "line": {"zh":"我在挖铜矿。","py":"Wǒ zài wā tóng kuàng.","en":"I'm mining copper ore."},
+    "tip": "铜 means copper. 线 means wire.",
+    "question": {
+      "id": "action_mine_copper", "event": "BUILDING", "skill": "quantity", "level": 0,
+      "clue": "用米说长度。",
+      "prompt": {"zh":"你要多长的铜线？","py":"Nǐ yào duō cháng de tóngxiàn?","en":"How much copper wire do you need?"},
+      "answer": {"zh":"两米就够了。","py":"Liǎng mǐ jiù gòu le.","en":"Two meters will do."},
+      "other": "两点见。",
+      "simpler": {"zh":"要几米？","py":"Yào jǐ mǐ?","en":"How many meters?"}
+    }
+  },
+  {
+    "id": "mine_diamond", "verb": "挖",
+    "line": {"zh":"我在挖钻石。","py":"Wǒ zài wā zuàn shí.","en":"I'm mining diamonds."},
+    "tip": "钻石 means diamond.",
+    "question": {
+      "id": "action_mine_diamond", "event": "TRADE", "skill": "price", "level": 0,
+      "clue": "说出戒指的价格。",
+      "prompt": {"zh":"这枚钻戒多少钱？","py":"Zhè méi zuànjiè duōshao qián?","en":"How much is this diamond ring?"},
+      "answer": {"zh":"三千块。","py":"Sān qiān kuài.","en":"Three thousand yuan."},
+      "other": "我戴小号。",
+      "simpler": {"zh":"多少钱？","py":"Duōshao qián?","en":"How much?"}
+    }
+  },
+  {
+    "id": "dig_dirt", "verb": "挖",
+    "line": {"zh":"我在挖土。","py":"Wǒ zài wā tǔ.","en":"I'm digging up dirt."},
+    "tip": "土 also means garden soil.",
+    "question": {
+      "id": "action_dig_dirt", "event": "FARM", "skill": "location", "level": 0,
+      "clue": "找个装土的地方。",
+      "prompt": {"zh":"土要放在哪里？","py":"Tǔ yào fàng zài nǎlǐ?","en":"Where should I put the soil?"},
+      "answer": {"zh":"放进花盆里。","py":"Fàng jìn huāpén lǐ.","en":"Put it in the flowerpot."},
+      "other": "下午再浇水。",
+      "simpler": {"zh":"放哪里？","py":"Fàng nǎlǐ?","en":"Where should I put it?"}
+    }
+  },
+  {
+    "id": "dig_sand", "verb": "挖",
+    "line": {"zh":"我在挖沙子。","py":"Wǒ zài wā shā zi.","en":"I'm digging up sand."},
+    "tip": "沙子 means sand. 沙滩 means beach.",
+    "question": {
+      "id": "action_dig_sand", "event": "BUILDING", "skill": "location", "level": 0,
+      "clue": "指一指有水的地方。",
+      "prompt": {"zh":"脚上有沙子，去哪儿洗？","py":"Jiǎo shang yǒu shāzi, qù nǎr xǐ?","en":"I've got sand on my feet. Where can I rinse them?"},
+      "answer": {"zh":"那边有水。","py":"Nàbiān yǒu shuǐ.","en":"There's water over there."},
+      "other": "我穿凉鞋。",
+      "simpler": {"zh":"哪里有水？","py":"Nǎlǐ yǒu shuǐ?","en":"Where's the water?"}
+    }
+  },
+  {
+    "id": "dig_gravel", "verb": "挖",
+    "line": {"zh":"我在挖碎石。","py":"Wǒ zài wā suì shí.","en":"I'm digging up gravel."},
+    "tip": "碎 means broken into pieces.",
+    "question": {
+      "id": "action_dig_gravel", "event": "BUILDING", "skill": "directions", "level": 0,
+      "clue": "选一个方向。",
+      "prompt": {"zh":"前面是碎石路，怎么走？","py":"Qiánmiàn shì suìshílù, zěnme zǒu?","en":"There's a gravel road ahead. Which way do we go?"},
+      "answer": {"zh":"往左拐。","py":"Wǎng zuǒ guǎi.","en":"Turn left."},
+      "other": "明天见。",
+      "simpler": {"zh":"往哪边走？","py":"Wǎng nǎbiān zǒu?","en":"Which way?"}
+    }
+  },
+  {
+    "id": "dig_clay", "verb": "挖",
+    "line": {"zh":"我在挖黏土。","py":"Wǒ zài wā nián tǔ.","en":"I'm digging up clay."},
+    "tip": "黏 means sticky. 黏土 means clay.",
+    "question": {
+      "id": "action_dig_clay", "event": "BUILDING", "skill": "requests", "level": 0,
+      "clue": "想想能捏成什么。",
+      "prompt": {"zh":"你想用黏土做什么？","py":"Nǐ xiǎng yòng niántǔ zuò shénme?","en":"What would you like to make with clay?"},
+      "answer": {"zh":"我想做个碗。","py":"Wǒ xiǎng zuò ge wǎn.","en":"I'd like to make a bowl."},
+      "other": "明天上午做。",
+      "simpler": {"zh":"想做什么？","py":"Xiǎng zuò shénme?","en":"What do you want to make?"}
+    }
+  },
+  {
+    "id": "pick_flower", "verb": "摘",
+    "line": {"zh":"我在摘花。","py":"Wǒ zài zhāi huā.","en":"I'm picking flowers."},
+    "tip": "摘 also works for picking fruit.",
+    "question": {
+      "id": "action_pick_flower", "event": "FARM", "skill": "requests", "level": 0,
+      "clue": "说出收花的人。",
+      "prompt": {"zh":"你要把花送给谁？","py":"Nǐ yào bǎ huā sòng gěi shéi?","en":"Who are the flowers for?"},
+      "answer": {"zh":"送给妈妈。","py":"Sòng gěi māma.","en":"They're for Mom."},
+      "other": "我喜欢红色。",
+      "simpler": {"zh":"送给谁？","py":"Sòng gěi shéi?","en":"Who are they for?"}
+    }
+  },
+  {
+    "id": "harvest_wheat", "verb": "收",
+    "line": {"zh":"我在收小麦。","py":"Wǒ zài shōu xiǎo mài.","en":"I'm harvesting wheat."},
+    "tip": "收 means to gather in a crop.",
+    "question": {
+      "id": "action_harvest_wheat", "event": "KITCHEN", "skill": "ordering", "level": 0,
+      "clue": "选一样想吃的。",
+      "prompt": {"zh":"面包和面条，你想吃哪个？","py":"Miànbāo hé miàntiáo, nǐ xiǎng chī nǎ ge?","en":"Would you like bread or noodles?"},
+      "answer": {"zh":"我想吃面条。","py":"Wǒ xiǎng chī miàntiáo.","en":"I'd like noodles."},
+      "other": "我去买面粉。",
+      "simpler": {"zh":"想吃什么？","py":"Xiǎng chī shénme?","en":"What would you like to eat?"}
+    }
+  },
+  {
+    "id": "harvest_carrot", "verb": "拔",
+    "line": {"zh":"我在拔胡萝卜。","py":"Wǒ zài bá hú luó bo.","en":"I'm pulling up carrots."},
+    "tip": "拔 means to pull something out.",
+    "question": {
+      "id": "action_harvest_carrot", "event": "KITCHEN", "skill": "quantity", "level": 0,
+      "clue": "用根来数胡萝卜。",
+      "prompt": {"zh":"煮汤要几根胡萝卜？","py":"Zhǔ tāng yào jǐ gēn húluóbo?","en":"How many carrots do we need for the soup?"},
+      "answer": {"zh":"两根就够了。","py":"Liǎng gēn jiù gòu le.","en":"Two will do."},
+      "other": "汤有点咸。",
+      "simpler": {"zh":"要几根？","py":"Yào jǐ gēn?","en":"How many?"}
+    }
+  },
+  {
+    "id": "harvest_potato", "verb": "挖",
+    "line": {"zh":"我在挖土豆。","py":"Wǒ zài wā tǔ dòu.","en":"I'm digging up potatoes."},
+    "tip": "土豆 means potato.",
+    "question": {
+      "id": "action_harvest_potato", "event": "KITCHEN", "skill": "requests", "level": 0,
+      "clue": "说说切多大。",
+      "prompt": {"zh":"土豆要怎么切？","py":"Tǔdòu yào zěnme qiē?","en":"How should I cut the potatoes?"},
+      "answer": {"zh":"切成小块。","py":"Qiē chéng xiǎo kuài.","en":"Cut them into small pieces."},
+      "other": "再买两个。",
+      "simpler": {"zh":"怎么切？","py":"Zěnme qiē?","en":"How should I cut them?"}
+    }
+  },
+  {
+    "id": "plant", "verb": "种",
+    "line": {"zh":"我在种庄稼。","py":"Wǒ zài zhòng zhuāng jia.","en":"I'm planting crops."},
+    "tip": "种 means to plant or grow.",
+    "question": {
+      "id": "action_plant", "event": "FARM", "skill": "time", "level": 0,
+      "clue": "说说几点浇水。",
+      "prompt": {"zh":"你每天几点浇水？","py":"Nǐ měitiān jǐ diǎn jiāoshuǐ?","en":"What time do you water the plants each day?"},
+      "answer": {"zh":"早上七点。","py":"Zǎoshang qī diǎn.","en":"At seven in the morning."},
+      "other": "浇两桶水。",
+      "simpler": {"zh":"几点浇水？","py":"Jǐ diǎn jiāoshuǐ?","en":"What time do you water them?"}
+    }
+  },
+  {
+    "id": "place_torch", "verb": "插",
+    "line": {"zh":"我在插火把。","py":"Wǒ zài chā huǒ bǎ.","en":"I'm putting up a torch."},
+    "tip": "插 means to stick something in.",
+    "question": {
+      "id": "action_place_torch", "event": "BUILDING", "skill": "requests", "level": 0,
+      "clue": "答应帮忙开灯。",
+      "prompt": {"zh":"太暗了，能开灯吗？","py":"Tài àn le, néng kāi dēng ma?","en":"It's too dark. Can you turn on the light?"},
+      "answer": {"zh":"好，我来开。","py":"Hǎo, wǒ lái kāi.","en":"Sure, I'll turn it on."},
+      "other": "我去买菜。",
+      "simpler": {"zh":"开灯好吗？","py":"Kāi dēng hǎo ma?","en":"Could you turn on the light?"}
+    }
+  },
+  {
+    "id": "place_table", "verb": "摆",
+    "line": {"zh":"我在摆工作台。","py":"Wǒ zài bǎi gōng zuò tái.","en":"I'm setting up a workbench."},
+    "tip": "摆 means to put in position.",
+    "question": {
+      "id": "action_place_table", "event": "FURNITURE", "skill": "location", "level": 0,
+      "clue": "选个光线好的地方。",
+      "prompt": {"zh":"工作台摆在哪里好？","py":"Gōngzuòtái bǎi zài nǎlǐ hǎo?","en":"Where should we put the workbench?"},
+      "answer": {"zh":"摆在窗边吧。","py":"Bǎi zài chuāngbiān ba.","en":"Let's put it by the window."},
+      "other": "明天再买。",
+      "simpler": {"zh":"摆哪里？","py":"Bǎi nǎlǐ?","en":"Where should we put it?"}
+    }
+  },
+  {
+    "id": "place_chest", "verb": "放",
+    "line": {"zh":"我在放箱子。","py":"Wǒ zài fàng xiāng zi.","en":"I'm putting down a chest."},
+    "tip": "箱子 can be a box or a chest.",
+    "question": {
+      "id": "action_place_chest", "event": "FURNITURE", "skill": "description", "level": 0,
+      "clue": "说说箱子里的东西。",
+      "prompt": {"zh":"箱子里装了什么？","py":"Xiāngzi lǐ zhuāng le shénme?","en":"What's in the box?"},
+      "answer": {"zh":"都是衣服。","py":"Dōu shì yīfu.","en":"It's all clothes."},
+      "other": "放在门口。",
+      "simpler": {"zh":"里面有什么？","py":"Lǐmiàn yǒu shénme?","en":"What's inside?"}
+    }
+  },
+  {
+    "id": "place_door", "verb": "装",
+    "line": {"zh":"我在装门。","py":"Wǒ zài zhuāng mén.","en":"I'm installing a door."},
+    "tip": "装 means to install a fixture.",
+    "question": {
+      "id": "action_place_door", "event": "BUILDING", "skill": "directions", "level": 0,
+      "clue": "说方向，别说时间。",
+      "prompt": {"zh":"这扇门往哪边开？","py":"Zhè shàn mén wǎng nǎbiān kāi?","en":"Which way does this door open?"},
+      "answer": {"zh":"往里推。","py":"Wǎng lǐ tuī.","en":"Push it inward."},
+      "other": "八点开门。",
+      "simpler": {"zh":"往哪边推？","py":"Wǎng nǎbiān tuī?","en":"Which way do I push?"}
+    }
+  },
+  {
+    "id": "place_bed", "verb": "摆",
+    "line": {"zh":"我在摆床。","py":"Wǒ zài bǎi chuáng.","en":"I'm setting up a bed."},
+    "tip": "床 means bed. 一张床 is one bed.",
+    "question": {
+      "id": "action_place_bed", "event": "FURNITURE", "skill": "time", "level": 0,
+      "clue": "说出睡觉的钟点。",
+      "prompt": {"zh":"你晚上几点睡觉？","py":"Nǐ wǎnshang jǐ diǎn shuìjiào?","en":"What time do you go to bed?"},
+      "answer": {"zh":"十点半。","py":"Shí diǎn bàn.","en":"At ten thirty."},
+      "other": "睡八个小时。",
+      "simpler": {"zh":"几点睡？","py":"Jǐ diǎn shuì?","en":"What time do you go to sleep?"}
+    }
+  },
+  {
+    "id": "place_wood", "verb": "放",
+    "line": {"zh":"我在放木头。","py":"Wǒ zài fàng mù tou.","en":"I'm putting down wood."},
+    "tip": "木头 is wood. 木板 is a plank.",
+    "question": {
+      "id": "action_place_wood", "event": "BUILDING", "skill": "requests", "level": 0,
+      "clue": "答应一起搬。",
+      "prompt": {"zh":"能帮我搬木头吗？","py":"Néng bāng wǒ bān mùtou ma?","en":"Can you help me carry the wood?"},
+      "answer": {"zh":"好，一起搬。","py":"Hǎo, yìqǐ bān.","en":"Sure, let's carry it together."},
+      "other": "木头很便宜。",
+      "simpler": {"zh":"能帮我搬吗？","py":"Néng bāng wǒ bān ma?","en":"Can you help me carry it?"}
+    }
+  },
+  {
+    "id": "place_stone", "verb": "放",
+    "line": {"zh":"我在放石头。","py":"Wǒ zài fàng shí tou.","en":"I'm putting down a stone."},
+    "tip": "放 means to put something down.",
+    "question": {
+      "id": "action_place_stone", "event": "BUILDING", "skill": "quantity", "level": 0,
+      "clue": "数数还缺几块。",
+      "prompt": {"zh":"还需要几块石头？","py":"Hái xūyào jǐ kuài shítou?","en":"How many more stones do we need?"},
+      "answer": {"zh":"还要三块。","py":"Hái yào sān kuài.","en":"We need three more."},
+      "other": "石头很重。",
+      "simpler": {"zh":"还要几块？","py":"Hái yào jǐ kuài?","en":"How many more?"}
+    }
+  },
+  {
+    "id": "place_glass", "verb": "装",
+    "line": {"zh":"我在装玻璃。","py":"Wǒ zài zhuāng bō li.","en":"I'm installing glass."},
+    "tip": "玻璃 means glass, the material.",
+    "question": {
+      "id": "action_place_glass", "event": "BUILDING", "skill": "requests", "level": 0,
+      "clue": "想想擦玻璃要用什么。",
+      "prompt": {"zh":"能帮我擦玻璃吗？","py":"Néng bāng wǒ cā bōli ma?","en":"Can you help me clean the glass?"},
+      "answer": {"zh":"好，我去拿布。","py":"Hǎo, wǒ qù ná bù.","en":"Sure, I'll get a cloth."},
+      "other": "我坐窗边。",
+      "simpler": {"zh":"能帮我擦吗？","py":"Néng bāng wǒ cā ma?","en":"Can you help me wipe it?"}
+    }
+  },
+  {
+    "id": "place_block", "verb": "放",
+    "line": {"zh":"我在放方块。","py":"Wǒ zài fàng fāng kuài.","en":"I'm placing a block."},
+    "tip": "方块 means a square or a block.",
+    "question": {
+      "id": "action_place_block", "event": "BUILDING", "skill": "location", "level": 0,
+      "clue": "说出位置。",
+      "prompt": {"zh":"下一块放在哪里？","py":"Xià yí kuài fàng zài nǎlǐ?","en":"Where should I put the next block?"},
+      "answer": {"zh":"放在旁边。","py":"Fàng zài pángbiān.","en":"Put it beside this one."},
+      "other": "只剩一块。",
+      "simpler": {"zh":"放在哪儿？","py":"Fàng zài nǎr?","en":"Where should I put it?"}
+    }
+  }
+]

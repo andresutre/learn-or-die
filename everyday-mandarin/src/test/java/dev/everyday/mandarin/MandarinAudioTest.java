@@ -42,10 +42,10 @@ class MandarinAudioTest {
         for (WorldEvent event : WorldEvent.values()) {
             for (var line : WorldTurn.thoughts(event)) assertVoice(events, line);
         }
-        for (WorldCard card : WorldCard.load()) {
-            assertVoice(events, card.prompt());
-            assertVoice(events, card.simpler());
-            assertVoice(events, card.answer());
+        for (WorldCard card : WorldCard.load()) assertQuestion(events, card);
+        for (ActionLesson action : ActionLesson.load()) {
+            assertVoice(events, action.line());
+            assertQuestion(events, action.question());
         }
         for (LocalPractice.Dialogue dialogue : LocalPractice.DIALOGUES.values()) {
             assertVoice(events, dialogue.question());
@@ -69,6 +69,12 @@ class MandarinAudioTest {
                 }
             }
         }
+    }
+
+    private static void assertQuestion(JsonObject events, WorldCard card) throws IOException {
+        assertVoice(events, card.prompt());
+        assertVoice(events, card.simpler());
+        assertVoice(events, card.answer());
     }
 
     private static void assertVoice(JsonObject events, Lesson.Line line) throws IOException {
