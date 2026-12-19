@@ -2,7 +2,7 @@
 
 Start playing Homestead. When you get hungry, listen for 我有点饿了。 Say what you want to do next, such as 我去做饭。 Look at a villager for a second and you can hear a question. Try answering aloud before the two Chinese replies appear.
 
-The mod uses simplified Chinese, tone-marked pinyin and English learning aids. All speech is in Mandarin. It runs on the client with Fabric and Fabric API for Minecraft Java 1.20.1. Homestead 2.0.2 includes both dependencies.
+The mod uses simplified Chinese, tone-marked pinyin and English learning aids. World prompts are in Mandarin. The tutor starts with spoken English guidance and gradually switches to Mandarin. It runs on the client with Fabric and Fabric API for Minecraft Java 1.20.1. Homestead 2.0.2 includes both dependencies.
 
 Chinese characters use a [subset of Noto Sans SC Medium](src/main/resources/assets/everyday_mandarin/font/PROVENANCE.md) wherever Minecraft uses its default font, including in other mods. English and pinyin keep their usual lettering. The JAR includes the font and its [SIL Open Font License](src/main/resources/assets/everyday_mandarin/font/OFL.txt).
 
@@ -45,7 +45,7 @@ In **Immersion → Settings**, turn off **Listen first** to return to reading mo
 
 1. Press **Home** and open **中文 AI tutor**. You can also choose **Try with AI tutor** from a lesson's free practice.
 2. Select **Continue with ChatGPT**. Finish sign-in in your browser and choose whether to authorize use of your ChatGPT plan. Return to Minecraft. **Settings** lets you select a saved account, add another, choose an available model or sign out.
-3. Use **Daily practice** or **Choose a scene**. The tutor covers the eight Homestead topics plus clothes shopping, booking an appointment, apartment hunting, making plans with a friend, finding your train and ordering at a restaurant.
+3. **Daily practice** picks a task for you. It considers your recent mistakes, due phrases, offline reviews and recent activity. **Choose a scene** lets you pick a different topic. Opening the tutor from a specific lesson keeps that lesson selected.
 4. Choose **Start conversation**. Listen to the speaker, then type, paste Chinese text or click **Record**. Check the transcript before clicking **Send** or pressing Enter. **Show Chinese**, **Show pinyin** and **Show English** reveal one layer at a time. **Hide** returns to listening.
 5. After a correction, try saying the improved sentence in your own words. For example, 我要两苹果 is missing the measure word 个. Try 我要两个苹果. The tutor can accept different wording that meets the same goal. Scroll inside the conversation or use Page Up and Page Down to see longer feedback.
 
@@ -57,7 +57,18 @@ To practice asking for help, open **Immersion → Ask for help**. In a listen-fi
 
 When **Send** changes to **Repeat**, **Slow** or **Explain**, confirming the request acts locally and leaves your turn open. If the button still says **Send**, check the text. Confirming it sends a normal reply.
 
-The daily goal is three correct replies without help. Each roleplay lasts up to five replies. If you have trouble with quantities at the fruit stall, a later task can ask you for the right number of seedlings. The daily plan uses your recent mistakes, due phrases and offline reviews. **Auto** adjusts the tutor's language as you progress. In reading mode, automatic hints fade as you succeed on spaced reviews.
+### How the tutor changes languages
+
+Leave **Auto** on to let the tutor choose the language, speaking level and visible text. The English coach and Mandarin speaker use local voices. Each roleplay lasts up to five replies.
+
+1. **English first** explains the task in English, gives the meaning of the speaker's line, then plays the Mandarin. You can read the characters and pinyin.
+2. **Bilingual** plays Mandarin first and gives the English meaning afterward. The written translation is optional.
+3. **Chinese first** gives the opening task in English. The conversation continues in Mandarin with Chinese text.
+4. **Chinese only** starts each turn with Mandarin audio and a Chinese goal. Reveal the text or meaning whenever you need it.
+
+The counter beside **Auto** shows progress toward the next stage. Three correct replies using just the support provided at your stage move you forward. An extra hint or correction lets you practice without advancing. Two retries bring back a stage of support. Silence never lowers your level. The daily goal of three unaided replies counts separately.
+
+Click **Auto** to select a fixed stage. Keep clicking to return to Auto and resume your saved progress. **Play** and **Slow** replay just the Mandarin line. Turning off **Listen first** in Immersion settings lets you read the tutor's lines without automatic narration. Offline tutor exercises use your selected language stage and leave your course progress unchanged.
 
 With **Hints after a pause** on, the tutor asks ChatGPT for a short Chinese clue along with its next line. For example, after 你要几个？ you might see **提示  想想要买几个**. The clue appears below the reply box after about twelve seconds of silence. The timer waits for playback to finish and for Minecraft to have focus. Typing, recording or replaying interrupts it. If the tutor receives no usable clue, it encourages you to try one or two words.
 
@@ -71,7 +82,7 @@ The optional tutor uses OpenAI's [Sign in with ChatGPT](https://developers.opena
 
 Opening the tutor only checks local account status. Opening the model picker or starting a conversation can request the available models. **Start conversation** shares the scenario, goal, skill, help level and selected review phrase with OpenAI. **Send** also shares your confirmed reply and recent lines in this conversation. Use fictional details. The tutor has no game tools and receives no microphone audio, Minecraft chat, server address or player inventory. The mod sends these text requests with `store: false`. Review [OpenAI's data controls](https://developers.openai.com/api/docs/guides/your-data) for service-side policies.
 
-The mod keeps tutor progress in `config/everyday-mandarin-tutor.json` for the whole instance. It stores practice targets from a fixed phrase list, skill levels, mistake counts, schedules and the daily count. It does not save raw replies, recordings or conversation history. Different ChatGPT accounts in the same instance share the learner's progress. To start over, close Minecraft and move the tutor progress file elsewhere.
+The mod keeps tutor progress in `config/everyday-mandarin-tutor.json` for the whole instance. It stores the language preference, course progress, practice targets from a fixed phrase list, skill levels, mistake counts, schedules and the daily count. It does not save raw replies, recordings or conversation history. Different ChatGPT accounts in the same instance share the learner's progress. To start over, close Minecraft and move the tutor progress file elsewhere.
 
 If the tutor says “ChatGPT is unavailable,” check `minecraft/everyday-mandarin/tutor/last-failure.json`. The helper records the stage of the latest failed model lookup or conversation request. When available, it includes the HTTP status and recognized error codes, types and parameter names. It omits credentials, conversation text and server messages. A successful conversation turn clears the file.
 
@@ -97,9 +108,9 @@ The mod keeps audio in memory and passes it to a local process. Offline speaking
 
 ## Build and install
 
-Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.6.0.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
+Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.7.0.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
 
-Offline lessons, reviews and both playback speeds work with the JAR alone. To install or update the tutor, local transcription and local speech synthesis, use 64-bit Python 3.11 on Windows. Run this command from this directory, using the Minecraft folder that contains `mods`.
+Offline lessons, reviews and both playback speeds work with the JAR alone. Run the tutor installer again when upgrading from a Mandarin-only installation. It adds the English pronunciation dictionary to your existing voice model. To install or update the tutor, local transcription and local speech synthesis, use 64-bit Python 3.11 on Windows. Run this command from this directory, using the Minecraft folder that contains `mods`.
 
 ```powershell
 py -3.11 tools/install_tutor.py "C:\path\to\minecraft"

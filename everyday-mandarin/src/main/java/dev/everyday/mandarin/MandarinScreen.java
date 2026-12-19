@@ -87,8 +87,8 @@ public final class MandarinScreen extends Screen {
                             + progress.learned(lesson) + " / " + lesson.turns().size() + " turns learned")));
                 }
                 int tutorWidth = (panelWidth - 106) / 2;
-                button(14, 181, tutorWidth, 22, "中文  AI tutor", () -> tutor(suggested))
-                        .setTooltip(Tooltip.of(Text.literal("Practice your own replies with ChatGPT")));
+                button(14, 181, tutorWidth, 22, "中文  AI tutor", () -> tutor(-1))
+                        .setTooltip(Tooltip.of(Text.literal("The tutor picks a task and adjusts how much English you hear.")));
                 reviewButton = button(18 + tutorWidth, 181, panelWidth - 102 - tutorWidth, 22,
                         "Review due", this::startReview);
                 refreshDueCount();

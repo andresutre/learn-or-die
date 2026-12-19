@@ -53,10 +53,11 @@ final class LocalPracticeScreen extends Screen {
     }
 
     private void question(boolean replay) {
+        if (!replay && sourceWorld == null && !Immersion.enabled()) return;
         if (sourceWorld != null || language == TutorLanguage.CHINESE_ONLY || replay) {
             if (coach != null) coach.stop();
-            if (sourceWorld != null || Immersion.enabled() || replay) MandarinAudio.play(practice.question(), false);
-        } else if (Immersion.enabled()) {
+            MandarinAudio.play(practice.question(), false);
+        } else {
             MandarinAudio.stop();
             if (coach == null) coach = new TutorVoice();
             coach.play(TutorSpeech.offline(language, practice), false);
@@ -150,19 +151,17 @@ final class LocalPracticeScreen extends Screen {
         line(ctx, practice.title(), PAD, 21, 17, PAPER, 1.25f);
 
         card(ctx, 45, 65);
-        boolean englishTask = language == TutorLanguage.ENGLISH || language == TutorLanguage.BILINGUAL;
-        String instruction = round.hintVisible() && practice.hint() != null
-                ? "提示 · " + practice.hint() : englishTask ? practice.englishGoal() : "听一听  Listen and choose";
-        line(ctx, instruction, PAD + 9, 51, 11, JADE, 1);
+        String task = language.englishTask() ? practice.englishGoal() : practice.goal();
+        line(ctx, task.isEmpty() ? "听一听  Listen and choose" : task, PAD + 9, 51, 11, JADE, 1);
         line(ctx, practice.question().zh(), PAD + 9, 65, 16, PAPER, 1.22f);
         if (round.meaning()) {
             line(ctx, practice.question().py(), PAD + 9, 82, 11, GOLD, 0.9f);
             line(ctx, practice.question().en(), PAD + 9, 94, 12, MUTED, 1);
-        } else if (englishTask) {
+        } else if (round.hintVisible() && practice.hint() != null) {
+            line(ctx, "提示 · " + practice.hint(), PAD + 9, 84, 23, GOLD, 1);
+        } else if (language.englishTask()) {
             line(ctx, language == TutorLanguage.ENGLISH ? practice.question().en() : practice.question().py(),
                     PAD + 9, 84, 23, MUTED, 1);
-        } else if (!practice.goal().isEmpty()) {
-            line(ctx, practice.goal(), PAD + 9, 84, 23, MUTED, 1);
         } else if (client.options.getSoundVolume(SoundCategory.MASTER) == 0) {
             line(ctx, "Minecraft sound is muted.", PAD + 9, 84, 12, GOLD, 1);
         }
@@ -173,7 +172,7 @@ final class LocalPracticeScreen extends Screen {
                     PAD, 116, 14, selection.fits() ? JADE : GOLD, 1);
             card(ctx, 132, 47);
             line(ctx, practice.model().zh(), PAD + 9, 138, 14, PAPER, 1.2f);
-            if (round.meaning() || englishTask || !Immersion.enabled()) {
+            if (round.meaning() || language.englishTask() || sourceWorld != null && !Immersion.enabled()) {
                 line(ctx, practice.model().py(), PAD + 9, 151, 11, GOLD, 0.9f);
                 line(ctx, practice.model().en(), PAD + 9, 163, 13, MUTED, 1);
             } else {

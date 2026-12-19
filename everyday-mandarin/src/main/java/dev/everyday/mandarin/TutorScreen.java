@@ -49,7 +49,7 @@ final class TutorScreen extends Screen {
     }
 
     private record Evidence(boolean helped, boolean heard, boolean read, boolean readingHelp, boolean spoken,
-                            boolean guided) {
+                            TutorPlan.Support support) {
         boolean recallHelp() {
             return helped || !heard;
         }
@@ -113,9 +113,10 @@ final class TutorScreen extends Screen {
     private boolean needsLogin;
     private boolean recordingAttempt;
     private boolean cancelling;
-    private int helpOverride = -1;
     private Reveal reveal = Reveal.HIDDEN;
     private Reveal mostRevealed = Reveal.HIDDEN;
+    private boolean englishAudio;
+    private boolean chineseNote;
     private boolean feedbackVisible;
     private boolean feedbackSeen;
     private boolean goalHelpSeen;
@@ -137,10 +138,12 @@ final class TutorScreen extends Screen {
         this.parent = parent;
         this.lessons = List.copyOf(lessons);
         this.progress = progress;
-        suggestedScene = suggested >= 0 && suggested < lessons.size() ? lessons.get(suggested).id() : "";
+        boolean selected = suggested >= 0 && suggested < lessons.size();
+        WorldEvent recent = Immersion.recentEvent();
+        suggestedScene = selected ? lessons.get(suggested).id() : recent == null ? "" : recent.scene();
         plan = TutorPlan.load(FabricLoader.getInstance().getConfigDir().resolve("everyday-mandarin-tutor.json"));
         refreshContexts();
-        if (!suggestedScene.isEmpty()) {
+        if (selected) {
             for (int i = 1; i < contexts.size(); i++) {
                 if (contexts.get(i).scene().equals(suggestedScene)) {
                     scene = i;
@@ -201,22 +204,16 @@ final class TutorScreen extends Screen {
                     pickPage = Math.max(0, scene - 1) / PICKS_PER_PAGE;
                     show(Page.SCENES);
                 }).active = idle();
-        String help = switch (context().level()) {
-            case 0 -> immersion ? "Short phrases" : "Pinyin + English";
-            case 1 -> immersion ? "Everyday speech" : "Pinyin";
-            default -> immersion ? "Varied speech" : "Chinese only";
-        };
-        ButtonWidget helpButton = button(20, 115, panelWidth - 40, 19,
-                (helpOverride < 0 ? "Auto · " : immersion ? "Level · " : "Help · ") + help,
+        ButtonWidget language = button(20, 115, panelWidth - 40, 19, plan.languageLabel(),
                 Style.PLAIN, () -> {
-                    helpOverride = helpOverride == 2 ? -1 : helpOverride + 1;
+                    plan.cycleLanguage();
                     clearAndInit();
                 });
-        helpButton.active = idle();
-        if (immersion) {
-            helpButton.setTooltip(Tooltip.of(Text.literal(
-                    "Changes tutor phrasing and feedback language. Each line starts with audio.")));
-        }
+        language.active = idle();
+        language.setTooltip(Tooltip.of(Text.literal(
+                "Auto uses more Chinese after three correct replies without extra help. Two retries bring back help. "
+                        + "Click to choose a fixed stage or return to Auto."
+                        + (immersion ? "" : " Turn on Listen first in Immersion settings for automatic speech."))));
         int onlineX = PAD + half + 6;
         int onlineWidth = contentWidth() - half - 6;
         ButtonWidget local = button(PAD, 181, half, 21, "离线练习  Offline practice",
@@ -350,7 +347,6 @@ final class TutorScreen extends Screen {
         if (next.includes(mostRevealed)) {
             mostRevealed = next;
         }
-        feedbackSeen |= !immersion && hasClassicFeedback();
         chatScroll = 0;
         clearAndInit();
     }
@@ -418,7 +414,7 @@ final class TutorScreen extends Screen {
         for (int i = 1; i < contexts.size(); i++) {
             int index = i;
             Context option = contexts.get(i);
-            picks.add(new Pick(sceneName(option.scene()), option.goal(), i == scene, () -> selectScene(index)));
+            picks.add(new Pick(sceneName(option.scene()), goal(option), i == scene, () -> selectScene(index)));
         }
         return picks;
     }
@@ -494,7 +490,7 @@ final class TutorScreen extends Screen {
 
     private Context context() {
         Context chosen = contexts.get(scene);
-        int level = helpOverride >= 0 ? helpOverride : chosen.level();
+        int level = plan.language().level();
         return level == chosen.level() ? chosen : new Context(chosen.scene(), chosen.situation(), chosen.goal(),
                 chosen.focus(), level, chosen.review());
     }
@@ -517,13 +513,17 @@ final class TutorScreen extends Screen {
 
     private void start() {
         if (idle() && connected()) {
-            reveal = immersion ? Reveal.HIDDEN : switch (context().level()) {
-                case 0 -> Reveal.ENGLISH;
-                case 1 -> Reveal.PINYIN;
-                default -> Reveal.CHINESE;
-            };
             submitAndRefresh(Action.TURN, activeAccount, "");
         }
+    }
+
+    private Reveal initialReveal() {
+        return switch (plan.language()) {
+            case ENGLISH -> Reveal.ENGLISH;
+            case BILINGUAL -> Reveal.PINYIN;
+            case CHINESE_FIRST -> Reveal.CHINESE;
+            case CHINESE_ONLY -> immersion ? Reveal.HIDDEN : Reveal.CHINESE;
+        };
     }
 
     private void send() {
@@ -624,10 +624,19 @@ final class TutorScreen extends Screen {
 
     private Evidence evidence() {
         boolean read = mostRevealed.includes(Reveal.CHINESE);
-        boolean coached = feedbackSeen || goalHelpSeen || hint.seen() || turn.result().equals("retry");
         boolean heard = heardPrompt || voice.heard();
-        boolean readingHelp = mostRevealed.includes(Reveal.PINYIN) || coached;
-        return new Evidence(read || coached || usedSlow, heard, read, readingHelp, uneditedTranscript, hint.seen());
+        boolean coached = feedbackSeen || goalHelpSeen || hint.seen() || turn.result().equals("retry") || usedSlow;
+        boolean readingHelp = mostRevealed.includes(Reveal.PINYIN) || coached || englishAudio;
+        boolean helped = read || coached || englishAudio;
+        TutorPlan.Support support;
+        if (coached || !initialReveal().includes(mostRevealed) || (!heard && !read)) {
+            support = TutorPlan.Support.HELP;
+        } else if (immersion ? helped : readingHelp) {
+            support = plan.automaticLanguage() ? TutorPlan.Support.AUTO : TutorPlan.Support.HELP;
+        } else {
+            support = TutorPlan.Support.NONE;
+        }
+        return new Evidence(helped, heard, read, readingHelp, uneditedTranscript, support);
     }
 
     @Override
@@ -709,6 +718,7 @@ final class TutorScreen extends Screen {
     private void acceptTurn(Pending completed, Turn received) {
         homeRetry = null;
         needsLogin = false;
+        chineseNote = plan.language() == TutorLanguage.CHINESE_ONLY;
         String answer = completed.answer();
         if (!answer.isEmpty()) {
             history.add(new Message("user", answer));
@@ -726,13 +736,16 @@ final class TutorScreen extends Screen {
         }
         turn = received;
         hint = new TutorHint(received.guide());
+        reveal = initialReveal();
+        englishAudio = false;
         if (immersion) {
-            reveal = Reveal.HIDDEN;
-            voice.play(received.zh(), false);
+            TutorSpeech speech = TutorSpeech.lesson(plan.language(), context().goal(), received);
+            englishAudio = !speech.english().isEmpty();
+            voice.play(speech, false);
         }
         mostRevealed = reveal;
         feedbackVisible = false;
-        feedbackSeen = !immersion && hasClassicFeedback();
+        feedbackSeen = !immersion && !turn.better().isEmpty();
         goalHelpSeen = false;
         heardPrompt = false;
         usedSlow = false;
@@ -744,12 +757,7 @@ final class TutorScreen extends Screen {
 
     private void recordPractice(Turn received, Evidence evidence) {
         long now = System.currentTimeMillis();
-        boolean assisted = immersion ? evidence.recallHelp() : evidence.readingHelp();
-        boolean automatic = !immersion && !evidence.guided() && helpOverride < 0 && (context().level() == 0
-                || context().level() == 1 && mostRevealed != Reveal.ENGLISH);
-        TutorPlan.Support support = !assisted ? TutorPlan.Support.NONE
-                : automatic ? TutorPlan.Support.AUTO : TutorPlan.Support.HELP;
-        plan.record(context(), received, now, support);
+        plan.record(context(), received, now, evidence.support());
         PracticeLog log = Immersion.log();
         String id = "ai." + received.focus();
         boolean pass = received.result().equals("pass");
@@ -884,7 +892,7 @@ final class TutorScreen extends Screen {
         box(ctx, 1, 1, panelWidth - 1, 3, JADE);
         box(ctx, 1, 39, panelWidth - 1, 40, RULE);
         box(ctx, 1, 204, panelWidth - 1, PANEL_HEIGHT - 1, 0xff101b19);
-        text(ctx, "EVERYDAY MANDARIN  /  TUTOR", PAD, 8, JADE);
+        text(ctx, page == Page.CHAT ? plan.languageLabel() : "EVERYDAY MANDARIN  /  TUTOR", PAD, 8, JADE);
         heading(ctx, switch (page) {
             case HOME -> "Mandarin tutor";
             case SCENES -> "Choose a scene";
@@ -909,7 +917,7 @@ final class TutorScreen extends Screen {
             case WELCOME -> drawWelcome(ctx);
         }
         super.render(ctx, mouseX, mouseY, delta);
-        if (immersion && (page == Page.HOME || page == Page.CHAT)) {
+        if ((page == Page.HOME || page == Page.CHAT) && !plan.language().englishTask()) {
             drawGoalTooltip(ctx, mouseX, mouseY);
         }
     }
@@ -918,8 +926,7 @@ final class TutorScreen extends Screen {
         Context chosen = context();
         card(ctx, 71, 140);
         heading(ctx, sceneName(chosen.scene()), 20, 78, contentWidth() - 28, 1.17f, PAPER);
-        paragraph(ctx, immersion ? Immersion.goal(chosen) : chosen.goal(),
-                20, 95, contentWidth() - 16, 20, GOLD);
+        paragraph(ctx, goal(chosen), 20, 95, contentWidth() - 16, 20, GOLD);
         String accountStatus = connected() ? "Signed in to ChatGPT" : "ChatGPT not connected";
         text(ctx, accountStatus, PAD, 145, connected() ? JADE : MUTED);
         String summary = plan.summary(System.currentTimeMillis());
@@ -973,7 +980,7 @@ final class TutorScreen extends Screen {
         if (guide.isEmpty()) {
             text(ctx, connected() ? "Signed in to ChatGPT" : "ChatGPT disconnected", PAD, 211, connected() ? JADE : GOLD);
         } else {
-            String clue = "提示  " + guide;
+            String clue = (plan.language().englishTask() ? "Hint  " : "提示  ") + guide;
             float scale = Math.min(1f, (contentWidth() - 96f) / textRenderer.getWidth(clue));
             scaled(ctx, Text.literal(clue).asOrderedText(), PAD, 211, scale, JADE);
         }
@@ -981,8 +988,10 @@ final class TutorScreen extends Screen {
 
     private List<Line> chatLines() {
         List<Line> lines = new ArrayList<>();
-        if (immersion) {
-            append(lines, taskLabel(), GOLD, 1);
+        append(lines, taskLabel(), GOLD, 1);
+        boolean englishFirst = plan.language() == TutorLanguage.ENGLISH;
+        if (englishFirst && reveal.includes(Reveal.ENGLISH)) {
+            append(lines, turn.en(), PAPER, 1);
         }
         if (reveal.includes(Reveal.CHINESE)) {
             append(lines, turn.zh(), PAPER, 1.36f);
@@ -990,7 +999,7 @@ final class TutorScreen extends Screen {
         if (reveal.includes(Reveal.PINYIN)) {
             append(lines, turn.py(), GOLD, 1);
         }
-        if (reveal.includes(Reveal.ENGLISH)) {
+        if (!englishFirst && reveal.includes(Reveal.ENGLISH)) {
             append(lines, turn.en(), MUTED, 1);
         }
         if (immersion ? feedbackVisible : hasClassicFeedback()) {
@@ -1008,12 +1017,12 @@ final class TutorScreen extends Screen {
     }
 
     private boolean showsNote() {
-        return immersion || reveal.includes(Reveal.PINYIN) || context().level() == 2;
+        return immersion || reveal.includes(Reveal.PINYIN) || chineseNote;
     }
 
     private void appendFeedback(List<Line> lines) {
         if (!turn.better().isEmpty()) {
-            append(lines, "试试  " + turn.better(), JADE, 1.12f);
+            append(lines, (plan.language().englishTask() ? "Try  " : "试试  ") + turn.better(), JADE, 1.12f);
         }
         if (showsNote()) {
             append(lines, turn.note(), turn.better().isEmpty() ? JADE : PAPER, 1);
@@ -1031,10 +1040,10 @@ final class TutorScreen extends Screen {
         if (complete()) {
             return plan.summary(System.currentTimeMillis());
         }
-        if (immersion && reveal == Reveal.HIDDEN) {
-            return heardPrompt || voice.heard() ? "Listen and reply in Mandarin." : "Use Play or Show Chinese.";
+        if (reveal == Reveal.HIDDEN && !heardPrompt && !voice.heard()) {
+            return plan.language().englishTask() ? "Use Play or Show Chinese." : "请重听或显示中文。";
         }
-        return reveal == Reveal.CHINESE || immersion ? "请用中文回答。" : context().goal();
+        return plan.language().englishTask() ? "Reply in Mandarin. You can type pinyin." : "请用中文回答。";
     }
 
     private void drawGoalTooltip(DrawContext ctx, int mouseX, int mouseY) {
@@ -1057,8 +1066,12 @@ final class TutorScreen extends Screen {
         }
     }
 
+    private String goal(Context chosen) {
+        return plan.language().englishTask() ? chosen.goal() : Immersion.goal(chosen);
+    }
+
     private String taskLabel() {
-        return "任务  " + Immersion.goal(context());
+        return (plan.language().englishTask() ? "Goal  " : "任务  ") + goal(context());
     }
 
     private void append(List<Line> lines, String value, int color, float scale) {
@@ -1110,7 +1123,7 @@ final class TutorScreen extends Screen {
     }
 
     private String sceneName(String id) {
-        if (immersion && Immersion.scene(id) != null) return Immersion.scene(id).name();
+        if (!plan.language().englishTask() && Immersion.scene(id) != null) return Immersion.scene(id).name();
         for (Lesson lesson : lessons) {
             if (lesson.id().equals(id)) {
                 return lesson.title();

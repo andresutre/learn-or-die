@@ -22,6 +22,10 @@ enum TutorLanguage {
         return level;
     }
 
+    boolean englishTask() {
+        return this == ENGLISH || this == BILINGUAL;
+    }
+
     TutorLanguage step(int direction) {
         return values()[Math.max(0, Math.min(ordinal() + direction, CHINESE_ONLY.ordinal()))];
     }

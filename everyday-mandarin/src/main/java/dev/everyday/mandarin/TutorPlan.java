@@ -264,6 +264,12 @@ final class TutorPlan {
         return fixed == null;
     }
 
+    String languageLabel() {
+        if (fixed != null) return "Fixed · " + fixed.label();
+        String progress = course.stage() == TutorLanguage.CHINESE_ONLY ? "" : " · " + course.earned() + "/" + STAGE_GOAL;
+        return "Auto · " + course.stage().label() + progress;
+    }
+
     void cycleLanguage() {
         if (automaticLanguage()) {
             fixed = TutorLanguage.ENGLISH;
