@@ -100,6 +100,10 @@ final class TutorVoice {
         return active == null ? lastHeard : active.state.heard;
     }
 
+    boolean unavailable() {
+        return active != null && (active.state == State.UNAVAILABLE || active.state == State.MUTED);
+    }
+
     String status() {
         if (active == null) {
             return "";

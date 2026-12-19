@@ -10,6 +10,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ThreadLocalRandom;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -92,6 +93,8 @@ final class TutorScreen extends Screen {
     private List<Choice> accounts = List.of();
     private List<Choice> models = List.of();
     private Pending pending;
+    private Action homeRetry;
+    private WorldEvent recentEvent;
     private Turn turn;
     private int scene;
     private int pickPage;
@@ -183,13 +186,13 @@ final class TutorScreen extends Screen {
     }
 
     private void buildHome() {
+        recentEvent = Immersion.recentEvent();
         button(panelWidth - 76, 12, 64, 21, "Settings", Style.PLAIN, () -> settings(Page.HOME))
                 .active = idle();
         int half = (contentWidth() - 6) / 2;
         button(PAD, 45, half, 20, "Daily practice", scene == 0 ? Style.SELECTED : Style.PLAIN, () -> {
-            scene = 0;
             refreshContexts();
-            clearAndInit();
+            selectScene(0);
         }).active = idle();
         button(PAD + half + 6, 45, contentWidth() - half - 6, 20, "Choose a scene",
                 scene == 0 ? Style.PLAIN : Style.SELECTED, () -> {
@@ -212,11 +215,22 @@ final class TutorScreen extends Screen {
             helpButton.setTooltip(Tooltip.of(Text.literal(
                     "Changes tutor phrasing and feedback language. Each line starts with audio.")));
         }
-        if (connected()) {
-            button(PAD, 181, contentWidth(), 21, "Start conversation", limitReached() ? Style.PLAIN : Style.PRIMARY,
-                    this::start).active = idle();
+        int onlineX = PAD + half + 6;
+        int onlineWidth = contentWidth() - half - 6;
+        ButtonWidget local = button(PAD, 181, half, 21, "离线练习  Offline practice",
+                homeRetry == null ? Style.PLAIN : Style.PRIMARY, this::localPractice);
+        local.setTooltip(Tooltip.of(Text.literal("Practice a built-in dialogue for the selected scene or skill.")));
+        if (homeRetry == Action.STATUS) {
+            button(onlineX, 181, onlineWidth, 21, "Retry connection", Style.PLAIN,
+                    () -> submitAndRefresh(Action.STATUS, "", "")).active = idle();
+        } else if (connected()) {
+            boolean retry = homeRetry == Action.TURN;
+            ButtonWidget start = button(onlineX, 181, onlineWidth, 21, retry ? "重试  Retry" : "Start conversation",
+                    retry ? Style.PLAIN : Style.PRIMARY, this::start);
+            start.active = idle();
+            start.setTooltip(Tooltip.of(Text.literal(PRIVACY)));
         } else {
-            button(PAD, 181, contentWidth(), 21, SIGN_IN, Style.SIGN_IN, () -> {
+            button(onlineX, 181, onlineWidth, 21, SIGN_IN, Style.SIGN_IN, () -> {
                 if (!accounts.isEmpty() && activeAccount.isEmpty()) {
                     settings(Page.HOME);
                 } else {
@@ -224,10 +238,30 @@ final class TutorScreen extends Screen {
                 }
             }).active = idle();
         }
-        button(PAD, 207, 70, 16, "Offline", Style.PLAIN, this::close);
+        button(PAD, 207, 64, 16, "返回  Back", Style.PLAIN, this::close);
+        if (recentEvent != null) {
+            ButtonWidget recent = button(82, 207, panelWidth - 188, 16, "刚才 · " + recentEvent.title(),
+                    Style.SELECTED, () -> LocalPracticeScreen.openWorld(this, client));
+            recent.setTooltip(Tooltip.of(Text.literal("Offline practice for your recent world event.")));
+        }
         if (connected() || limitReached()) {
             usage(panelWidth - 102, 207, 90);
         }
+    }
+
+    private void localPractice() {
+        var practice = LocalPractice.scene(lessons, context(), ThreadLocalRandom.current());
+        client.setScreen(new LocalPracticeScreen(this, practice, null));
+    }
+
+    private void selectScene(int index) {
+        if (scene != index && homeRetry == Action.TURN && !limitReached()) {
+            homeRetry = null;
+            error = "";
+            status = "";
+        }
+        scene = index;
+        show(Page.HOME);
     }
 
     private void buildChat() {
@@ -378,10 +412,7 @@ final class TutorScreen extends Screen {
         for (int i = 1; i < contexts.size(); i++) {
             int index = i;
             Context option = contexts.get(i);
-            picks.add(new Pick(sceneName(option.scene()), option.goal(), i == scene, () -> {
-                scene = index;
-                show(Page.HOME);
-            }));
+            picks.add(new Pick(sceneName(option.scene()), option.goal(), i == scene, () -> selectScene(index)));
         }
         return picks;
     }
@@ -622,6 +653,10 @@ final class TutorScreen extends Screen {
                 reject(completed.action(), reply.error());
             }
             clearAndInit();
+        } else if (page == Page.HOME && recentEvent != Immersion.recentEvent()) {
+            clearAndInit();
+        } else if (page == Page.CHAT && immersion && mostRevealed == Reveal.HIDDEN && voice.unavailable()) {
+            changeReveal(Reveal.CHINESE);
         }
         refreshComposer();
     }
@@ -629,6 +664,7 @@ final class TutorScreen extends Screen {
     private void accept(Pending completed, Reply reply) {
         switch (completed.action()) {
             case STATUS, LOGIN, LOGOUT, DISMISS -> {
+                homeRetry = null;
                 String previous = activeAccount;
                 activeAccount = reply.active();
                 accountChoice = activeAccount;
@@ -656,6 +692,8 @@ final class TutorScreen extends Screen {
     }
 
     private void acceptTurn(Pending completed, Turn received) {
+        homeRetry = null;
+        needsLogin = false;
         String answer = completed.answer();
         if (!answer.isEmpty()) {
             history.add(new Message("user", answer));
@@ -709,20 +747,25 @@ final class TutorScreen extends Screen {
     }
 
     private void reject(Action action, String code) {
+        if (page == Page.HOME && (action == Action.TURN || action == Action.STATUS)) {
+            homeRetry = action;
+        }
         error = code == null ? "" : code;
         status = switch (error) {
-            case "signin" -> "Sign in again to continue.";
+            case "signin" -> "Sign in again in Settings to continue.";
             case "denied" -> "ChatGPT sign-in was declined.";
             case "plan" -> "Plan or workspace blocked access. Try another account in Settings.";
-            case "permission" -> "ChatGPT has not granted this tutor access. Use Offline.";
+            case "permission" -> "ChatGPT has not granted tutor access. Try offline practice.";
             case "missing" -> "Tutor companion missing. Offline practice is available.";
             case "timeout" -> "That took too long. Try again.";
             case "busy" -> "The companion is busy. Try again in a moment.";
             case "limit" -> "ChatGPT usage limit reached. Open Manage usage.";
             case "network" -> "Connection interrupted. Try again.";
             case "model" -> "Model unavailable. Choose another in Settings.";
-            case "invalid" -> "The tutor could not read that reply. Try again.";
-            default -> "ChatGPT is unavailable. Try again.";
+            case "invalid" -> page == Page.HOME ? "Unreadable reply. Practice offline or retry."
+                    : "The tutor could not read that reply. Try again.";
+            default -> page == Page.HOME ? "No reply from ChatGPT. Practice offline or retry."
+                    : "ChatGPT is unavailable. Try again.";
         };
         if (error.equals("signin") && (action == Action.TURN || action == Action.MODELS)) {
             needsLogin = true;
@@ -743,6 +786,7 @@ final class TutorScreen extends Screen {
         draft = "";
         status = "";
         error = "";
+        homeRetry = null;
         replies = 0;
         reveal = Reveal.HIDDEN;
         mostRevealed = Reveal.HIDDEN;
@@ -773,6 +817,12 @@ final class TutorScreen extends Screen {
 
     @Override
     public void removed() {
+        if (page == Page.HOME && pending != null) {
+            if (pending.action() == Action.STATUS || pending.action() == Action.TURN) {
+                homeRetry = pending.action();
+            }
+            pending = null;
+        }
         stopAttempts();
         super.removed();
     }
@@ -852,20 +902,10 @@ final class TutorScreen extends Screen {
         heading(ctx, sceneName(chosen.scene()), 20, 78, contentWidth() - 28, 1.17f, PAPER);
         paragraph(ctx, immersion ? Immersion.goal(chosen) : chosen.goal(),
                 20, 95, contentWidth() - 16, 20, GOLD);
-        String focus = switch (chosen.focus()) {
-            case "price" -> "Prices";
-            case "quantity" -> "Quantities";
-            case "ordering" -> "Ordering";
-            case "directions" -> "Directions";
-            case "time" -> "Time";
-            case "requests" -> "Requests";
-            case "description" -> "Descriptions";
-            case "location" -> "Location";
-            default -> "";
-        };
-        text(ctx, focus, PAD, 145, JADE);
+        String accountStatus = connected() ? "Signed in to ChatGPT" : "ChatGPT not connected";
+        text(ctx, accountStatus, PAD, 145, connected() ? JADE : MUTED);
         String summary = plan.summary(System.currentTimeMillis());
-        int summaryWidth = contentWidth() - textRenderer.getWidth(focus) - 12;
+        int summaryWidth = contentWidth() - textRenderer.getWidth(accountStatus) - 12;
         String shortSummary = trimmed(summary, summaryWidth);
         text(ctx, shortSummary, panelWidth - PAD - textRenderer.getWidth(shortSummary), 145, MUTED);
         String message = currentStatus();
@@ -874,7 +914,6 @@ final class TutorScreen extends Screen {
         }
         paragraph(ctx, message == null || message.isEmpty() ? PRIVACY : message,
                 PAD, 157, contentWidth(), 21, message == null || message.isEmpty() ? MUTED : GOLD);
-        text(ctx, connected() ? "Using ChatGPT plan" : "Use your ChatGPT plan", 88, 211, connected() ? JADE : MUTED);
     }
 
     private void drawChat(DrawContext ctx) {
@@ -912,7 +951,7 @@ final class TutorScreen extends Screen {
         }
         paragraph(ctx, message == null || message.isEmpty() ? defaultChatStatus() : message,
                 PAD, 157, contentWidth(), 19, message == null || message.isEmpty() ? MUTED : GOLD);
-        text(ctx, connected() ? "Using ChatGPT plan" : "ChatGPT disconnected", PAD, 211, connected() ? JADE : GOLD);
+        text(ctx, connected() ? "Signed in to ChatGPT" : "ChatGPT disconnected", PAD, 211, connected() ? JADE : GOLD);
     }
 
     private List<Line> chatLines() {
@@ -1011,7 +1050,7 @@ final class TutorScreen extends Screen {
 
     private void drawSettings(DrawContext ctx) {
         card(ctx, 45, 77);
-        String label = accountChoice.isEmpty() ? "Use your ChatGPT plan"
+        String label = accountChoice.isEmpty() ? "Sign in to ChatGPT"
                 : label(accounts, accountChoice, "Saved account");
         text(ctx, trimmed(label, contentWidth() - 16), 20, 50, PAPER);
         String detail = accountChoice.equals(activeAccount) && connected() ? "Active account"
@@ -1022,14 +1061,14 @@ final class TutorScreen extends Screen {
         paragraph(ctx, message.isEmpty() ? PRIVACY + " Speech recognition runs on this device." : message,
                 PAD, 164, contentWidth(), 34, message.isEmpty() ? MUTED : GOLD);
         if (connected()) {
-            text(ctx, "Using ChatGPT plan", PAD, 211, JADE);
+            text(ctx, "Signed in to ChatGPT", PAD, 211, JADE);
         }
     }
 
     private void drawWelcome(DrawContext ctx) {
         card(ctx, 52, 151);
         text(ctx, "ChatGPT", 20, 63, JADE);
-        heading(ctx, "You're using your ChatGPT plan", 20, 80, contentWidth() - 16, 1.2f, PAPER);
+        heading(ctx, "You're signed in to ChatGPT", 20, 80, contentWidth() - 16, 1.2f, PAPER);
         paragraph(ctx, "Eligible tutor requests use your ChatGPT plan or credits. Review your usage and limits in ChatGPT settings.",
                 20, 105, contentWidth() - 16, 40, MUTED);
     }

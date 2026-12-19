@@ -26,7 +26,6 @@ public final class EverydayMandarin implements ClientModInitializer {
     private KeyBinding openLessons;
     private WorldConversation conversation;
     private ClientWorld world;
-    private int suggested = -1;
     private boolean joinHint = true;
 
     @Override
@@ -68,7 +67,7 @@ public final class EverydayMandarin implements ClientModInitializer {
         conversation.stop();
         pace.reset();
         sense.reset();
-        suggested = -1;
+        Immersion.clearRecentEvent();
     }
 
     private static boolean visible(MinecraftClient client) {
@@ -85,12 +84,12 @@ public final class EverydayMandarin implements ClientModInitializer {
             if (inWorld && client.currentScreen == null) {
                 conversation.stop();
                 pace.dismiss();
-                client.setScreen(new MandarinScreen(lessons, suggested, progress));
-                suggested = -1;
+                client.setScreen(new MandarinScreen(lessons, progress));
                 joinHint = false;
             }
         }
         if (!inWorld || Immersion.pace() == Immersion.Pace.OFF) {
+            Immersion.clearRecentEvent();
             conversation.tick(false);
             pace.dismiss();
             return;
@@ -105,12 +104,11 @@ public final class EverydayMandarin implements ClientModInitializer {
             conversation.tick(false);
             return;
         }
-        if (sample.event() != null && !sample.danger()) suggested = lessonIndex(sample.event());
+        if (sample.event() != null && !sample.danger()) Immersion.observeEvent(sample.event());
         conversation.tick(visible && !sample.danger());
         WorldEvent event = pace.tick(sample.event(), sample.danger(), visible && !conversation.busy(),
                 sample.active(), Immersion.pace().seconds);
         if (event != null) {
-            suggested = lessonIndex(event);
             conversation.begin(event);
         }
         if (joinHint && visible && !sample.danger() && !openLessons.isUnbound()) {
@@ -124,12 +122,5 @@ public final class EverydayMandarin implements ClientModInitializer {
             };
             client.inGameHud.setOverlayMessage(tip, false);
         }
-    }
-
-    private int lessonIndex(WorldEvent event) {
-        for (int i = 0; i < lessons.size(); i++) {
-            if (lessons.get(i).id().equals(event.scene())) return i;
-        }
-        return -1;
     }
 }

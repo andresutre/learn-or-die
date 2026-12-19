@@ -15,7 +15,11 @@ When a question comes up, the following controls work while you move.
 - **Insert** picks the first reply. **End** picks the second. A matching answer plays aloud. If you miss, the speaker asks again in simpler Chinese. Another miss plays a model reply.
 - **Backslash** replays the line slowly and shows Chinese with pinyin. Press it again for the English meaning.
 - To answer by voice, bind **Hold to speak · local Mandarin reply** under **Options > Controls > Key Binds > Everyday Mandarin**. It starts unbound. When the choices appear, hold your key, wait for 录音中, say the matching reply and release. A local recognizer checks the displayed wording, ignoring spaces and punctuation. It also understands requests such as 能再说一遍吗？ and 请说慢一点。 If it cannot match your words, try again or press a reply key. It never scores an unmatched transcript as a mistake.
-- **Home** opens the lessons with a suggestion based on recent activity. You can also rebind all four keyboard shortcuts in Controls.
+- **Home** opens the lessons. Select **刚才 · Practice this moment** to revisit a recent event. The same shortcut appears at the bottom of the tutor. You can rebind all four keyboard shortcuts in Controls.
+
+If you heard a question, this shortcut replays it. After an observation, such as a change in the weather, it offers a question about that event. Choose a Chinese reply and listen to the example. **提示 Help** reveals pinyin and English. **再练 Again** lets you try again without affecting your score.
+
+The client remembers one event for up to two minutes. For the first 30 seconds, walking or a change in the weather won't replace an interaction such as a trade. Changing worlds or turning off world prompts clears the event.
 
 These are local conversations. Villagers still trade normally. Your answers do not change trades, appear in chat or go to a server. World prompts use packaged audio and never start ChatGPT or turn on the microphone by themselves. A screen, loss of focus or detected danger cancels the current prompt and any recording. Damage, attacks and nearby visible hostile mobs are some of the danger signals. The mod cannot anticipate every threat.
 
@@ -53,7 +57,7 @@ When **Send** changes to **Repeat**, **Slow** or **Explain**, confirming the req
 
 The daily goal is three correct replies without help. Each roleplay lasts up to five replies. If you have trouble with quantities at the fruit stall, a later task can ask you for the right number of seedlings. The daily plan uses your recent mistakes, due phrases and offline reviews. **Auto** adjusts the tutor's language as you progress. In reading mode, automatic hints fade as you succeed on spaced reviews.
 
-The tutor can make mistakes. Its assessments affect the tutor schedule and practice totals. The offline answer keys and review queue stay separate. If the connection fails, use **Offline** to return to the original lessons.
+The tutor can make mistakes. Its assessments affect the tutor schedule and practice totals. If a conversation fails to start, select **离线练习 Offline practice** to practice the selected scene or a related skill with recorded audio. **返回 Back** takes you back to the same scene. **重试 Retry** makes a new request to ChatGPT. Opening offline practice never sends a request. If tutor audio is muted or fails, the Chinese line appears automatically.
 
 ### Account, usage and privacy
 
@@ -87,7 +91,7 @@ The mod keeps audio in memory and passes it to a local process. Offline speaking
 
 ## Build and install
 
-Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.4.1.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
+Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.5.0.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
 
 Offline lessons, reviews and both playback speeds work with the JAR alone. To install or update the tutor, local transcription and local speech synthesis, use 64-bit Python 3.11 on Windows. Run this command from this directory, using the Minecraft folder that contains `mods`.
 

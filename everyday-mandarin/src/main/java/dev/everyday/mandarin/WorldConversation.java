@@ -34,6 +34,7 @@ final class WorldConversation {
         };
         if (question && !listenOnly) {
             turn = new WorldTurn(Immersion.deck().next(event, System.currentTimeMillis()), random.nextBoolean());
+            Immersion.rememberPrompt(turn.card);
         } else {
             var lines = WorldTurn.thoughts(event);
             turn = new WorldTurn(event, lines.get((listenOnly ? visit : visit / 2) % lines.size()));

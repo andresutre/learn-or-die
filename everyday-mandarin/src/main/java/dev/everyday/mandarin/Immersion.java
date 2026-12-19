@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.util.Util;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -40,6 +41,7 @@ final class Immersion {
             new TypeToken<Map<String, Lesson.Line>>() {}.getType());
     private static final List<Integer> SPEAKERS = List.of(-1, 3, 5, 7);
     private static final Gson JSON = new Gson();
+    private static final RecentWorldEvent RECENT = new RecentWorldEvent();
     private static final class Preferences {
         boolean listen = true;
         boolean labels = true;
@@ -79,7 +81,10 @@ final class Immersion {
             case LABELS -> prefs.labels = !prefs.labels;
             case PINYIN -> prefs.pinyin = !prefs.pinyin;
             case CUES -> prefs.cues = !prefs.cues;
-            case PACE -> prefs.pace = Pace.values()[(prefs.pace.ordinal() + 1) % Pace.values().length];
+            case PACE -> {
+                prefs.pace = Pace.values()[(prefs.pace.ordinal() + 1) % Pace.values().length];
+                if (prefs.pace == Pace.OFF) clearRecentEvent();
+            }
             case VOICE -> prefs.speaker = SPEAKERS.get((SPEAKERS.indexOf(prefs.speaker) + 1) % SPEAKERS.size());
         }
         if (damaged) return;
@@ -115,6 +120,13 @@ final class Immersion {
     static String error() { return error; }
     static Situation scene(String id) { return SCENES.get(id); }
     static Lesson.Line cue(String key) { return CUES.get(key); }
+    static void observeEvent(WorldEvent event) { RECENT.observe(event, Util.getMeasuringTimeMs()); }
+    static void rememberPrompt(WorldCard card) { RECENT.rememberPrompt(card, Util.getMeasuringTimeMs()); }
+    static WorldCard recentPrompt() { return RECENT.promptAt(Util.getMeasuringTimeMs()); }
+    static void clearRecentEvent() { RECENT.clear(); }
+    static WorldEvent recentEvent() {
+        return pace() == Pace.OFF ? null : RECENT.eventAt(Util.getMeasuringTimeMs());
+    }
 
     static String goal(TutorBridge.Context ctx) {
         Situation scene = scene(ctx.scene());

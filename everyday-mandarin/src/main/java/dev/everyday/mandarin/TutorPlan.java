@@ -193,6 +193,11 @@ final class TutorPlan {
             "能送到家吗", List.of("furniture", "shopping"),
             "漏水", List.of("building", "renting"));
 
+    static boolean matchesOfflineFocus(String phrase, String focus) {
+        Focus skill = OFFLINE_SKILLS.get(phrase);
+        return skill != null && skill.id().equals(focus);
+    }
+
     private final Path file;
     private final Map<String, Progress> drills = new LinkedHashMap<>();
     private long day;

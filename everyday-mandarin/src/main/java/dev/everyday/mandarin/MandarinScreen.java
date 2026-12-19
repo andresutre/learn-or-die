@@ -23,7 +23,6 @@ public final class MandarinScreen extends Screen {
     private static final int PANEL_HEIGHT = 228;
 
     private final List<Lesson> lessons;
-    private final int suggested;
     private final ReviewBook progress;
     private final SpeakingPractice microphone = new SpeakingPractice();
     private final List<Integer> choiceOrder = new ArrayList<>();
@@ -43,14 +42,15 @@ public final class MandarinScreen extends Screen {
     private int dueCount;
     private long nextDueCheck;
     private ButtonWidget recordButton;
+    private WorldEvent recentEvent;
+    private int suggested = -1;
     private int left;
     private int top;
     private int panelWidth;
 
-    public MandarinScreen(List<Lesson> lessons, int suggested, ReviewBook progress) {
+    public MandarinScreen(List<Lesson> lessons, ReviewBook progress) {
         super(Text.literal("Everyday Mandarin"));
         this.lessons = List.copyOf(lessons);
-        this.suggested = suggested;
         this.progress = progress;
         this.translation = !Immersion.enabled();
     }
@@ -67,8 +67,15 @@ public final class MandarinScreen extends Screen {
         top = (height - PANEL_HEIGHT) / 2;
         switch (page) {
             case MENU -> {
+                recentEvent = Immersion.recentEvent();
+                suggested = suggestedLesson(recentEvent);
                 button(panelWidth - 114, 9, 100, 23, "听力  Immersion", () ->
                         client.setScreen(new ImmersionScreen(this)));
+                if (recentEvent != null) {
+                    button(14, 44, panelWidth - 28, 20, "刚才 · " + recentEvent.title() + "  /  Practice this moment",
+                            () -> LocalPracticeScreen.openWorld(this, client))
+                            .setTooltip(Tooltip.of(Text.literal("Practice a Mandarin question about what just happened.")));
+                }
                 int cell = (panelWidth - 32) / 2;
                 for (int i = 0; i < lessons.size(); i++) {
                     int index = i;
@@ -189,6 +196,13 @@ public final class MandarinScreen extends Screen {
 
     private void tutor(int preferred) {
         client.setScreen(new TutorScreen(this, lessons, preferred, progress));
+    }
+
+    private int suggestedLesson(WorldEvent event) {
+        for (int i = 0; event != null && i < lessons.size(); i++) {
+            if (lessons.get(i).id().equals(event.scene())) return i;
+        }
+        return -1;
     }
 
     int lessonCount() { return lessons.size(); }
@@ -327,8 +341,12 @@ public final class MandarinScreen extends Screen {
 
     @Override
     public void tick() {
-        if (page == Page.MENU && System.currentTimeMillis() >= nextDueCheck) {
-            refreshDueCount();
+        if (page == Page.MENU) {
+            if (recentEvent != Immersion.recentEvent()) {
+                clearAndInit();
+            } else if (System.currentTimeMillis() >= nextDueCheck) {
+                refreshDueCount();
+            }
         }
         if (page == Page.SPEAK_REPLY || page == Page.SPEAK_EXAMPLE) {
             if (!client.isWindowFocused() && (microphone.recording() || microphone.busy())) {
@@ -453,10 +471,11 @@ public final class MandarinScreen extends Screen {
     }
 
     private void drawMenu(DrawContext ctx) {
-        boolean nearby = suggested >= 0 && suggested < lessons.size();
-        String instruction = finishedReview ? "Review complete." : nearby ? (Immersion.enabled() ? "推荐  " : "Try ") + title(lessons.get(suggested))
-                : Immersion.enabled() ? "先听，再说。  Listen first, then speak." : "Say your reply aloud before you choose it.";
-        paragraph(ctx, instruction, 14, 50, panelWidth - 28, 16, nearby || finishedReview ? GOLD : MUTED, 1);
+        if (recentEvent == null) {
+            String instruction = finishedReview ? "Review complete." : Immersion.enabled()
+                    ? "先听，再说。  Listen first, then speak." : "Say your reply aloud before you choose it.";
+            paragraph(ctx, instruction, 14, 50, panelWidth - 28, 16, finishedReview ? GOLD : MUTED, 1);
+        }
         int cell = (panelWidth - 32) / 2;
         for (int i = 0; i < lessons.size(); i++) {
             int x = left + 14 + (i % 2) * (cell + 4);
