@@ -43,7 +43,7 @@ def error_code(error, status=0):
             return ERROR_CODES[code]
         if error.get("param") in ("model", "text", "text.format", "text.format.type"):
             return "model"
-    return {401: "signin", 403: "plan", 408: "timeout", 429: "limit", 504: "timeout"}.get(
+    return {401: "signin", 403: "permission", 408: "timeout", 429: "limit", 504: "timeout"}.get(
         status, "unavailable"
     )
 
