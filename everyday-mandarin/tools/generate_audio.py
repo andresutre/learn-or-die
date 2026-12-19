@@ -9,6 +9,8 @@ import numpy as np
 import sherpa_onnx
 import soundfile as sf
 
+from generate_mouth import generate_mouth
+
 ASSETS = Path(__file__).resolve().parents[1] / "src/main/resources/assets/everyday_mandarin"
 
 
@@ -119,6 +121,7 @@ def generate(model, force, refresh_tones=False):
             sf.write(temp, samples, clip.sample_rate, format="OGG", subtype="VORBIS")
             temp.replace(path)
     (ASSETS / "sounds.json").write_text(json.dumps(sounds, indent=2) + "\n", "utf-8")
+    generate_mouth()
     print(f"Checked {len(sounds)} voice clips")
 
 
