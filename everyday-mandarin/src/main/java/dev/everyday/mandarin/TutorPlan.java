@@ -76,11 +76,26 @@ final class TutorPlan {
         }
     }
 
-    private record Save(int version, long day, int passes, Map<String, Progress> drills) {}
+    private record Course(TutorLanguage stage, int earned, boolean retry) {
+        Course assess(boolean pass, Support support) {
+            if (!pass) {
+                return retry ? new Course(stage.step(-1), 0, false) : new Course(stage, earned, true);
+            }
+            if (support == Support.HELP) {
+                return this;
+            }
+            return earned + 1 == STAGE_GOAL
+                    ? new Course(stage.step(1), 0, false)
+                    : new Course(stage, earned + 1, false);
+        }
+    }
+
+    private record Save(int version, long day, int passes, Map<String, Progress> drills, Course course, String mode) {}
 
     private static final Gson GSON = new Gson();
     private static final TypeAdapter<Save> SAVE = GSON.getAdapter(Save.class);
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
+    private static final int STAGE_GOAL = 3;
     private static final int DAILY_GOAL = 3;
     private static final long RETRY_INTERVAL = Duration.ofMinutes(10).toMillis();
     private static final List<Duration> PASS_INTERVALS = List.of(
@@ -200,6 +215,8 @@ final class TutorPlan {
 
     private final Path file;
     private final Map<String, Progress> drills = new LinkedHashMap<>();
+    private Course course = new Course(TutorLanguage.ENGLISH, 0, false);
+    private TutorLanguage fixed;
     private long day;
     private int passes;
     private boolean readFailed;
@@ -221,18 +238,39 @@ final class TutorPlan {
                 if (json.peek() != JsonToken.END_DOCUMENT || !valid(saved)) {
                     throw new IOException("Invalid tutor progress");
                 }
+                if (saved.version() == VERSION) {
+                    plan.fixed = "AUTO".equals(saved.mode()) ? null : TutorLanguage.valueOf(saved.mode());
+                    plan.course = saved.course();
+                }
                 plan.drills.putAll(saved.drills());
                 plan.day = saved.day();
                 plan.passes = saved.passes();
             }
         } catch (NoSuchFileException exception) {
             return plan;
-        } catch (IOException | JsonParseException | IllegalStateException | NumberFormatException
+        } catch (IOException | JsonParseException | IllegalStateException | IllegalArgumentException
                  | SecurityException exception) {
             plan.readFailed = true;
             plan.error = "Couldn't load tutor progress. Changes are session-only.";
         }
         return plan;
+    }
+
+    TutorLanguage language() {
+        return automaticLanguage() ? course.stage() : fixed;
+    }
+
+    boolean automaticLanguage() {
+        return fixed == null;
+    }
+
+    void cycleLanguage() {
+        if (automaticLanguage()) {
+            fixed = TutorLanguage.ENGLISH;
+        } else {
+            fixed = fixed == TutorLanguage.CHINESE_ONLY ? null : fixed.step(1);
+        }
+        save();
     }
 
     List<TutorBridge.Context> choices(String suggested, List<Lesson> lessons, ReviewBook book, long nowMillis) {
@@ -302,9 +340,10 @@ final class TutorPlan {
         if (pass && support == Support.NONE) {
             passes = Math.min(DAILY_GOAL, passes + 1);
         }
-        if (!readFailed) {
-            save();
+        if (automaticLanguage()) {
+            course = course.assess(pass, support);
         }
+        save();
     }
 
     String summary(long nowMillis) {
@@ -433,8 +472,14 @@ final class TutorPlan {
     }
 
     private static boolean valid(Save saved) {
-        if (saved == null || saved.version() != VERSION || saved.passes() < 0 || saved.passes() > DAILY_GOAL
+        if (saved == null || (saved.version() != 1 && saved.version() != VERSION)
+                || saved.passes() < 0 || saved.passes() > DAILY_GOAL
                 || saved.drills() == null) {
+            return false;
+        }
+        Course course = saved.course();
+        if (saved.version() == VERSION && (saved.mode() == null || course == null || course.stage() == null
+                || course.earned() < 0 || course.earned() >= STAGE_GOAL)) {
             return false;
         }
         for (var entry : saved.drills().entrySet()) {
@@ -452,11 +497,15 @@ final class TutorPlan {
     }
 
     private void save() {
+        if (readFailed) {
+            return;
+        }
         try {
             Path directory = Files.createDirectories(file.getParent());
             Path temporary = Files.createTempFile(directory, "mandarin-tutor-", ".tmp");
             try {
-                Files.writeString(temporary, SAVE.toJson(new Save(VERSION, day, passes, drills)),
+                String mode = automaticLanguage() ? "AUTO" : fixed.name();
+                Files.writeString(temporary, SAVE.toJson(new Save(VERSION, day, passes, drills, course, mode)),
                         StandardCharsets.UTF_8);
                 Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
                 error = null;

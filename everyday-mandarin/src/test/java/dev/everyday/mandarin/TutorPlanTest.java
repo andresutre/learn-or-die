@@ -229,15 +229,112 @@ class TutorPlanTest {
     }
 
     @Test
-    void preservesAnUnreadableSaveWhileTrackingProgressForTheSession() throws IOException {
-        String original = "{\"version\":99,\"future\":true}";
-        Files.writeString(file, original);
-        TutorPlan plan = TutorPlan.load(file);
-        assertNotNull(plan.error());
+    void advancesEveryThreeQualifyingRepliesIndependentlyOfDailyAndSpacedReviewCounts() {
+        var plan = TutorPlan.load(file);
+        assertTrue(plan.automaticLanguage());
+        assertEquals(TutorLanguage.ENGLISH, plan.language());
         var market = plan.choices("", LESSONS, book, NOW).get(1);
-        plan.record(market, turn("pass", "price", "多少钱"), NOW);
-        assertTrue(plan.summary(NOW).startsWith("Today 1/3"));
-        assertEquals(original, Files.readString(file));
+        var answer = turn("pass", "price", "多少钱");
+        plan.record(market, answer, NOW, TutorPlan.Support.AUTO);
+        plan.record(market, answer, NOW, TutorPlan.Support.AUTO);
+        plan.record(market, answer, NOW, TutorPlan.Support.HELP);
+        plan.record(market, turn("unclear", "price", ""), NOW);
+        plan = TutorPlan.load(file);
+        assertEquals(TutorLanguage.ENGLISH, plan.language());
+        plan.record(market, answer, NOW, TutorPlan.Support.AUTO);
+        assertEquals(TutorLanguage.BILINGUAL, plan.language());
+        assertEquals("Today 0/3 unaided · 0 to review", plan.summary(NOW));
+
+        for (var stage : List.of(TutorLanguage.CHINESE_FIRST, TutorLanguage.CHINESE_ONLY, TutorLanguage.CHINESE_ONLY)) {
+            for (int i = 0; i < 3; i++) {
+                plan.record(market, answer, NOW);
+            }
+            plan = TutorPlan.load(file);
+            assertEquals(stage, plan.language());
+        }
+        assertEquals("Today 3/3 unaided · 0 to review", plan.summary(NOW));
+        assertEquals(1, plan.choices("", LESSONS, book, NOW).get(1).level());
+    }
+
+    @Test
+    void restoresSupportAfterTwoRetriesAndCanProgressAgainBeforeTheDrillIsDue() {
+        var plan = TutorPlan.load(file);
+        var market = plan.choices("", LESSONS, book, NOW).get(1);
+        var answer = turn("pass", "price", "多少钱");
+        var retry = turn("retry", "price", "多少钱");
+        for (int i = 0; i < 6; i++) {
+            plan.record(market, answer, NOW);
+        }
+        plan.record(market, retry, NOW);
+        plan.record(market, answer, NOW, TutorPlan.Support.HELP);
+        plan = TutorPlan.load(file);
+        assertEquals(TutorLanguage.CHINESE_FIRST, plan.language());
+        plan.record(market, retry, NOW, TutorPlan.Support.HELP);
+        assertEquals(TutorLanguage.BILINGUAL, plan.language());
+        for (int i = 0; i < 3; i++) {
+            plan.record(market, answer, NOW, TutorPlan.Support.AUTO);
+        }
+        assertEquals(TutorLanguage.CHINESE_FIRST, plan.language());
+    }
+
+    @Test
+    void fixedLanguagesPersistAndPauseOnlyTheAutomaticCourse() {
+        var plan = TutorPlan.load(file);
+        var market = plan.choices("", LESSONS, book, NOW).get(1);
+        var answer = turn("pass", "price", "多少钱");
+        plan.record(market, answer, NOW);
+        plan.record(market, answer, NOW);
+        for (var language : List.of(TutorLanguage.ENGLISH, TutorLanguage.BILINGUAL,
+                TutorLanguage.CHINESE_FIRST, TutorLanguage.CHINESE_ONLY)) {
+            plan.cycleLanguage();
+            plan = TutorPlan.load(file);
+            assertFalse(plan.automaticLanguage());
+            assertEquals(language, plan.language());
+            plan.record(market, answer, NOW);
+        }
+        plan.record(market, turn("retry", "price", "多少钱"), NOW);
+        plan.cycleLanguage();
+        plan = TutorPlan.load(file);
+        assertTrue(plan.automaticLanguage());
+        assertEquals(TutorLanguage.ENGLISH, plan.language());
+        assertEquals("Today 3/3 unaided · 1 to review", plan.summary(NOW));
+        plan.record(market, answer, NOW + DAY);
+        assertEquals(TutorLanguage.BILINGUAL, plan.language());
+    }
+
+    @Test
+    void upgradesOldDrillsOnlyWhenTheLearnerMakesAChange() throws IOException {
+        String old = """
+                {"version":1,"day":0,"passes":2,"drills":{"price/多少钱":{
+                "skill":"PRICE","step":2,"due":0,"retry":false,"mistakes":1,"scene":"market","phrase":"多少钱"}}}
+                """;
+        Files.writeString(file, old);
+        var plan = TutorPlan.load(file);
+        assertNull(plan.error());
+        assertTrue(plan.automaticLanguage());
+        assertEquals(TutorLanguage.ENGLISH, plan.language());
+        assertEquals(old, Files.readString(file));
+        plan.cycleLanguage();
+        plan = TutorPlan.load(file);
+        assertEquals(2, plan.choices("", LESSONS, book, NOW).get(1).level());
+        assertEquals("多少钱", plan.choices("", LESSONS, book, NOW).get(0).review());
+    }
+
+    @Test
+    void preservesAnUnreadableSaveWhileTrackingProgressForTheSession() throws IOException {
+        String invalidCourse = """
+                {"version":2,"drills":{},"mode":"AUTO","course":{"stage":"ENGLISH","earned":3,"retry":false}}
+                """;
+        for (String original : List.of("{\"version\":99,\"future\":true}", invalidCourse)) {
+            Files.writeString(file, original);
+            TutorPlan plan = TutorPlan.load(file);
+            assertNotNull(plan.error());
+            plan.cycleLanguage();
+            var market = plan.choices("", LESSONS, book, NOW).get(1);
+            plan.record(market, turn("pass", "price", "多少钱"), NOW);
+            assertTrue(plan.summary(NOW).startsWith("Today 1/3"));
+            assertEquals(original, Files.readString(file));
+        }
     }
 
     private static TutorBridge.Turn turn(String result, String focus, String phrase) {
