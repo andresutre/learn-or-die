@@ -15,7 +15,7 @@ class WorldCaptionTest {
     private final WorldTurn turn = new WorldTurn(CARD, false);
 
     private WorldCaption caption(TutorLanguage language) {
-        return WorldCaption.of(turn, language, KEYS, "", LISTEN_FIRST, false);
+        return WorldCaption.of(turn, language, KEYS, "", LISTEN_FIRST);
     }
 
     private void waitForChoices() {
@@ -58,18 +58,18 @@ class WorldCaptionTest {
     void mutedAndRecordingStatesDoNotAdvertiseUnavailableShortcuts() {
         waitForChoices();
         var keys = new WorldCaption.Controls("", "", "", "1", "2");
-        var silent = WorldCaption.of(turn, ENGLISH, keys, "", MUTED, false);
+        var silent = WorldCaption.of(turn, ENGLISH, keys, "", MUTED);
         assertEquals(CARD.prompt().zh(), silent.line());
         assertNull(silent.help());
         assertNull(silent.extra());
         assertEquals("1", silent.left().key());
-        var recording = WorldCaption.of(turn, ENGLISH, KEYS, "录音中", VOICED, false);
+        var recording = WorldCaption.of(turn, ENGLISH, KEYS, "录音中", VOICED);
         assertNull(recording.help());
         assertNull(recording.extra());
         assertEquals("录音中", recording.heading());
         turn.explain();
         turn.explain();
-        assertEquals("More time", WorldCaption.of(turn, ENGLISH, KEYS, "", MUTED, false).help().label());
+        assertEquals("More time", WorldCaption.of(turn, ENGLISH, KEYS, "", MUTED).help().label());
     }
 
     @Test
@@ -78,6 +78,7 @@ class WorldCaptionTest {
         turn.answer(true, false, true, true, PracticeLog.load(temp.resolve("log")), 1);
         assertTrue(caption(ENGLISH).success());
         assertEquals("Replay", caption(ENGLISH).help().label());
+        assertNull(caption(ENGLISH).extra());
         assertEquals(CARD.answer().en(), caption(BILINGUAL).translation());
         assertTrue(caption(CHINESE_FIRST).translation().isEmpty());
         assertEquals(CARD.answer().py(), caption(CHINESE_FIRST).detail());
@@ -111,20 +112,45 @@ class WorldCaptionTest {
     }
 
     @Test
-    void subtitleShiftClearsTheReticleAndHeldItemName() {
+    void observationsOnlyShowThePhraseUntilThePlayerAsksForHelp() {
+        var line = ActionLesson.find("chop").line();
+        var thought = new WorldTurn(CARD.event(), line);
+        var plain = WorldCaption.of(thought, ENGLISH, KEYS, "", VOICED);
+        assertEquals(line.zh(), plain.line());
+        assertTrue(plain.heading().isEmpty());
+        assertTrue(plain.detail().isEmpty());
+        assertNull(plain.help());
+        assertNull(plain.extra());
+        thought.explain();
+        assertEquals(line.py(), WorldCaption.of(thought, ENGLISH, KEYS, "", VOICED).detail());
+    }
+
+    @Test
+    void captionsStayCenteredBetweenTheReticleAndItemNameWithOrWithoutTheTeacher() {
         for (int w : new int[]{320, 427, 640, 1280}) {
             for (int h : new int[]{240, 268, 360, 720}) {
-                for (int panel : new int[]{68, 78, 88, 98}) {
+                for (int panel : new int[]{26, 49, 64, 86}) {
                     for (boolean portrait : new boolean[]{true, false}) {
-                        var pos = WorldHud.Position.fit(w, h, panel, portrait, true);
-                        assertTrue(pos.x() >= 6);
-                        assertTrue(pos.x() + pos.scale() * (portrait ? 256 : 192) <= w - 6);
+                        var pos = WorldHud.Position.fit(w, h, 202, panel, portrait, false);
+                        assertEquals(w / 2, pos.center());
+                        assertTrue(pos.scale() > 0);
                         assertTrue(pos.y() >= h / 2f + 7.99);
-                        assertTrue(pos.y() + panel * pos.scale() <= h - 60);
-                        if (portrait) assertTrue(pos.x() + 186 * pos.scale() >= w / 2f + 7.99);
+                        assertTrue(pos.y() + panel * pos.scale() <= h - 61);
+                        float right = pos.center() + 101 * pos.scale();
+                        assertTrue(right <= w - 8);
+                        if (portrait) assertTrue(right < w - ActionHud.portraitWidth(w, h) - 4);
                     }
                 }
             }
         }
+    }
+
+    @Test
+    void wideCaptionsMoveOnlyAsFarAsNeededToClearTheSubtitleColumn() {
+        var narrow = WorldHud.Position.fit(320, 240, 202, 49, true, true);
+        assertEquals(1f, narrow.scale());
+        assertEquals(224, narrow.center() + 101 * narrow.scale());
+        var wide = WorldHud.Position.fit(640, 360, 202, 49, true, true);
+        assertEquals(320, wide.center());
     }
 }

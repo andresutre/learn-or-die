@@ -11,7 +11,7 @@ record WorldCaption(String heading, String line, String detail, String translati
     record Controls(String help, String menu, String speak, String left, String right) {}
 
     static WorldCaption of(WorldTurn turn, TutorLanguage language, Controls keys, String status,
-                           Audio audio, boolean narration) {
+                           Audio audio) {
         boolean english = language.englishTask();
         boolean show = turn.choicesVisible();
         boolean correct = turn.stage() == WorldTurn.Stage.CORRECT;
@@ -19,7 +19,7 @@ record WorldCaption(String heading, String line, String detail, String translati
         String detail = turn.displayDetail();
         boolean helped = turn.help().manual();
         String heading = switch (turn.stage()) {
-            case THOUGHT -> narration ? "林老师" : turn.event.title();
+            case THOUGHT -> "";
             case QUESTION -> show ? (english ? "Your turn" : "轮到你") : turn.event.title();
             case RETRY -> english ? "Try again" : "再试一次";
             case CORRECT -> english ? "Well done" : "说得好";
@@ -29,16 +29,19 @@ record WorldCaption(String heading, String line, String detail, String translati
         boolean meaning = feedback && (english || turn.help() == WorldTurn.Help.MEANING
                 || language == TutorLanguage.CHINESE_FIRST && helped);
         String hint = english ? "Hint" : "提示";
-        if (meaning || turn.help() == WorldTurn.Help.MEANING || narration && helped) {
+        if (meaning || turn.help() == WorldTurn.Help.MEANING) {
             hint = audio == Audio.MUTED ? (english ? "More time" : "延长") : (english ? "Replay" : "重听");
         } else if (pinyin || helped) {
             hint = english ? "Meaning" : "释义";
         }
         Key help = Key.shortcut(keys.help(), hint);
-        Key extra = show && !keys.speak().isEmpty()
-                ? new Key(keys.speak(), english ? "Hold to speak" : "按住说")
-                : Key.shortcut(keys.menu(), english ? "Menu" : "菜单");
-        if (!status.isEmpty()) {
+        Key extra = null;
+        if (turn.asking()) {
+            extra = show && !keys.speak().isEmpty()
+                    ? new Key(keys.speak(), english ? "Hold to speak" : "按住说")
+                    : Key.shortcut(keys.menu(), english ? "Menu" : "菜单");
+        }
+        if (heading.isEmpty() || !status.isEmpty()) {
             heading = status;
             extra = help = null;
         }

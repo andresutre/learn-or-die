@@ -7,10 +7,10 @@ import java.util.function.ToIntFunction;
 record ActionCaption(List<Word> words, String english, int textWidth, int englishWidth, int height) {
     record Word(String hanzi, String pinyin, int color, int hanziX, int pinyinX) {}
 
-    private static final int SKY = 0xff8ad9ff;
-    private static final int PAPER = 0xfffff1d8;
-    private static final int AMBER = 0xffffbf63;
-    private static final int LEAF = 0xffa6ed91;
+    private static final int SKY = 0xffc7e6f4;
+    private static final int PAPER = 0xfffff8e9;
+    private static final int AMBER = 0xffffcc83;
+    private static final int LEAF = 0xffa5e2c1;
 
     static ActionCaption of(Lesson.Line line, String verb, TutorLanguage language, ToIntFunction<String> measure) {
         String zh = line.zh();

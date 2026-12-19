@@ -177,7 +177,7 @@ final class WorldConversation {
         if (capturing) {
             message = microphone.opening() ? "准备录音…" : microphone.recording() ? "录音中 · 松开结束" : "识别中…";
         }
-        var caption = WorldCaption.of(turn, language, keys, message, audioMode(), narration);
+        var caption = WorldCaption.of(turn, language, keys, message, audioMode());
         var pose = TeacherPose.at(portraitTicks, turn, MandarinAudio.mouth());
         WorldHud.draw(ctx, caption, narration ? action : null, language, pose);
     }

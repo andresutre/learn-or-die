@@ -4,31 +4,39 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.util.Arm;
 import net.minecraft.util.Identifier;
 
 import static dev.everyday.mandarin.TeacherPose.*;
 
 final class ActionHud {
     private static final Identifier TEACHER = new Identifier("everyday_mandarin", "textures/gui/teacher.png");
-    private static final Identifier FRAME = new Identifier("everyday_mandarin", "textures/gui/dialogue.png");
-    private static final Identifier PLAIN = new Identifier("everyday_mandarin", "textures/gui/dialogue_plain.png");
 
     private record Layout(ActionLesson lesson, TutorLanguage language, TextRenderer font, ActionCaption caption) {}
     private static Layout layout;
 
     private ActionHud() {}
 
-    static void frame(DrawContext ctx, boolean portrait, TeacherPose pose, int height) {
-        int width = portrait ? 256 : 192;
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        ctx.drawTexture(portrait ? FRAME : PLAIN, 0, 0, width, height, 0, 0, width * 3, 204, width * 3, 204);
-        RenderSystem.disableBlend();
-        if (!portrait) return;
+    static int portraitWidth(int width, int height) {
+        return Math.max(0, Math.min(Math.min(96, height / 5), width / 2 - 128));
+    }
+
+    static void corner(DrawContext ctx, TeacherPose pose) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        int width = ctx.getScaledWindowWidth();
+        int height = ctx.getScaledWindowHeight();
+        int size = portraitWidth(width, height);
+        boolean offhand = client.player != null && client.player.getMainArm() == Arm.LEFT
+                && !client.player.getOffHandStack().isEmpty();
+        int clearance = client.options.getShowSubtitles().getValue() ? 80 : offhand ? 26 : 0;
+        teacher(ctx, pose, width - size - 4, height - clearance, size);
+    }
+
+    static void teacher(DrawContext ctx, TeacherPose pose, int left, int bottom, int size) {
         var matrices = ctx.getMatrices();
         matrices.push();
-        matrices.translate(186, height - 85, 0);
-        matrices.scale((float) 66 / WIDTH, (float) 82 / (HEIGHT - 2), 1);
+        matrices.translate(left, bottom - size * 5 / 4f, 0);
+        matrices.scale((float) size / WIDTH, size * 1.25f / (HEIGHT - 2), 1);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         ctx.drawTexture(TEACHER, 0, 0, pose.eyesX(), pose.y() + 1, WIDTH, SPLIT - 1, SHEET_WIDTH, SHEET_HEIGHT);
@@ -38,18 +46,22 @@ final class ActionHud {
         matrices.pop();
     }
 
-    static void words(DrawContext ctx, ActionLesson lesson, TutorLanguage language) {
+    static ActionCaption caption(ActionLesson lesson, TutorLanguage language) {
         TextRenderer font = MinecraftClient.getInstance().textRenderer;
         if (layout == null || layout.lesson() != lesson || layout.language() != language || layout.font() != font) {
             layout = new Layout(lesson, language, font,
                     ActionCaption.of(lesson.line(), lesson.verb(), language, font::getWidth));
         }
-        ActionCaption caption = layout.caption();
+        return layout.caption();
+    }
+
+    static void words(DrawContext ctx, ActionCaption caption, int center, int top, int width) {
+        TextRenderer font = MinecraftClient.getInstance().textRenderer;
         var matrices = ctx.getMatrices();
         int start = -caption.textWidth() / 2;
-        float scale = Math.min(1, 166f / Math.max(caption.textWidth(), caption.englishWidth()));
+        float scale = Math.min(1, (float) width / Math.max(caption.textWidth(), caption.englishWidth()));
         matrices.push();
-        matrices.translate(96, 41 - caption.height() * scale / 2, 0);
+        matrices.translate(center, top + caption.height() * (1 - scale) / 2, 0);
         matrices.scale(scale, scale, 1);
         for (ActionCaption.Word word : caption.words()) {
             if (!word.pinyin().isEmpty()) {

@@ -2,7 +2,6 @@ import {writeFileSync} from "node:fs";
 import {Resvg} from "@resvg/resvg-js";
 import {PNG} from "pngjs";
 import {portrait} from "./portrait.mjs";
-import {dialogueFrame} from "./dialogue-frame.mjs";
 
 const width = 128, height = 160;
 const phases = 32, expressions = 4, posesPerRow = 4;
@@ -35,7 +34,3 @@ for (let phase = 0; phase < phases; phase++) {
 
 const dest = new URL("../src/main/resources/assets/everyday_mandarin/textures/gui/teacher.png", import.meta.url);
 writeFileSync(dest, PNG.sync.write(sheet));
-for (const [file, showTeacher] of [["dialogue.png", true], ["dialogue_plain.png", false]]) {
-    const frame = new Resvg(dialogueFrame(showTeacher), {font: {loadSystemFonts: false}});
-    writeFileSync(new URL(file, dest), frame.render().asPng());
-}

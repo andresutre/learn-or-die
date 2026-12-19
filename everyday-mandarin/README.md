@@ -14,11 +14,11 @@ When a question is due, the teacher might follow up with **要我帮你搬木头
 
 The 24 actions include mining, digging, planting, harvesting and placing blocks. The mod waits for Minecraft to confirm the block change. In Homestead, right-clicking ripe carrots, potatoes or wheat also works when RightClickHarvest replants the crop. Custom crops and tools that bypass ordinary block updates may go unnoticed. A different action can play after four seconds on Normal, three on Often or ten on Calm. Repeating the same action waits for the full prompt interval. A new action leaves an open question alone.
 
-The client also listens for changes in your surroundings. You can hear the morning weather after waking up, a reminder to pick a ripe crop or a suggestion to head home at dusk. There are also lines for starting a ride, walking, shopping, eating, cooking, farming, animals, furniture, building and rain. The same dialogue panel appears above the hotbar. Keep playing if you want to skip it. The game never pauses, opens a quiz or counts an ignored line against you.
+The client also listens for changes in your surroundings. You can hear the morning weather after waking up, a reminder to pick a ripe crop or a suggestion to head home at dusk. There are also lines for starting a ride, walking, shopping, eating, cooking, farming, animals, furniture, building and rain. The phrase appears just above the hotbar. The animated teacher stays in the lower right. Keep playing if you want to skip it. The game never pauses, opens a quiz or counts an ignored line against you.
 
-The teacher, phrase and controls share one panel. It shows your current key bindings and hides unbound shortcuts. During listening practice you hear the question before you see the replies. You can use these default keys while you move.
+While you play, a caption shows just the phrase and your learning aids. When the teacher asks a question, you’ll see your current shortcuts beside the replies. Listening practice gives you time to answer aloud before the choices appear. These are the default keys.
 
-- **Insert** picks the first reply. **End** picks the second. A matching answer earns a check mark and plays aloud. In **English first** and **Bilingual** you also see the pinyin and meaning. If you miss, the speaker asks again in simpler Chinese. Another miss plays a model reply.
+- **Insert** picks the first reply. **End** picks the second. A matching answer turns green and plays aloud. In **English first** and **Bilingual** you also see the pinyin and meaning. If you miss, the speaker asks again in simpler Chinese. Another miss plays a model reply.
 - **Backslash** replays the line slowly and reveals pinyin. Press it again for the English meaning. If you already see both, **Replay** keeps them visible. With sound off, **More time** keeps the line on screen.
 - To answer by voice, bind **Hold to speak · local Mandarin reply** under **Options > Controls > Key Binds > Everyday Mandarin**. It starts unbound. When the choices appear, hold your key, wait for 录音中, say the matching reply and release. A local recognizer checks the displayed wording, ignoring spaces and punctuation. It also understands requests such as 能再说一遍吗？ and 请说慢一点。 If it cannot match your words, try again or press a reply key. It never scores an unmatched transcript as a mistake.
 - **Home** opens the lessons. Select **刚才 · Practice this moment** to revisit a recent event. The tutor offers the same practice under **Try it** for a narrated action or **刚才** for other events. You can rebind all four keyboard shortcuts in Controls.
@@ -124,7 +124,7 @@ The mod keeps audio in memory and passes it to a local process. Offline speaking
 
 ## Build and install
 
-Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.11.0.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
+Use JDK 17 or 21. In this directory, run `gradlew.bat build` on Windows or `./gradlew build` on macOS and Linux. Close Minecraft and put `build/libs/everyday-mandarin-1.11.1.jar` in the instance's `mods` directory. Move any older Everyday Mandarin JAR out of that directory first. Servers need no changes.
 
 Offline lessons, reviews and both playback speeds work with the JAR alone. If your tutor helper predates 1.8.0, rerun the installer for **Teach me** and **Teach this**. The installer also adds the English pronunciation dictionary if it is missing. To install or update the tutor, local transcription and local speech synthesis, use 64-bit Python 3.11 on Windows. Run this command from this directory, using the Minecraft folder that contains `mods`.
 
@@ -148,7 +148,7 @@ The original dialogues live in [lessons.json](src/main/resources/assets/everyday
 
 ## Animate the teacher
 
-Edit [portrait.mjs](tools/portrait.mjs) to change the teacher’s appearance or [dialogue-frame.mjs](tools/dialogue-frame.mjs) to change the panel. With Node.js 24, run `npm ci --prefix tools` and `npm run portrait --prefix tools` from this directory. The generator checks that the eyes and mouth can animate independently and writes the sprite sheet and both dialogue backgrounds bundled with the mod.
+Edit [portrait.mjs](tools/portrait.mjs) to change the teacher’s appearance. With Node.js 24, run `npm ci --prefix tools` and `npm run portrait --prefix tools` from this directory. The generator checks that the eyes and mouth can animate independently and writes the sprite sheet bundled with the mod.
 
 Each digit in `mouth.json` selects a mouth shape for 50 milliseconds. The audio generator estimates the shapes from each recording’s loudness and frequency distribution. To rebuild the timing alone, run `python tools/generate_mouth.py` with NumPy and SoundFile installed.
 

@@ -9,27 +9,25 @@ import net.minecraft.text.Text;
 import java.util.List;
 
 final class WorldHud {
-    private static final int PAPER = 0xfffff3dd;
-    private static final int JADE = 0xff91ebd0;
-    private static final int GOLD = 0xffffd78d;
-    private static final int MUTED = 0xffc7d9de;
-    private static final int INK = 0xff102733;
-    private static final int CENTER = 96;
-    private static final int BODY = 166;
+    private static final int PAPER = 0xfffff8e9;
+    private static final int JADE = 0xff9fe6d2;
+    private static final int MUTED = 0xffc7d8d6;
+    private static final int GOLD = 0xffffcf86;
+    private static final int MAX_BODY = 184;
+    private static final int PAD = 9;
 
-    record Position(float x, float y, float scale) {
-        static Position fit(int width, int height, int panelHeight, boolean portrait, boolean subtitles) {
-            int panelWidth = portrait ? 256 : 192;
-            int bottom = height - 61;
-            float space = Math.max(height / 6f, bottom - height / 2f - 8);
-            float scale = Math.min(1.75f, Math.min(height / 270f, space / panelHeight));
-            scale = Math.min(scale, (width - 16f) / panelWidth);
-            float x = (width - panelWidth * scale) / 2;
-            if (subtitles) {
-                float shift = portrait ? Math.min(68, 58 * scale - 8) : 68;
-                x = Math.max(6, x - shift);
-            }
-            return new Position(x, bottom - panelHeight * scale, scale);
+    record Position(int center, float y, float scale) {
+        static Position fit(int width, int height, int panelWidth, int panelHeight, boolean portrait, boolean subtitles) {
+            int right = portrait ? ActionHud.portraitWidth(width, height) + 10 : 8;
+            if (subtitles) right = Math.max(right, 96);
+            int available = width - right - (subtitles ? 8 : right);
+            int bottom = height - 62;
+            float room = Math.max(height / 6f, bottom - height / 2f - 8);
+            float scale = height >= 480 ? 1.5f : 1;
+            scale = Math.min(scale, Math.min(room / panelHeight, (float) available / panelWidth));
+            int center = width / 2;
+            if (subtitles) center = Math.min(center, (int) (width - right - panelWidth * scale / 2));
+            return new Position(center, bottom - panelHeight * scale, scale);
         }
     }
 
@@ -40,142 +38,129 @@ final class WorldHud {
         MinecraftClient client = MinecraftClient.getInstance();
         TextRenderer font = client.textRenderer;
         boolean portrait = Immersion.portrait();
-        boolean showTip = action != null && !caption.detail().isEmpty();
-        List<OrderedText> detail = action == null ? wrap(font, caption.detail()) : List.of();
+        if (portrait) ActionHud.corner(ctx, pose);
+        boolean tip = action != null && !caption.detail().isEmpty();
+        ActionCaption words = action == null ? null : ActionHud.caption(action, tip ? TutorLanguage.ENGLISH : language);
+        List<OrderedText> detail = wrap(font, tip ? action.tip() : caption.detail());
         List<OrderedText> meaning = wrap(font, caption.translation());
         boolean choices = caption.left() != null;
-        int height = 68;
-        if (choices && !caption.line().isEmpty()) height += 10 * detail.size();
-        if (!choices && detail.size() + meaning.size() > 2) height += 10 * (detail.size() + meaning.size() - 2);
-        var position = Position.fit(ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight(), height, portrait,
-                client.options.getShowSubtitles().getValue());
+        int lineHeight = caption.line().isEmpty() ? 0 : choices ? 13 : 20;
+        boolean hasHeader = !caption.heading().isEmpty();
+        int body = font.getWidth(caption.line()) * 2;
+        int height;
+        if (words != null) {
+            body = Math.max(words.textWidth(), words.englishWidth());
+            height = words.height() + (tip ? 3 : 0);
+        } else {
+            if (hasHeader) body = choices ? MAX_BODY : Math.max(152, body);
+            height = (hasHeader ? 19 : 9) + lineHeight + (choices ? 32 : 0);
+        }
+        for (var line : detail) body = Math.max(body, font.getWidth(line));
+        for (var line : meaning) body = Math.max(body, font.getWidth(line));
+        body = Math.min(MAX_BODY, body);
+        height += 11 * (detail.size() + meaning.size());
+        var pos = Position.fit(ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight(), body + PAD * 2,
+                height, portrait, client.options.getShowSubtitles().getValue());
         var matrices = ctx.getMatrices();
         matrices.push();
-        matrices.translate(position.x(), position.y(), 0);
-        matrices.scale(position.scale(), position.scale(), 1);
-        ActionHud.frame(ctx, portrait, pose, height);
-        if (showTip) {
-            centered(ctx, font, action.tip(), 8, GOLD, 1);
+        matrices.translate(pos.center(), pos.y(), 0);
+        matrices.scale(pos.scale(), pos.scale(), 1);
+        backdrop(ctx, body / 2 + PAD, height);
+        if (words != null) {
+            ActionHud.words(ctx, words, 0, 0, body);
+            lines(ctx, font, detail, words.height(), GOLD);
         } else {
-            header(ctx, font, caption, pose.mouth());
-        }
-        if (action != null) {
-            ActionHud.words(ctx, action, showTip ? TutorLanguage.ENGLISH : language);
-        } else if (choices) {
-            choices(ctx, font, caption, detail);
-        } else {
-            int lines = detail.size() + meaning.size();
-            int y = 41 - Math.min(2, lines) * 6 - 8;
-            centered(ctx, font, caption.line(), y, caption.success() ? JADE : PAPER, 1.8f);
-            int next = lines(ctx, font, detail, y + 20, JADE);
-            lines(ctx, font, meaning, next + 1, MUTED);
+            if (hasHeader) header(ctx, font, caption, body);
+            int y = hasHeader ? 15 : 5;
+            if (lineHeight > 0) {
+                centered(ctx, font, caption.line(), 0, y + lineHeight / 2f, body,
+                        choices ? 1.25f : 2, caption.success() ? JADE : PAPER);
+                y += lineHeight;
+            }
+            y = lines(ctx, font, detail, y + 1, JADE);
+            y = lines(ctx, font, meaning, y, MUTED);
+            if (choices) {
+                int key = Math.min(64, Math.max(font.getWidth(caption.left().key()), font.getWidth(caption.right().key())) + 10);
+                choice(ctx, font, caption.left(), key, y);
+                choice(ctx, font, caption.right(), key, y + 16);
+            }
         }
         matrices.pop();
+    }
+
+    private static void backdrop(DrawContext ctx, int half, int height) {
+        ctx.fillGradient(-half, 0, half, height, 0xb80a1118, 0xd9091119);
+        ctx.fill(-half + 1, -1, half - 1, 0, 0x980a1118);
+        ctx.fill(-half + 1, height, half - 1, height + 1, 0xb0091119);
     }
 
     static void study(DrawContext ctx, ActionLesson lesson, TutorLanguage language, boolean showMeaning,
                       int center, int top, int ticks) {
         boolean portrait = Immersion.portrait();
-        var matrices = ctx.getMatrices();
-        matrices.push();
-        matrices.translate(center - (portrait ? 128 : 96), top, 0);
-        ActionHud.frame(ctx, portrait, TeacherPose.speaking(ticks, MandarinAudio.mouth()), 68);
-        boolean tip = language.englishTask() || showMeaning;
-        centered(ctx, MinecraftClient.getInstance().textRenderer, tip ? lesson.tip() : lesson.verb(), 8, GOLD, 1);
+        if (portrait) {
+            var pose = TeacherPose.speaking(ticks, MandarinAudio.mouth());
+            ActionHud.teacher(ctx, pose, center + 65, top + 67, 64);
+            center -= 34;
+        }
         TutorLanguage reveal = showMeaning || language == TutorLanguage.ENGLISH ? TutorLanguage.ENGLISH
                 : language == TutorLanguage.BILINGUAL ? TutorLanguage.CHINESE_FIRST : TutorLanguage.CHINESE_ONLY;
-        ActionHud.words(ctx, lesson, reveal);
+        ActionCaption words = ActionHud.caption(lesson, reveal);
+        boolean tip = language.englishTask() || showMeaning;
+        int y = top + 26 - (words.height() + (tip ? 14 : 0)) / 2;
+        ActionHud.words(ctx, words, center, y, MAX_BODY);
+        if (tip) centered(ctx, MinecraftClient.getInstance().textRenderer, lesson.tip(), center,
+                y + words.height() + 8, MAX_BODY, 1, GOLD);
+    }
+
+    private static String shortcut(WorldCaption.Key key) {
+        return key == null ? "" : "[" + key.key() + "] " + key.label();
+    }
+
+    private static void header(DrawContext ctx, TextRenderer font, WorldCaption caption, int width) {
+        String help = shortcut(caption.help());
+        String extra = shortcut(caption.extra());
+        String controls = (help + "  " + extra).strip();
+        int title = font.getWidth(caption.heading());
+        int keys = font.getWidth(controls);
+        float scale = Math.min(1, (float) width / (title + keys + 8));
+        var matrices = ctx.getMatrices();
+        matrices.push();
+        matrices.translate(0, 8 - 4 * scale, 0);
+        matrices.scale(scale, scale, 1);
+        int half = Math.round(width / (2 * scale));
+        ctx.drawText(font, caption.heading(), keys == 0 ? -title / 2 : -half, 0, caption.success() ? JADE : GOLD, false);
+        if (keys > 0) ctx.drawText(font, controls, half - keys, 0, MUTED, false);
         matrices.pop();
     }
 
-    private static void header(DrawContext ctx, TextRenderer font, WorldCaption caption, int mouth) {
-        int color = caption.success() ? JADE : GOLD;
-        if (caption.success()) {
-            for (int i = 0; i < 4; i++) ctx.fill(14 + i, 10 + i, 16 + i, 12 + i, JADE);
-            for (int i = 0; i < 7; i++) ctx.fill(18 + i, 12 - i, 20 + i, 14 - i, JADE);
-        } else {
-            for (int i = 0; i < 5; i++) {
-                int bar = i == 2 ? 3 + mouth : i == 1 || i == 3 ? 2 + mouth / 2 : 1;
-                ctx.fill(13 + i * 3, 11 - bar, 15 + i * 3, 12 + bar, JADE);
-            }
-        }
+    private static void choice(DrawContext ctx, TextRenderer font, WorldCaption.Key item, int key, int y) {
+        int left = -MAX_BODY / 2;
+        ctx.fill(left, y, left + key, y + 14, 0xc3395051);
+        ctx.fill(left + key + 1, y, -left, y + 14, 0x4834454b);
+        centered(ctx, font, item.key(), left + key / 2f, y + 7, key - 6, 1, JADE);
+        centered(ctx, font, item.label(), key / 2f, y + 7, MAX_BODY - key - 8, 1.25f, PAPER);
+    }
+
+    private static void centered(DrawContext ctx, TextRenderer font, String text, float x, float y,
+                                 int width, float preferred, int color) {
+        int measured = font.getWidth(text);
+        float size = Math.min(preferred, (float) width / measured);
         var matrices = ctx.getMatrices();
         matrices.push();
-        matrices.translate(30, 7, 0);
-        int help = shortcutWidth(font, caption.help());
-        int extra = shortcutWidth(font, caption.extra());
-        int total = font.getWidth(caption.heading()) + help + extra;
-        float scale = Math.min(1, 150f / total);
-        matrices.translate(0, 4 * (1 - scale), 0);
-        matrices.scale(scale, scale, 1);
-        ctx.drawText(font, caption.heading(), 0, 0, color, false);
-        int end = Math.round(150 / scale);
-        shortcut(ctx, font, caption.help(), end - extra);
-        shortcut(ctx, font, caption.extra(), end);
-        matrices.pop();
-    }
-
-    private static int shortcutWidth(TextRenderer font, WorldCaption.Key item) {
-        if (item == null) return 0;
-        return font.getWidth(item.key()) + font.getWidth(item.label()) + 17;
-    }
-
-    private static void shortcut(DrawContext ctx, TextRenderer font, WorldCaption.Key item, int end) {
-        if (item == null) return;
-        int label = end - font.getWidth(item.label());
-        int left = label - font.getWidth(item.key()) - 9;
-        ctx.fill(left, -2, label - 3, 10, 0xff42626a);
-        ctx.fill(left + 1, -1, label - 4, 9, 0xff213e47);
-        ctx.drawText(font, item.key(), left + 3, 0, PAPER, false);
-        ctx.drawText(font, item.label(), label, 0, MUTED, false);
-    }
-
-    private static void choices(DrawContext ctx, TextRenderer font, WorldCaption caption, List<OrderedText> detail) {
-        boolean prompt = !caption.line().isEmpty();
-        int y = 21;
-        if (prompt) {
-            centered(ctx, font, caption.line(), 19, PAPER, 1.1f);
-            y = lines(ctx, font, detail, 31, JADE) + 1;
-        }
-        int height = prompt ? 14 : 18;
-        int key = Math.min(62, Math.max(font.getWidth(caption.left().key()), font.getWidth(caption.right().key())) + 8);
-        choice(ctx, font, caption.left(), key, y, height);
-        choice(ctx, font, caption.right(), key, y + height + 2, height);
-    }
-
-    private static void choice(DrawContext ctx, TextRenderer font, WorldCaption.Key item, int key, int y, int height) {
-        int x = CENTER - BODY / 2;
-        ctx.fill(x, y, x + BODY, y + height, 0xff244149);
-        ctx.fill(x, y + height - 1, x + BODY, y + height, 0xff3f6770);
-        ctx.fill(x + 2, y + 2, x + key + 2, y + height - 2, JADE);
-        float scale = Math.min(1, (key - 6f) / font.getWidth(item.key()));
-        text(ctx, font, item.key(), x + 2 + key / 2f, y + height / 2f, scale, INK);
-        float size = Math.min(height == 14 ? 1f : 1.25f, (BODY - key - 10f) / font.getWidth(item.label()));
-        text(ctx, font, item.label(), CENTER + key / 2f, y + height / 2f, size, PAPER);
-    }
-
-    private static void text(DrawContext ctx, TextRenderer font, String text, float x, float y, float scale, int color) {
-        var matrices = ctx.getMatrices();
-        matrices.push();
-        matrices.translate(x - font.getWidth(text) * scale / 2, y - 4 * scale, 0);
-        matrices.scale(scale, scale, 1);
+        matrices.translate(x - measured * size / 2, y - 4 * size, 0);
+        matrices.scale(size, size, 1);
         ctx.drawText(font, text, 0, 0, color, false);
         matrices.pop();
     }
 
-    private static void centered(DrawContext ctx, TextRenderer font, String text, int top, int color, float size) {
-        float scale = Math.min(size, (float) BODY / font.getWidth(text));
-        text(ctx, font, text, CENTER, top + 4 * size, scale, color);
-    }
-
     private static List<OrderedText> wrap(TextRenderer font, String text) {
-        return text.isEmpty() ? List.of() : font.wrapLines(Text.literal(text), BODY);
+        return text.isEmpty() ? List.of() : font.wrapLines(Text.literal(text), MAX_BODY);
     }
 
     private static int lines(DrawContext ctx, TextRenderer font, List<OrderedText> lines, int y, int color) {
         for (OrderedText line : lines) {
-            ctx.drawText(font, line, CENTER - font.getWidth(line) / 2, y, color, false);
-            y += 10;
+            ctx.drawText(font, line, -font.getWidth(line) / 2, y, color, false);
+            y += 11;
         }
         return y;
     }
