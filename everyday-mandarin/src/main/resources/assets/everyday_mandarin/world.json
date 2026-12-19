@@ -1,0 +1,338 @@
+[
+  {
+    "id": "wake_clear_weather", "event": "WAKE_CLEAR", "skill": "description", "level": 0,
+    "prompt": {"zh":"今天天气怎么样？","py":"Jīntiān tiānqì zěnmeyàng?","en":"How's the weather today?"},
+    "answer": {"zh":"今天是晴天。","py":"Jīntiān shì qíngtiān.","en":"It's sunny today."},
+    "other": "还在下雨呢。",
+    "simpler": {"zh":"是晴天吗？","py":"Shì qíngtiān ma?","en":"Is it sunny?"}
+  },
+  {
+    "id": "wake_clear_breakfast", "event": "WAKE_CLEAR", "skill": "time", "level": 0,
+    "prompt": {"zh":"早上好！什么时候吃早饭？","py":"Zǎoshang hǎo! Shénme shíhou chī zǎofàn?","en":"Good morning! When are we having breakfast?"},
+    "answer": {"zh":"一会儿就吃。","py":"Yíhuìr jiù chī.","en":"We'll eat in a bit."},
+    "other": "我想吃鸡蛋。",
+    "simpler": {"zh":"什么时候吃早饭？","py":"Shénme shíhou chī zǎofàn?","en":"When are we having breakfast?"}
+  },
+  {
+    "id": "wake_clear_go_out", "event": "WAKE_CLEAR", "skill": "requests", "level": 1,
+    "prompt": {"zh":"天气这么好，要不要出去走走？","py":"Tiānqì zhème hǎo, yào bu yào chūqu zǒuzou?","en":"It's so nice out. Want to go for a walk?"},
+    "answer": {"zh":"好，一起出去走走。","py":"Hǎo, yìqǐ chūqu zǒuzou.","en":"Sure, let's go for a walk."},
+    "other": "我刚吃过了。",
+    "simpler": {"zh":"出去走走吗？","py":"Chūqu zǒuzou ma?","en":"Want to go for a walk?"}
+  },
+  {
+    "id": "wake_rain_window", "event": "WAKE_RAIN", "skill": "description", "level": 0,
+    "prompt": {"zh":"外面下雨了吗？","py":"Wàimiàn xiàyǔ le ma?","en":"Is it raining outside?"},
+    "answer": {"zh":"对，外面在下雨。","py":"Duì, wàimiàn zài xiàyǔ.","en":"Yeah, it's raining outside."},
+    "other": "外面是晴天。",
+    "simpler": {"zh":"下雨了吗？","py":"Xiàyǔ le ma?","en":"Is it raining?"}
+  },
+  {
+    "id": "wake_rain_morning", "event": "WAKE_RAIN", "skill": "time", "level": 0,
+    "prompt": {"zh":"现在是早上吗？","py":"Xiànzài shì zǎoshang ma?","en":"Is it morning?"},
+    "answer": {"zh":"是啊，早上好！","py":"Shì a, zǎoshang hǎo!","en":"It is. Good morning!"},
+    "other": "现在是晚上。",
+    "simpler": {"zh":"是早上吗？","py":"Shì zǎoshang ma?","en":"Is it morning?"}
+  },
+  {
+    "id": "wake_rain_wait_inside", "event": "WAKE_RAIN", "skill": "time", "level": 1,
+    "prompt": {"zh":"外面在下雨，咱们什么时候出门？","py":"Wàimiàn zài xiàyǔ, zánmen shénme shíhou chūmén?","en":"It's raining outside. When should we head out?"},
+    "answer": {"zh":"等雨停了再出门吧。","py":"Děng yǔ tíng le zài chūmén ba.","en":"Let's head out when the rain stops."},
+    "other": "往右拐就到了。",
+    "simpler": {"zh":"什么时候出门？","py":"Shénme shíhou chūmén?","en":"When should we leave?"}
+  },
+  {
+    "id": "rain_just_started", "event": "RAIN", "skill": "description", "level": 0,
+    "prompt": {"zh":"外面是什么天气？","py":"Wàimian shì shénme tiānqì?","en":"What's the weather like outside?"},
+    "answer": {"zh":"外面在下雨。","py":"Wàimian zài xiàyǔ.","en":"It's raining out."},
+    "other": "现在是晴天。",
+    "simpler": {"zh":"下雨了吗？","py":"Xiàyǔ le ma?","en":"Is it raining?"}
+  },
+  {
+    "id": "rain_bring_umbrella", "event": "RAIN", "skill": "requests", "level": 0,
+    "prompt": {"zh":"下雨了，出门带什么？","py":"Xiàyǔ le, chūmén dài shénme?","en":"It's raining. What should I bring out with me?"},
+    "answer": {"zh":"带把伞吧。","py":"Dài bǎ sǎn ba.","en":"Take an umbrella."},
+    "other": "雨停了，不用带伞。",
+    "simpler": {"zh":"带什么挡雨？","py":"Dài shénme dǎng yǔ?","en":"What can I take to keep the rain off?"}
+  },
+  {
+    "id": "rain_find_shelter", "event": "RAIN", "skill": "location", "level": 1,
+    "prompt": {"zh":"下雨了，咱们去哪儿躲雨？","py":"Xiàyǔ le, zánmen qù nǎr duǒ yǔ?","en":"It's raining. Where can we get out of the rain?"},
+    "answer": {"zh":"找个屋檐站一会儿。","py":"Zhǎo ge wūyán zhàn yíhuìr.","en":"Let's stand under an overhang for a bit."},
+    "other": "站在路中间吧。",
+    "simpler": {"zh":"去哪儿躲雨？","py":"Qù nǎr duǒ yǔ?","en":"Where can we shelter from the rain?"}
+  },
+  {
+    "id": "dusk_getting_dark", "event": "DUSK", "skill": "time", "level": 0,
+    "prompt": {"zh":"天是不是快黑了？","py":"Tiān shì bu shì kuài hēi le?","en":"Is it getting dark?"},
+    "answer": {"zh":"对，快天黑了。","py":"Duì, kuài tiānhēi le.","en":"Yeah, it'll be dark soon."},
+    "other": "天才刚亮。",
+    "simpler": {"zh":"快天黑了吗？","py":"Kuài tiānhēi le ma?","en":"Will it be dark soon?"}
+  },
+  {
+    "id": "dusk_head_home", "event": "DUSK", "skill": "requests", "level": 0,
+    "prompt": {"zh":"天快黑了，要回家吗？","py":"Tiān kuài hēi le, yào huí jiā ma?","en":"It's getting dark. Want to head home?"},
+    "answer": {"zh":"走吧，咱们回家。","py":"Zǒu ba, zánmen huí jiā.","en":"Come on, let's go home."},
+    "other": "我不饿。",
+    "simpler": {"zh":"要回家吗？","py":"Yào huí jiā ma?","en":"Want to go home?"}
+  },
+  {
+    "id": "dusk_meet_tomorrow", "event": "DUSK", "skill": "time", "level": 1,
+    "prompt": {"zh":"今天先到这儿，明天几点见？","py":"Jīntiān xiān dào zhèr, míngtiān jǐ diǎn jiàn?","en":"Let's call it a day. What time shall we meet tomorrow?"},
+    "answer": {"zh":"明天早上八点见。","py":"Míngtiān zǎoshang bā diǎn jiàn.","en":"See you tomorrow at eight in the morning."},
+    "other": "就在门口见吧。",
+    "simpler": {"zh":"明天几点见？","py":"Míngtiān jǐ diǎn jiàn?","en":"What time shall we meet tomorrow?"}
+  },
+  {
+    "id": "hungry_get_a_bite", "event": "HUNGRY", "skill": "description", "level": 0,
+    "prompt": {"zh":"你是饿了还是渴了？","py":"Nǐ shì è le háishi kě le?","en":"Are you hungry or thirsty?"},
+    "answer": {"zh":"我有点饿了。","py":"Wǒ yǒudiǎn è le.","en":"I'm a bit hungry."},
+    "other": "我在门口。",
+    "simpler": {"zh":"饿了吗？","py":"È le ma?","en":"Hungry?"}
+  },
+  {
+    "id": "hungry_how_many_buns", "event": "HUNGRY", "skill": "quantity", "level": 0,
+    "prompt": {"zh":"你想吃几个包子？","py":"Nǐ xiǎng chī jǐ ge bāozi?","en":"How many steamed buns would you like?"},
+    "answer": {"zh":"两个就够了。","py":"Liǎng ge jiù gòu le.","en":"Two will be enough."},
+    "other": "到门口吃吧。",
+    "simpler": {"zh":"要几个包子？","py":"Yào jǐ ge bāozi?","en":"How many buns do you want?"}
+  },
+  {
+    "id": "hungry_eat_first", "event": "HUNGRY", "skill": "ordering", "level": 1,
+    "prompt": {"zh":"饿了吧，想先吃点什么垫垫肚子？","py":"È le ba, xiǎng xiān chī diǎn shénme diàndian dùzi?","en":"Hungry? What would you like to tide you over?"},
+    "answer": {"zh":"我先吃点面包吧。","py":"Wǒ xiān chī diǎn miànbāo ba.","en":"I'll have some bread for now."},
+    "other": "我住在附近。",
+    "simpler": {"zh":"想先吃点什么？","py":"Xiǎng xiān chī diǎn shénme?","en":"What would you like to eat first?"}
+  },
+  {
+    "id": "eat_taste", "event": "EAT", "skill": "description", "level": 0,
+    "prompt": {"zh":"刚才吃的东西怎么样？","py":"Gāngcái chī de dōngxi zěnmeyàng?","en":"How was what you just ate?"},
+    "answer": {"zh":"挺好吃的。","py":"Tǐng hǎochī de.","en":"It was pretty good."},
+    "other": "我刚起床。",
+    "simpler": {"zh":"好吃吗？","py":"Hǎochī ma?","en":"Does it taste good?"}
+  },
+  {
+    "id": "eat_a_little_more", "event": "EAT", "skill": "quantity", "level": 0,
+    "prompt": {"zh":"还要再吃一点吗？","py":"Hái yào zài chī yìdiǎn ma?","en":"Would you like a little more?"},
+    "answer": {"zh":"不了，我吃饱了。","py":"Bù le, wǒ chī bǎo le.","en":"No, I'm full."},
+    "other": "刚刚开始下雨。",
+    "simpler": {"zh":"还要吃吗？","py":"Hái yào chī ma?","en":"Want any more?"}
+  },
+  {
+    "id": "eat_have_a_drink", "event": "EAT", "skill": "ordering", "level": 1,
+    "prompt": {"zh":"吃了点东西，想喝点什么？","py":"Chī le diǎn dōngxi, xiǎng hē diǎn shénme?","en":"You've had something to eat. What would you like to drink?"},
+    "answer": {"zh":"给我一杯水吧。","py":"Gěi wǒ yì bēi shuǐ ba.","en":"A glass of water, please."},
+    "other": "再来一碗米饭。",
+    "simpler": {"zh":"想喝什么？","py":"Xiǎng hē shénme?","en":"What would you like to drink?"}
+  },
+  {
+    "id": "ride_in_motion", "event": "RIDE", "skill": "location", "level": 0,
+    "prompt": {"zh":"你要去哪儿？","py":"Nǐ yào qù nǎr?","en":"Where are you going?"},
+    "answer": {"zh":"我要去车站。","py":"Wǒ yào qù chēzhàn.","en":"I'm going to the station."},
+    "other": "明天早上。",
+    "simpler": {"zh":"去哪儿？","py":"Qù nǎr?","en":"Where to?"}
+  },
+  {
+    "id": "ride_slow_down", "event": "RIDE", "skill": "requests", "level": 0,
+    "prompt": {"zh":"能不能慢一点儿？","py":"Néng bu néng màn yìdiǎnr?","en":"Could you slow down a little?"},
+    "answer": {"zh":"好，我慢点儿。","py":"Hǎo, wǒ màn diǎnr.","en":"Sure, I'll slow down."},
+    "other": "一共两块钱。",
+    "simpler": {"zh":"慢点儿好吗？","py":"Màn diǎnr hǎo ma?","en":"A little slower, please?"}
+  },
+  {
+    "id": "ride_take_a_break", "event": "RIDE", "skill": "time", "level": 1,
+    "prompt": {"zh":"咱们还要多久才能到？","py":"Zánmen hái yào duōjiǔ cái néng dào?","en":"How much longer until we get there?"},
+    "answer": {"zh":"还要五分钟。","py":"Hái yào wǔ fēnzhōng.","en":"Five more minutes."},
+    "other": "我想喝点茶。",
+    "simpler": {"zh":"还要多久？","py":"Hái yào duōjiǔ?","en":"How much longer?"}
+  },
+  {
+    "id": "walk_nearby", "event": "WALK", "skill": "location", "level": 0,
+    "prompt": {"zh":"你在哪儿逛呢？","py":"Nǐ zài nǎr guàng ne?","en":"Where are you walking around?"},
+    "answer": {"zh":"就在这附近转转。","py":"Jiù zài zhè fùjìn zhuànzhuan.","en":"Just walking around nearby."},
+    "other": "我还没吃饭。",
+    "simpler": {"zh":"你在哪儿？","py":"Nǐ zài nǎr?","en":"Where are you?"}
+  },
+  {
+    "id": "walk_up_ahead", "event": "WALK", "skill": "directions", "level": 0,
+    "prompt": {"zh":"接下来往哪儿走？","py":"Jiēxiàlái wǎng nǎr zǒu?","en":"Which way should we go next?"},
+    "answer": {"zh":"先往前走吧。","py":"Xiān wǎng qián zǒu ba.","en":"Let's keep going straight for now."},
+    "other": "我在吃饭。",
+    "simpler": {"zh":"往哪儿走？","py":"Wǎng nǎr zǒu?","en":"Which way should we go?"}
+  },
+  {
+    "id": "walk_back_before_dark", "event": "WALK", "skill": "time", "level": 1,
+    "prompt": {"zh":"还想再走走？那咱们什么时候回去？","py":"Hái xiǎng zài zǒuzou? Nà zánmen shénme shíhou huíqù?","en":"When shall we head back after a longer walk?"},
+    "answer": {"zh":"半个小时后回去吧。","py":"Bàn ge xiǎoshí hòu huíqù ba.","en":"Let's go back in half an hour."},
+    "other": "顺着这条路走。",
+    "simpler": {"zh":"什么时候回去？","py":"Shénme shíhou huíqù?","en":"When do we go back?"}
+  },
+  {
+    "id": "villager_find_friend", "event": "VILLAGER", "skill": "requests", "level": 0,
+    "prompt": {"zh":"你找谁？","py":"Nǐ zhǎo shéi?","en":"Who are you looking for?"},
+    "answer": {"zh":"我找朋友。","py":"Wǒ zhǎo péngyou.","en":"I'm looking for a friend."},
+    "other": "我等一会儿。",
+    "simpler": {"zh":"找谁？","py":"Zhǎo shéi?","en":"Who are you looking for?"}
+  },
+  {
+    "id": "villager_live_nearby", "event": "VILLAGER", "skill": "location", "level": 0,
+    "prompt": {"zh":"你住哪儿？","py":"Nǐ zhù nǎr?","en":"Where do you live?"},
+    "answer": {"zh":"我住附近。","py":"Wǒ zhù fùjìn.","en":"I live nearby."},
+    "other": "我明天来。",
+    "simpler": {"zh":"住哪儿？","py":"Zhù nǎr?","en":"Where do you live?"}
+  },
+  {
+    "id": "villager_call_me", "event": "VILLAGER", "skill": "requests", "level": 1,
+    "prompt": {"zh":"你想让我怎么称呼你？","py":"Nǐ xiǎng ràng wǒ zěnme chēnghu nǐ?","en":"What would you like me to call you?"},
+    "answer": {"zh":"叫我小李就行。","py":"Jiào wǒ Xiǎo Lǐ jiù xíng.","en":"Just call me Xiao Li."},
+    "other": "我找王阿姨。",
+    "simpler": {"zh":"你叫什么？","py":"Nǐ jiào shénme?","en":"What's your name?"}
+  },
+  {
+    "id": "trade_price", "event": "TRADE", "skill": "price", "level": 0,
+    "prompt": {"zh":"这个多少钱？","py":"Zhège duōshao qián?","en":"How much is this?"},
+    "answer": {"zh":"五块钱。","py":"Wǔ kuài qián.","en":"Five yuan."},
+    "other": "我要两个。",
+    "simpler": {"zh":"多少钱？","py":"Duōshao qián?","en":"How much?"}
+  },
+  {
+    "id": "trade_how_many", "event": "TRADE", "skill": "quantity", "level": 0,
+    "prompt": {"zh":"你要买几个？","py":"Nǐ yào mǎi jǐ ge?","en":"How many do you want to buy?"},
+    "answer": {"zh":"我要两个。","py":"Wǒ yào liǎng ge.","en":"I'll take two."},
+    "other": "我付过钱了。",
+    "simpler": {"zh":"要几个？","py":"Yào jǐ ge?","en":"How many do you want?"}
+  },
+  {
+    "id": "trade_exchange", "event": "TRADE", "skill": "requests", "level": 1,
+    "prompt": {"zh":"你想换一个，还是想退货？","py":"Nǐ xiǎng huàn yí ge, háishi xiǎng tuìhuò?","en":"Would you like to exchange it or return it?"},
+    "answer": {"zh":"我想换一个。","py":"Wǒ xiǎng huàn yí ge.","en":"I'd like an exchange."},
+    "other": "我昨天买的。",
+    "simpler": {"zh":"你想换还是想退？","py":"Nǐ xiǎng huàn háishi xiǎng tuì?","en":"Exchange or return?"}
+  },
+  {
+    "id": "farm_plant", "event": "FARM", "skill": "requests", "level": 0,
+    "prompt": {"zh":"你想种什么？","py":"Nǐ xiǎng zhòng shénme?","en":"What do you want to grow?"},
+    "answer": {"zh":"我想种菜。","py":"Wǒ xiǎng zhòng cài.","en":"I'd like to grow vegetables."},
+    "other": "我想早点儿来。",
+    "simpler": {"zh":"想种什么？","py":"Xiǎng zhòng shénme?","en":"What do you want to grow?"}
+  },
+  {
+    "id": "farm_water_amount", "event": "FARM", "skill": "quantity", "level": 0,
+    "prompt": {"zh":"要浇多少水？","py":"Yào jiāo duōshao shuǐ?","en":"How much water should we use?"},
+    "answer": {"zh":"浇一点儿就够了。","py":"Jiāo yìdiǎnr jiù gòu le.","en":"A little water is enough."},
+    "other": "等吃完饭再浇。",
+    "simpler": {"zh":"浇多少水？","py":"Jiāo duōshao shuǐ?","en":"How much water?"}
+  },
+  {
+    "id": "farm_water_time", "event": "FARM", "skill": "time", "level": 1,
+    "prompt": {"zh":"你打算什么时候浇水？","py":"Nǐ dǎsuan shénme shíhou jiāoshuǐ?","en":"When do you plan to water?"},
+    "answer": {"zh":"傍晚再浇。","py":"Bàngwǎn zài jiāo.","en":"I'll water in the evening."},
+    "other": "半桶就够了。",
+    "simpler": {"zh":"什么时候浇水？","py":"Shénme shíhou jiāoshuǐ?","en":"When will you water?"}
+  },
+  {
+    "id": "harvest_ripe", "event": "HARVEST", "skill": "description", "level": 0,
+    "prompt": {"zh":"这个能摘了吗？","py":"Zhège néng zhāi le ma?","en":"Is this ready to pick?"},
+    "answer": {"zh":"能，已经熟了。","py":"Néng, yǐjīng shú le.","en":"Yes, it's ripe."},
+    "other": "篮子在那边。",
+    "simpler": {"zh":"能摘了吗？","py":"Néng zhāi le ma?","en":"Ready to pick?"}
+  },
+  {
+    "id": "harvest_how_much", "event": "HARVEST", "skill": "quantity", "level": 0,
+    "prompt": {"zh":"你想摘多少？","py":"Nǐ xiǎng zhāi duōshao?","en":"How much do you want to pick?"},
+    "answer": {"zh":"摘一点儿就够了。","py":"Zhāi yìdiǎnr jiù gòu le.","en":"Just a little is enough."},
+    "other": "我吃之前会洗。",
+    "simpler": {"zh":"摘多少？","py":"Zhāi duōshao?","en":"How much should we pick?"}
+  },
+  {
+    "id": "harvest_put_away", "event": "HARVEST", "skill": "location", "level": 1,
+    "prompt": {"zh":"摘下来以后，放在哪儿好？","py":"Zhāi xiàlai yǐhòu, fàng zài nǎr hǎo?","en":"Where should we put it after we pick it?"},
+    "answer": {"zh":"放篮子里就行。","py":"Fàng lánzi lǐ jiù xíng.","en":"The basket is fine."},
+    "other": "先摘两个吧。",
+    "simpler": {"zh":"摘下来放哪儿？","py":"Zhāi xiàlai fàng nǎr?","en":"Where should we put it once it's picked?"}
+  },
+  {
+    "id": "kitchen_spicy", "event": "KITCHEN", "skill": "description", "level": 0,
+    "prompt": {"zh":"你吃辣吗？","py":"Nǐ chī là ma?","en":"Do you eat spicy food?"},
+    "answer": {"zh":"我不太能吃辣。","py":"Wǒ bú tài néng chī là.","en":"I can't handle much spice."},
+    "other": "我饿了。",
+    "simpler": {"zh":"吃辣吗？","py":"Chī là ma?","en":"Do you eat spicy food?"}
+  },
+  {
+    "id": "kitchen_salt", "event": "KITCHEN", "skill": "quantity", "level": 0,
+    "prompt": {"zh":"要放多少盐？","py":"Yào fàng duōshao yán?","en":"How much salt should we add?"},
+    "answer": {"zh":"放一点儿就行。","py":"Fàng yìdiǎnr jiù xíng.","en":"Just add a little."},
+    "other": "用小火慢慢煮。",
+    "simpler": {"zh":"放多少盐？","py":"Fàng duōshao yán?","en":"How much salt?"}
+  },
+  {
+    "id": "kitchen_save_for_later", "event": "KITCHEN", "skill": "time", "level": 1,
+    "prompt": {"zh":"你想现在吃，还是留到晚上吃？","py":"Nǐ xiǎng xiànzài chī, háishi liú dào wǎnshang chī?","en":"Do you want to eat now or save it for tonight?"},
+    "answer": {"zh":"留到晚上吃吧。","py":"Liú dào wǎnshang chī ba.","en":"Let's save it for tonight."},
+    "other": "我想再加点儿盐。",
+    "simpler": {"zh":"现在吃还是晚上吃？","py":"Xiànzài chī háishi wǎnshang chī?","en":"Eat now or tonight?"}
+  },
+  {
+    "id": "animals_favorite", "event": "ANIMALS", "skill": "description", "level": 0,
+    "prompt": {"zh":"你喜欢什么动物？","py":"Nǐ xǐhuan shénme dòngwù?","en":"What animals do you like?"},
+    "answer": {"zh":"我喜欢猫。","py":"Wǒ xǐhuan māo.","en":"I like cats."},
+    "other": "我家在附近。",
+    "simpler": {"zh":"喜欢什么动物？","py":"Xǐhuan shénme dòngwù?","en":"What animals do you like?"}
+  },
+  {
+    "id": "animals_feed_frequency", "event": "ANIMALS", "skill": "time", "level": 0,
+    "prompt": {"zh":"一天要喂几次？","py":"Yì tiān yào wèi jǐ cì?","en":"How many times a day should we feed them?"},
+    "answer": {"zh":"一天喂两次。","py":"Yì tiān wèi liǎng cì.","en":"Twice a day."},
+    "other": "每次喂一点儿。",
+    "simpler": {"zh":"一天喂几次？","py":"Yì tiān wèi jǐ cì?","en":"How many times a day?"}
+  },
+  {
+    "id": "animals_ask_to_pet", "event": "ANIMALS", "skill": "requests", "level": 1,
+    "prompt": {"zh":"我想摸摸它，可以吗？","py":"Wǒ xiǎng mōmo tā, kěyǐ ma?","en":"I'd like to pet it. May I?"},
+    "answer": {"zh":"可以，轻一点儿。","py":"Kěyǐ, qīng yìdiǎnr.","en":"Yes, be gentle."},
+    "other": "它早上吃过了。",
+    "simpler": {"zh":"能摸它吗？","py":"Néng mō tā ma?","en":"Can I pet it?"}
+  },
+  {
+    "id": "furniture_chair_placement", "event": "FURNITURE", "skill": "location", "level": 0,
+    "prompt": {"zh":"椅子放哪儿？","py":"Yǐzi fàng nǎr?","en":"Where should we put the chair?"},
+    "answer": {"zh":"放门边吧。","py":"Fàng ménbiān ba.","en":"Let's put it by the door."},
+    "other": "这把有点儿旧。",
+    "simpler": {"zh":"放哪儿？","py":"Fàng nǎr?","en":"Where should we put it?"}
+  },
+  {
+    "id": "furniture_color", "event": "FURNITURE", "skill": "description", "level": 0,
+    "prompt": {"zh":"你想要什么颜色？","py":"Nǐ xiǎng yào shénme yánsè?","en":"What color do you want?"},
+    "answer": {"zh":"我想要白色。","py":"Wǒ xiǎng yào báisè.","en":"I'd like white."},
+    "other": "我想要大一点儿的。",
+    "simpler": {"zh":"要什么颜色？","py":"Yào shénme yánsè?","en":"What color do you want?"}
+  },
+  {
+    "id": "furniture_move_help", "event": "FURNITURE", "skill": "requests", "level": 1,
+    "prompt": {"zh":"我想腾点地方，你能帮我搬一下吗？","py":"Wǒ xiǎng téng diǎn dìfang, nǐ néng bāng wǒ bān yíxià ma?","en":"I want to make some room. Can you help me move it?"},
+    "answer": {"zh":"行，我来搭把手。","py":"Xíng, wǒ lái dā bǎ shǒu.","en":"Sure, I'll give you a hand."},
+    "other": "这儿光线不错。",
+    "simpler": {"zh":"能帮我搬吗？","py":"Néng bāng wǒ bān ma?","en":"Can you help me move it?"}
+  },
+  {
+    "id": "building_entrance", "event": "BUILDING", "skill": "directions", "level": 0,
+    "prompt": {"zh":"你想从哪儿进去？","py":"Nǐ xiǎng cóng nǎr jìnqu?","en":"Where do you want to go in?"},
+    "answer": {"zh":"从正门进去。","py":"Cóng zhèngmén jìnqu.","en":"Through the front door."},
+    "other": "我想明天再来。",
+    "simpler": {"zh":"从哪儿进去？","py":"Cóng nǎr jìnqu?","en":"Where should we go in?"}
+  },
+  {
+    "id": "building_width", "event": "BUILDING", "skill": "quantity", "level": 0,
+    "prompt": {"zh":"这儿要留多宽？","py":"Zhèr yào liú duō kuān?","en":"How wide should we leave this opening?"},
+    "answer": {"zh":"留一米就行。","py":"Liú yì mǐ jiù xíng.","en":"One meter is enough."},
+    "other": "长度差不多了。",
+    "simpler": {"zh":"要留多宽？","py":"Yào liú duō kuān?","en":"How wide should we leave it?"}
+  },
+  {
+    "id": "building_window_wall", "event": "BUILDING", "skill": "location", "level": 1,
+    "prompt": {"zh":"要想屋里亮一点儿，窗户装在哪面墙上？","py":"Yào xiǎng wūli liàng yìdiǎnr, chuānghu zhuāng zài nǎ miàn qiáng shang?","en":"Which wall should the window go in for more light?"},
+    "answer": {"zh":"装在朝南的墙上。","py":"Zhuāng zài cháo nán de qiáng shang.","en":"Put it in the south-facing wall."},
+    "other": "装两扇就够了。",
+    "simpler": {"zh":"窗户装在哪面墙上？","py":"Chuānghu zhuāng zài nǎ miàn qiáng shang?","en":"Which wall should we put the window in?"}
+  }
+]

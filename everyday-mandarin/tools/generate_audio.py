@@ -24,6 +24,12 @@ def lines(lessons):
         yield card["reply"]["zh"]
     for cue in json.loads((ASSETS / "everyday.json").read_text("utf-8")).values():
         yield cue["zh"]
+    for pair in json.loads((ASSETS / "thoughts.json").read_text("utf-8")).values():
+        for line in pair:
+            yield line["zh"]
+    for card in json.loads((ASSETS / "world.json").read_text("utf-8")):
+        for part in ("prompt", "answer", "simpler"):
+            yield card[part]["zh"]
 
 
 def voice(folder, lexicon):
@@ -79,6 +85,9 @@ def generate(model, force, refresh_tones=False):
     tones = {card["line"]["zh"]: int(card["id"][-1]) for card in cards if card["group"] == "tones"}
     speakers = {card["line"]["zh"]: (0, 3, 7)[i % 3] for i, card in enumerate(cards)
                 if card["group"] != "tones" and card["id"] not in ("numbers.eggs2", "numbers.room23", "objects.bread")}
+    for card in json.loads((ASSETS / "world.json").read_text("utf-8")):
+        for part in ("prompt", "simpler"):
+            speakers[card[part]["zh"]] = 7 if card["event"] in ("VILLAGER", "TRADE") else 5
     folder = ASSETS / "sounds/voice"
     folder.mkdir(parents=True, exist_ok=True)
     sounds = {}

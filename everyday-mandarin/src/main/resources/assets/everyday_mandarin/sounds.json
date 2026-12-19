@@ -1918,5 +1918,1715 @@
     "sounds": [
       "everyday_mandarin:voice/885062f90698525f_slow"
     ]
+  },
+  "voice/52e2093e49ceebc6": {
+    "sounds": [
+      "everyday_mandarin:voice/52e2093e49ceebc6"
+    ]
+  },
+  "voice/52e2093e49ceebc6_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/52e2093e49ceebc6_slow"
+    ]
+  },
+  "voice/3f3b4f964591bef8": {
+    "sounds": [
+      "everyday_mandarin:voice/3f3b4f964591bef8"
+    ]
+  },
+  "voice/3f3b4f964591bef8_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/3f3b4f964591bef8_slow"
+    ]
+  },
+  "voice/827ed61379f551cd": {
+    "sounds": [
+      "everyday_mandarin:voice/827ed61379f551cd"
+    ]
+  },
+  "voice/827ed61379f551cd_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/827ed61379f551cd_slow"
+    ]
+  },
+  "voice/76eade06461186c4": {
+    "sounds": [
+      "everyday_mandarin:voice/76eade06461186c4"
+    ]
+  },
+  "voice/76eade06461186c4_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/76eade06461186c4_slow"
+    ]
+  },
+  "voice/7fe364a0e843c48d": {
+    "sounds": [
+      "everyday_mandarin:voice/7fe364a0e843c48d"
+    ]
+  },
+  "voice/7fe364a0e843c48d_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/7fe364a0e843c48d_slow"
+    ]
+  },
+  "voice/3e25658cee144e54": {
+    "sounds": [
+      "everyday_mandarin:voice/3e25658cee144e54"
+    ]
+  },
+  "voice/3e25658cee144e54_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/3e25658cee144e54_slow"
+    ]
+  },
+  "voice/b8f22ea30a6c1f5c": {
+    "sounds": [
+      "everyday_mandarin:voice/b8f22ea30a6c1f5c"
+    ]
+  },
+  "voice/b8f22ea30a6c1f5c_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/b8f22ea30a6c1f5c_slow"
+    ]
+  },
+  "voice/08a31c67e478ef93": {
+    "sounds": [
+      "everyday_mandarin:voice/08a31c67e478ef93"
+    ]
+  },
+  "voice/08a31c67e478ef93_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/08a31c67e478ef93_slow"
+    ]
+  },
+  "voice/1e565e61257a66f1": {
+    "sounds": [
+      "everyday_mandarin:voice/1e565e61257a66f1"
+    ]
+  },
+  "voice/1e565e61257a66f1_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/1e565e61257a66f1_slow"
+    ]
+  },
+  "voice/6f904a2939a06aa9": {
+    "sounds": [
+      "everyday_mandarin:voice/6f904a2939a06aa9"
+    ]
+  },
+  "voice/6f904a2939a06aa9_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/6f904a2939a06aa9_slow"
+    ]
+  },
+  "voice/144e5f95ef4ee5d3": {
+    "sounds": [
+      "everyday_mandarin:voice/144e5f95ef4ee5d3"
+    ]
+  },
+  "voice/144e5f95ef4ee5d3_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/144e5f95ef4ee5d3_slow"
+    ]
+  },
+  "voice/1baf7f9c8cf5c2ba": {
+    "sounds": [
+      "everyday_mandarin:voice/1baf7f9c8cf5c2ba"
+    ]
+  },
+  "voice/1baf7f9c8cf5c2ba_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/1baf7f9c8cf5c2ba_slow"
+    ]
+  },
+  "voice/c0206667390b509a": {
+    "sounds": [
+      "everyday_mandarin:voice/c0206667390b509a"
+    ]
+  },
+  "voice/c0206667390b509a_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/c0206667390b509a_slow"
+    ]
+  },
+  "voice/ed00bfd6db88b36e": {
+    "sounds": [
+      "everyday_mandarin:voice/ed00bfd6db88b36e"
+    ]
+  },
+  "voice/ed00bfd6db88b36e_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/ed00bfd6db88b36e_slow"
+    ]
+  },
+  "voice/72af445936550b99": {
+    "sounds": [
+      "everyday_mandarin:voice/72af445936550b99"
+    ]
+  },
+  "voice/72af445936550b99_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/72af445936550b99_slow"
+    ]
+  },
+  "voice/d4492156f2a0290b": {
+    "sounds": [
+      "everyday_mandarin:voice/d4492156f2a0290b"
+    ]
+  },
+  "voice/d4492156f2a0290b_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/d4492156f2a0290b_slow"
+    ]
+  },
+  "voice/7db44d801a3f9fed": {
+    "sounds": [
+      "everyday_mandarin:voice/7db44d801a3f9fed"
+    ]
+  },
+  "voice/7db44d801a3f9fed_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/7db44d801a3f9fed_slow"
+    ]
+  },
+  "voice/060eb8b7cf6f0c69": {
+    "sounds": [
+      "everyday_mandarin:voice/060eb8b7cf6f0c69"
+    ]
+  },
+  "voice/060eb8b7cf6f0c69_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/060eb8b7cf6f0c69_slow"
+    ]
+  },
+  "voice/6a77256562064056": {
+    "sounds": [
+      "everyday_mandarin:voice/6a77256562064056"
+    ]
+  },
+  "voice/6a77256562064056_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/6a77256562064056_slow"
+    ]
+  },
+  "voice/a24ebde8a704b7ed": {
+    "sounds": [
+      "everyday_mandarin:voice/a24ebde8a704b7ed"
+    ]
+  },
+  "voice/a24ebde8a704b7ed_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/a24ebde8a704b7ed_slow"
+    ]
+  },
+  "voice/2a684c68f7ee1d9a": {
+    "sounds": [
+      "everyday_mandarin:voice/2a684c68f7ee1d9a"
+    ]
+  },
+  "voice/2a684c68f7ee1d9a_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/2a684c68f7ee1d9a_slow"
+    ]
+  },
+  "voice/773de03e4cee5a21": {
+    "sounds": [
+      "everyday_mandarin:voice/773de03e4cee5a21"
+    ]
+  },
+  "voice/773de03e4cee5a21_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/773de03e4cee5a21_slow"
+    ]
+  },
+  "voice/5e6d49db27510711": {
+    "sounds": [
+      "everyday_mandarin:voice/5e6d49db27510711"
+    ]
+  },
+  "voice/5e6d49db27510711_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/5e6d49db27510711_slow"
+    ]
+  },
+  "voice/c4fb5c08be52cd96": {
+    "sounds": [
+      "everyday_mandarin:voice/c4fb5c08be52cd96"
+    ]
+  },
+  "voice/c4fb5c08be52cd96_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/c4fb5c08be52cd96_slow"
+    ]
+  },
+  "voice/689f52b44a877cef": {
+    "sounds": [
+      "everyday_mandarin:voice/689f52b44a877cef"
+    ]
+  },
+  "voice/689f52b44a877cef_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/689f52b44a877cef_slow"
+    ]
+  },
+  "voice/ab1900db18e8662e": {
+    "sounds": [
+      "everyday_mandarin:voice/ab1900db18e8662e"
+    ]
+  },
+  "voice/ab1900db18e8662e_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/ab1900db18e8662e_slow"
+    ]
+  },
+  "voice/d20edd5f2e87e36c": {
+    "sounds": [
+      "everyday_mandarin:voice/d20edd5f2e87e36c"
+    ]
+  },
+  "voice/d20edd5f2e87e36c_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/d20edd5f2e87e36c_slow"
+    ]
+  },
+  "voice/0aa3ad096b528548": {
+    "sounds": [
+      "everyday_mandarin:voice/0aa3ad096b528548"
+    ]
+  },
+  "voice/0aa3ad096b528548_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/0aa3ad096b528548_slow"
+    ]
+  },
+  "voice/e3c6b773759b3dee": {
+    "sounds": [
+      "everyday_mandarin:voice/e3c6b773759b3dee"
+    ]
+  },
+  "voice/e3c6b773759b3dee_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/e3c6b773759b3dee_slow"
+    ]
+  },
+  "voice/c13559668a965b82": {
+    "sounds": [
+      "everyday_mandarin:voice/c13559668a965b82"
+    ]
+  },
+  "voice/c13559668a965b82_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/c13559668a965b82_slow"
+    ]
+  },
+  "voice/80d4dc5f123b3283": {
+    "sounds": [
+      "everyday_mandarin:voice/80d4dc5f123b3283"
+    ]
+  },
+  "voice/80d4dc5f123b3283_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/80d4dc5f123b3283_slow"
+    ]
+  },
+  "voice/4e49647cf8c07df8": {
+    "sounds": [
+      "everyday_mandarin:voice/4e49647cf8c07df8"
+    ]
+  },
+  "voice/4e49647cf8c07df8_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/4e49647cf8c07df8_slow"
+    ]
+  },
+  "voice/b275115781d4bf41": {
+    "sounds": [
+      "everyday_mandarin:voice/b275115781d4bf41"
+    ]
+  },
+  "voice/b275115781d4bf41_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/b275115781d4bf41_slow"
+    ]
+  },
+  "voice/4237ee427d6c4997": {
+    "sounds": [
+      "everyday_mandarin:voice/4237ee427d6c4997"
+    ]
+  },
+  "voice/4237ee427d6c4997_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/4237ee427d6c4997_slow"
+    ]
+  },
+  "voice/4db055a762c91658": {
+    "sounds": [
+      "everyday_mandarin:voice/4db055a762c91658"
+    ]
+  },
+  "voice/4db055a762c91658_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/4db055a762c91658_slow"
+    ]
+  },
+  "voice/574711cfa521ae14": {
+    "sounds": [
+      "everyday_mandarin:voice/574711cfa521ae14"
+    ]
+  },
+  "voice/574711cfa521ae14_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/574711cfa521ae14_slow"
+    ]
+  },
+  "voice/fb9e757c95e4f0ba": {
+    "sounds": [
+      "everyday_mandarin:voice/fb9e757c95e4f0ba"
+    ]
+  },
+  "voice/fb9e757c95e4f0ba_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/fb9e757c95e4f0ba_slow"
+    ]
+  },
+  "voice/0b715211c687a449": {
+    "sounds": [
+      "everyday_mandarin:voice/0b715211c687a449"
+    ]
+  },
+  "voice/0b715211c687a449_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/0b715211c687a449_slow"
+    ]
+  },
+  "voice/9ade1c313ef802de": {
+    "sounds": [
+      "everyday_mandarin:voice/9ade1c313ef802de"
+    ]
+  },
+  "voice/9ade1c313ef802de_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/9ade1c313ef802de_slow"
+    ]
+  },
+  "voice/1c678a46448db93b": {
+    "sounds": [
+      "everyday_mandarin:voice/1c678a46448db93b"
+    ]
+  },
+  "voice/1c678a46448db93b_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/1c678a46448db93b_slow"
+    ]
+  },
+  "voice/8bf59a325195dbaf": {
+    "sounds": [
+      "everyday_mandarin:voice/8bf59a325195dbaf"
+    ]
+  },
+  "voice/8bf59a325195dbaf_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/8bf59a325195dbaf_slow"
+    ]
+  },
+  "voice/b90d84c46218ffa3": {
+    "sounds": [
+      "everyday_mandarin:voice/b90d84c46218ffa3"
+    ]
+  },
+  "voice/b90d84c46218ffa3_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/b90d84c46218ffa3_slow"
+    ]
+  },
+  "voice/f2862bdb35f069ed": {
+    "sounds": [
+      "everyday_mandarin:voice/f2862bdb35f069ed"
+    ]
+  },
+  "voice/f2862bdb35f069ed_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/f2862bdb35f069ed_slow"
+    ]
+  },
+  "voice/7768967a54fdbac4": {
+    "sounds": [
+      "everyday_mandarin:voice/7768967a54fdbac4"
+    ]
+  },
+  "voice/7768967a54fdbac4_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/7768967a54fdbac4_slow"
+    ]
+  },
+  "voice/4cf80f47cf32564f": {
+    "sounds": [
+      "everyday_mandarin:voice/4cf80f47cf32564f"
+    ]
+  },
+  "voice/4cf80f47cf32564f_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/4cf80f47cf32564f_slow"
+    ]
+  },
+  "voice/b4ef907aaf8283b4": {
+    "sounds": [
+      "everyday_mandarin:voice/b4ef907aaf8283b4"
+    ]
+  },
+  "voice/b4ef907aaf8283b4_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/b4ef907aaf8283b4_slow"
+    ]
+  },
+  "voice/ba07318be8dbc639": {
+    "sounds": [
+      "everyday_mandarin:voice/ba07318be8dbc639"
+    ]
+  },
+  "voice/ba07318be8dbc639_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/ba07318be8dbc639_slow"
+    ]
+  },
+  "voice/9da91dc423978260": {
+    "sounds": [
+      "everyday_mandarin:voice/9da91dc423978260"
+    ]
+  },
+  "voice/9da91dc423978260_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/9da91dc423978260_slow"
+    ]
+  },
+  "voice/14f650c2266792fe": {
+    "sounds": [
+      "everyday_mandarin:voice/14f650c2266792fe"
+    ]
+  },
+  "voice/14f650c2266792fe_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/14f650c2266792fe_slow"
+    ]
+  },
+  "voice/79f62f9cae3b641d": {
+    "sounds": [
+      "everyday_mandarin:voice/79f62f9cae3b641d"
+    ]
+  },
+  "voice/79f62f9cae3b641d_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/79f62f9cae3b641d_slow"
+    ]
+  },
+  "voice/1f924799beb9ef0a": {
+    "sounds": [
+      "everyday_mandarin:voice/1f924799beb9ef0a"
+    ]
+  },
+  "voice/1f924799beb9ef0a_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/1f924799beb9ef0a_slow"
+    ]
+  },
+  "voice/b9be20677cde8109": {
+    "sounds": [
+      "everyday_mandarin:voice/b9be20677cde8109"
+    ]
+  },
+  "voice/b9be20677cde8109_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/b9be20677cde8109_slow"
+    ]
+  },
+  "voice/89922e0763e9a2f2": {
+    "sounds": [
+      "everyday_mandarin:voice/89922e0763e9a2f2"
+    ]
+  },
+  "voice/89922e0763e9a2f2_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/89922e0763e9a2f2_slow"
+    ]
+  },
+  "voice/2743cca07ad2bc72": {
+    "sounds": [
+      "everyday_mandarin:voice/2743cca07ad2bc72"
+    ]
+  },
+  "voice/2743cca07ad2bc72_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/2743cca07ad2bc72_slow"
+    ]
+  },
+  "voice/47e97922cf325e9b": {
+    "sounds": [
+      "everyday_mandarin:voice/47e97922cf325e9b"
+    ]
+  },
+  "voice/47e97922cf325e9b_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/47e97922cf325e9b_slow"
+    ]
+  },
+  "voice/1f52af732f573ec6": {
+    "sounds": [
+      "everyday_mandarin:voice/1f52af732f573ec6"
+    ]
+  },
+  "voice/1f52af732f573ec6_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/1f52af732f573ec6_slow"
+    ]
+  },
+  "voice/294b961c0d629497": {
+    "sounds": [
+      "everyday_mandarin:voice/294b961c0d629497"
+    ]
+  },
+  "voice/294b961c0d629497_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/294b961c0d629497_slow"
+    ]
+  },
+  "voice/a55bdf7b498be112": {
+    "sounds": [
+      "everyday_mandarin:voice/a55bdf7b498be112"
+    ]
+  },
+  "voice/a55bdf7b498be112_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/a55bdf7b498be112_slow"
+    ]
+  },
+  "voice/1b4080bb6ac02a97": {
+    "sounds": [
+      "everyday_mandarin:voice/1b4080bb6ac02a97"
+    ]
+  },
+  "voice/1b4080bb6ac02a97_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/1b4080bb6ac02a97_slow"
+    ]
+  },
+  "voice/4ef8184b5593bbcc": {
+    "sounds": [
+      "everyday_mandarin:voice/4ef8184b5593bbcc"
+    ]
+  },
+  "voice/4ef8184b5593bbcc_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/4ef8184b5593bbcc_slow"
+    ]
+  },
+  "voice/506061c0c2fbe69d": {
+    "sounds": [
+      "everyday_mandarin:voice/506061c0c2fbe69d"
+    ]
+  },
+  "voice/506061c0c2fbe69d_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/506061c0c2fbe69d_slow"
+    ]
+  },
+  "voice/6877c7b619618300": {
+    "sounds": [
+      "everyday_mandarin:voice/6877c7b619618300"
+    ]
+  },
+  "voice/6877c7b619618300_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/6877c7b619618300_slow"
+    ]
+  },
+  "voice/b856ed4b725a2368": {
+    "sounds": [
+      "everyday_mandarin:voice/b856ed4b725a2368"
+    ]
+  },
+  "voice/b856ed4b725a2368_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/b856ed4b725a2368_slow"
+    ]
+  },
+  "voice/aeaa727bca61ff9d": {
+    "sounds": [
+      "everyday_mandarin:voice/aeaa727bca61ff9d"
+    ]
+  },
+  "voice/aeaa727bca61ff9d_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/aeaa727bca61ff9d_slow"
+    ]
+  },
+  "voice/6eecceef048428fa": {
+    "sounds": [
+      "everyday_mandarin:voice/6eecceef048428fa"
+    ]
+  },
+  "voice/6eecceef048428fa_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/6eecceef048428fa_slow"
+    ]
+  },
+  "voice/420e63ccc912982c": {
+    "sounds": [
+      "everyday_mandarin:voice/420e63ccc912982c"
+    ]
+  },
+  "voice/420e63ccc912982c_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/420e63ccc912982c_slow"
+    ]
+  },
+  "voice/3c886f972ba2e244": {
+    "sounds": [
+      "everyday_mandarin:voice/3c886f972ba2e244"
+    ]
+  },
+  "voice/3c886f972ba2e244_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/3c886f972ba2e244_slow"
+    ]
+  },
+  "voice/b955a88b1a5f9ac9": {
+    "sounds": [
+      "everyday_mandarin:voice/b955a88b1a5f9ac9"
+    ]
+  },
+  "voice/b955a88b1a5f9ac9_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/b955a88b1a5f9ac9_slow"
+    ]
+  },
+  "voice/61914406bbb68bc9": {
+    "sounds": [
+      "everyday_mandarin:voice/61914406bbb68bc9"
+    ]
+  },
+  "voice/61914406bbb68bc9_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/61914406bbb68bc9_slow"
+    ]
+  },
+  "voice/b1a40b469a6df59d": {
+    "sounds": [
+      "everyday_mandarin:voice/b1a40b469a6df59d"
+    ]
+  },
+  "voice/b1a40b469a6df59d_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/b1a40b469a6df59d_slow"
+    ]
+  },
+  "voice/a0421e9f16d514a3": {
+    "sounds": [
+      "everyday_mandarin:voice/a0421e9f16d514a3"
+    ]
+  },
+  "voice/a0421e9f16d514a3_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/a0421e9f16d514a3_slow"
+    ]
+  },
+  "voice/3a39c114d01861cf": {
+    "sounds": [
+      "everyday_mandarin:voice/3a39c114d01861cf"
+    ]
+  },
+  "voice/3a39c114d01861cf_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/3a39c114d01861cf_slow"
+    ]
+  },
+  "voice/6497ad90fe31458d": {
+    "sounds": [
+      "everyday_mandarin:voice/6497ad90fe31458d"
+    ]
+  },
+  "voice/6497ad90fe31458d_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/6497ad90fe31458d_slow"
+    ]
+  },
+  "voice/3bdcb17a15d813ca": {
+    "sounds": [
+      "everyday_mandarin:voice/3bdcb17a15d813ca"
+    ]
+  },
+  "voice/3bdcb17a15d813ca_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/3bdcb17a15d813ca_slow"
+    ]
+  },
+  "voice/407ee053044afd2a": {
+    "sounds": [
+      "everyday_mandarin:voice/407ee053044afd2a"
+    ]
+  },
+  "voice/407ee053044afd2a_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/407ee053044afd2a_slow"
+    ]
+  },
+  "voice/6fb4465aafcaf40c": {
+    "sounds": [
+      "everyday_mandarin:voice/6fb4465aafcaf40c"
+    ]
+  },
+  "voice/6fb4465aafcaf40c_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/6fb4465aafcaf40c_slow"
+    ]
+  },
+  "voice/9910fca3f0b6bf44": {
+    "sounds": [
+      "everyday_mandarin:voice/9910fca3f0b6bf44"
+    ]
+  },
+  "voice/9910fca3f0b6bf44_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/9910fca3f0b6bf44_slow"
+    ]
+  },
+  "voice/7ee5f39d16eb6bfb": {
+    "sounds": [
+      "everyday_mandarin:voice/7ee5f39d16eb6bfb"
+    ]
+  },
+  "voice/7ee5f39d16eb6bfb_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/7ee5f39d16eb6bfb_slow"
+    ]
+  },
+  "voice/9aba4441fa16423c": {
+    "sounds": [
+      "everyday_mandarin:voice/9aba4441fa16423c"
+    ]
+  },
+  "voice/9aba4441fa16423c_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/9aba4441fa16423c_slow"
+    ]
+  },
+  "voice/aa7e7a92e34b7301": {
+    "sounds": [
+      "everyday_mandarin:voice/aa7e7a92e34b7301"
+    ]
+  },
+  "voice/aa7e7a92e34b7301_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/aa7e7a92e34b7301_slow"
+    ]
+  },
+  "voice/e431991bf0b26185": {
+    "sounds": [
+      "everyday_mandarin:voice/e431991bf0b26185"
+    ]
+  },
+  "voice/e431991bf0b26185_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/e431991bf0b26185_slow"
+    ]
+  },
+  "voice/48ff6a9aaedb4d9b": {
+    "sounds": [
+      "everyday_mandarin:voice/48ff6a9aaedb4d9b"
+    ]
+  },
+  "voice/48ff6a9aaedb4d9b_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/48ff6a9aaedb4d9b_slow"
+    ]
+  },
+  "voice/fe269987a18b1287": {
+    "sounds": [
+      "everyday_mandarin:voice/fe269987a18b1287"
+    ]
+  },
+  "voice/fe269987a18b1287_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/fe269987a18b1287_slow"
+    ]
+  },
+  "voice/1c400af1bd221d30": {
+    "sounds": [
+      "everyday_mandarin:voice/1c400af1bd221d30"
+    ]
+  },
+  "voice/1c400af1bd221d30_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/1c400af1bd221d30_slow"
+    ]
+  },
+  "voice/e7fb0012b759cae5": {
+    "sounds": [
+      "everyday_mandarin:voice/e7fb0012b759cae5"
+    ]
+  },
+  "voice/e7fb0012b759cae5_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/e7fb0012b759cae5_slow"
+    ]
+  },
+  "voice/277a050d40d8bc0c": {
+    "sounds": [
+      "everyday_mandarin:voice/277a050d40d8bc0c"
+    ]
+  },
+  "voice/277a050d40d8bc0c_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/277a050d40d8bc0c_slow"
+    ]
+  },
+  "voice/06da7ef3e03980e1": {
+    "sounds": [
+      "everyday_mandarin:voice/06da7ef3e03980e1"
+    ]
+  },
+  "voice/06da7ef3e03980e1_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/06da7ef3e03980e1_slow"
+    ]
+  },
+  "voice/a6ac6893959c9667": {
+    "sounds": [
+      "everyday_mandarin:voice/a6ac6893959c9667"
+    ]
+  },
+  "voice/a6ac6893959c9667_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/a6ac6893959c9667_slow"
+    ]
+  },
+  "voice/4de041fda5d2c541": {
+    "sounds": [
+      "everyday_mandarin:voice/4de041fda5d2c541"
+    ]
+  },
+  "voice/4de041fda5d2c541_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/4de041fda5d2c541_slow"
+    ]
+  },
+  "voice/f2a91c09473c520a": {
+    "sounds": [
+      "everyday_mandarin:voice/f2a91c09473c520a"
+    ]
+  },
+  "voice/f2a91c09473c520a_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/f2a91c09473c520a_slow"
+    ]
+  },
+  "voice/ba41dfebc28449ee": {
+    "sounds": [
+      "everyday_mandarin:voice/ba41dfebc28449ee"
+    ]
+  },
+  "voice/ba41dfebc28449ee_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/ba41dfebc28449ee_slow"
+    ]
+  },
+  "voice/29f1cd572f61a8fc": {
+    "sounds": [
+      "everyday_mandarin:voice/29f1cd572f61a8fc"
+    ]
+  },
+  "voice/29f1cd572f61a8fc_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/29f1cd572f61a8fc_slow"
+    ]
+  },
+  "voice/03f811c324c5112c": {
+    "sounds": [
+      "everyday_mandarin:voice/03f811c324c5112c"
+    ]
+  },
+  "voice/03f811c324c5112c_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/03f811c324c5112c_slow"
+    ]
+  },
+  "voice/e424d9409d539e75": {
+    "sounds": [
+      "everyday_mandarin:voice/e424d9409d539e75"
+    ]
+  },
+  "voice/e424d9409d539e75_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/e424d9409d539e75_slow"
+    ]
+  },
+  "voice/210f5d730df9cc91": {
+    "sounds": [
+      "everyday_mandarin:voice/210f5d730df9cc91"
+    ]
+  },
+  "voice/210f5d730df9cc91_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/210f5d730df9cc91_slow"
+    ]
+  },
+  "voice/64b3ab04a3a0bd64": {
+    "sounds": [
+      "everyday_mandarin:voice/64b3ab04a3a0bd64"
+    ]
+  },
+  "voice/64b3ab04a3a0bd64_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/64b3ab04a3a0bd64_slow"
+    ]
+  },
+  "voice/c09414bf310bb162": {
+    "sounds": [
+      "everyday_mandarin:voice/c09414bf310bb162"
+    ]
+  },
+  "voice/c09414bf310bb162_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/c09414bf310bb162_slow"
+    ]
+  },
+  "voice/83b6f05b5d9685e7": {
+    "sounds": [
+      "everyday_mandarin:voice/83b6f05b5d9685e7"
+    ]
+  },
+  "voice/83b6f05b5d9685e7_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/83b6f05b5d9685e7_slow"
+    ]
+  },
+  "voice/3fef07a53c4a13d2": {
+    "sounds": [
+      "everyday_mandarin:voice/3fef07a53c4a13d2"
+    ]
+  },
+  "voice/3fef07a53c4a13d2_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/3fef07a53c4a13d2_slow"
+    ]
+  },
+  "voice/c2e9da460e1b9560": {
+    "sounds": [
+      "everyday_mandarin:voice/c2e9da460e1b9560"
+    ]
+  },
+  "voice/c2e9da460e1b9560_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/c2e9da460e1b9560_slow"
+    ]
+  },
+  "voice/5f620afb258868b4": {
+    "sounds": [
+      "everyday_mandarin:voice/5f620afb258868b4"
+    ]
+  },
+  "voice/5f620afb258868b4_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/5f620afb258868b4_slow"
+    ]
+  },
+  "voice/d13a3b9237f1bd54": {
+    "sounds": [
+      "everyday_mandarin:voice/d13a3b9237f1bd54"
+    ]
+  },
+  "voice/d13a3b9237f1bd54_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/d13a3b9237f1bd54_slow"
+    ]
+  },
+  "voice/0cf28eb33b7f8321": {
+    "sounds": [
+      "everyday_mandarin:voice/0cf28eb33b7f8321"
+    ]
+  },
+  "voice/0cf28eb33b7f8321_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/0cf28eb33b7f8321_slow"
+    ]
+  },
+  "voice/15dbb3e6a912491e": {
+    "sounds": [
+      "everyday_mandarin:voice/15dbb3e6a912491e"
+    ]
+  },
+  "voice/15dbb3e6a912491e_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/15dbb3e6a912491e_slow"
+    ]
+  },
+  "voice/b99470fcee31e703": {
+    "sounds": [
+      "everyday_mandarin:voice/b99470fcee31e703"
+    ]
+  },
+  "voice/b99470fcee31e703_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/b99470fcee31e703_slow"
+    ]
+  },
+  "voice/e772e4d1e010b12a": {
+    "sounds": [
+      "everyday_mandarin:voice/e772e4d1e010b12a"
+    ]
+  },
+  "voice/e772e4d1e010b12a_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/e772e4d1e010b12a_slow"
+    ]
+  },
+  "voice/7f1c047069309964": {
+    "sounds": [
+      "everyday_mandarin:voice/7f1c047069309964"
+    ]
+  },
+  "voice/7f1c047069309964_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/7f1c047069309964_slow"
+    ]
+  },
+  "voice/7c3ad25f6c034156": {
+    "sounds": [
+      "everyday_mandarin:voice/7c3ad25f6c034156"
+    ]
+  },
+  "voice/7c3ad25f6c034156_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/7c3ad25f6c034156_slow"
+    ]
+  },
+  "voice/30aaf5183c1941ea": {
+    "sounds": [
+      "everyday_mandarin:voice/30aaf5183c1941ea"
+    ]
+  },
+  "voice/30aaf5183c1941ea_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/30aaf5183c1941ea_slow"
+    ]
+  },
+  "voice/c1e51d395d513f3a": {
+    "sounds": [
+      "everyday_mandarin:voice/c1e51d395d513f3a"
+    ]
+  },
+  "voice/c1e51d395d513f3a_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/c1e51d395d513f3a_slow"
+    ]
+  },
+  "voice/066524d1906ad751": {
+    "sounds": [
+      "everyday_mandarin:voice/066524d1906ad751"
+    ]
+  },
+  "voice/066524d1906ad751_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/066524d1906ad751_slow"
+    ]
+  },
+  "voice/4eb241c847dc1625": {
+    "sounds": [
+      "everyday_mandarin:voice/4eb241c847dc1625"
+    ]
+  },
+  "voice/4eb241c847dc1625_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/4eb241c847dc1625_slow"
+    ]
+  },
+  "voice/8eaf2a91f7d6cce6": {
+    "sounds": [
+      "everyday_mandarin:voice/8eaf2a91f7d6cce6"
+    ]
+  },
+  "voice/8eaf2a91f7d6cce6_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/8eaf2a91f7d6cce6_slow"
+    ]
+  },
+  "voice/18331687e663929b": {
+    "sounds": [
+      "everyday_mandarin:voice/18331687e663929b"
+    ]
+  },
+  "voice/18331687e663929b_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/18331687e663929b_slow"
+    ]
+  },
+  "voice/dbeb6181cd07d313": {
+    "sounds": [
+      "everyday_mandarin:voice/dbeb6181cd07d313"
+    ]
+  },
+  "voice/dbeb6181cd07d313_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/dbeb6181cd07d313_slow"
+    ]
+  },
+  "voice/e2d7bba1f0c6dd85": {
+    "sounds": [
+      "everyday_mandarin:voice/e2d7bba1f0c6dd85"
+    ]
+  },
+  "voice/e2d7bba1f0c6dd85_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/e2d7bba1f0c6dd85_slow"
+    ]
+  },
+  "voice/0b24eb2986669b4f": {
+    "sounds": [
+      "everyday_mandarin:voice/0b24eb2986669b4f"
+    ]
+  },
+  "voice/0b24eb2986669b4f_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/0b24eb2986669b4f_slow"
+    ]
+  },
+  "voice/b34ca64d99fc0a37": {
+    "sounds": [
+      "everyday_mandarin:voice/b34ca64d99fc0a37"
+    ]
+  },
+  "voice/b34ca64d99fc0a37_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/b34ca64d99fc0a37_slow"
+    ]
+  },
+  "voice/03de271c5db947de": {
+    "sounds": [
+      "everyday_mandarin:voice/03de271c5db947de"
+    ]
+  },
+  "voice/03de271c5db947de_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/03de271c5db947de_slow"
+    ]
+  },
+  "voice/e2530573f7628816": {
+    "sounds": [
+      "everyday_mandarin:voice/e2530573f7628816"
+    ]
+  },
+  "voice/e2530573f7628816_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/e2530573f7628816_slow"
+    ]
+  },
+  "voice/469d5e551a728063": {
+    "sounds": [
+      "everyday_mandarin:voice/469d5e551a728063"
+    ]
+  },
+  "voice/469d5e551a728063_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/469d5e551a728063_slow"
+    ]
+  },
+  "voice/5ffd7ccddf47a647": {
+    "sounds": [
+      "everyday_mandarin:voice/5ffd7ccddf47a647"
+    ]
+  },
+  "voice/5ffd7ccddf47a647_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/5ffd7ccddf47a647_slow"
+    ]
+  },
+  "voice/f2df032c1819d063": {
+    "sounds": [
+      "everyday_mandarin:voice/f2df032c1819d063"
+    ]
+  },
+  "voice/f2df032c1819d063_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/f2df032c1819d063_slow"
+    ]
+  },
+  "voice/f8b0313d25e0f0be": {
+    "sounds": [
+      "everyday_mandarin:voice/f8b0313d25e0f0be"
+    ]
+  },
+  "voice/f8b0313d25e0f0be_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/f8b0313d25e0f0be_slow"
+    ]
+  },
+  "voice/bf8d0244c6e36081": {
+    "sounds": [
+      "everyday_mandarin:voice/bf8d0244c6e36081"
+    ]
+  },
+  "voice/bf8d0244c6e36081_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/bf8d0244c6e36081_slow"
+    ]
+  },
+  "voice/824cd7465ce6ebc1": {
+    "sounds": [
+      "everyday_mandarin:voice/824cd7465ce6ebc1"
+    ]
+  },
+  "voice/824cd7465ce6ebc1_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/824cd7465ce6ebc1_slow"
+    ]
+  },
+  "voice/c422d83afe56d1a3": {
+    "sounds": [
+      "everyday_mandarin:voice/c422d83afe56d1a3"
+    ]
+  },
+  "voice/c422d83afe56d1a3_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/c422d83afe56d1a3_slow"
+    ]
+  },
+  "voice/bc7cae46c8d06a07": {
+    "sounds": [
+      "everyday_mandarin:voice/bc7cae46c8d06a07"
+    ]
+  },
+  "voice/bc7cae46c8d06a07_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/bc7cae46c8d06a07_slow"
+    ]
+  },
+  "voice/0f4562bb835264fb": {
+    "sounds": [
+      "everyday_mandarin:voice/0f4562bb835264fb"
+    ]
+  },
+  "voice/0f4562bb835264fb_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/0f4562bb835264fb_slow"
+    ]
+  },
+  "voice/a6fb49e6ad38928f": {
+    "sounds": [
+      "everyday_mandarin:voice/a6fb49e6ad38928f"
+    ]
+  },
+  "voice/a6fb49e6ad38928f_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/a6fb49e6ad38928f_slow"
+    ]
+  },
+  "voice/42878605542a6bee": {
+    "sounds": [
+      "everyday_mandarin:voice/42878605542a6bee"
+    ]
+  },
+  "voice/42878605542a6bee_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/42878605542a6bee_slow"
+    ]
+  },
+  "voice/752ddce085d7700c": {
+    "sounds": [
+      "everyday_mandarin:voice/752ddce085d7700c"
+    ]
+  },
+  "voice/752ddce085d7700c_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/752ddce085d7700c_slow"
+    ]
+  },
+  "voice/bdb91e17fe6283d4": {
+    "sounds": [
+      "everyday_mandarin:voice/bdb91e17fe6283d4"
+    ]
+  },
+  "voice/bdb91e17fe6283d4_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/bdb91e17fe6283d4_slow"
+    ]
+  },
+  "voice/2ff80b3d7c5dbf85": {
+    "sounds": [
+      "everyday_mandarin:voice/2ff80b3d7c5dbf85"
+    ]
+  },
+  "voice/2ff80b3d7c5dbf85_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/2ff80b3d7c5dbf85_slow"
+    ]
+  },
+  "voice/b377a7ef68d9f208": {
+    "sounds": [
+      "everyday_mandarin:voice/b377a7ef68d9f208"
+    ]
+  },
+  "voice/b377a7ef68d9f208_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/b377a7ef68d9f208_slow"
+    ]
+  },
+  "voice/5ed285742f95ad06": {
+    "sounds": [
+      "everyday_mandarin:voice/5ed285742f95ad06"
+    ]
+  },
+  "voice/5ed285742f95ad06_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/5ed285742f95ad06_slow"
+    ]
+  },
+  "voice/211b756acbe708d1": {
+    "sounds": [
+      "everyday_mandarin:voice/211b756acbe708d1"
+    ]
+  },
+  "voice/211b756acbe708d1_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/211b756acbe708d1_slow"
+    ]
+  },
+  "voice/bdea2400bcf3c801": {
+    "sounds": [
+      "everyday_mandarin:voice/bdea2400bcf3c801"
+    ]
+  },
+  "voice/bdea2400bcf3c801_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/bdea2400bcf3c801_slow"
+    ]
+  },
+  "voice/ae6a2b00c4333845": {
+    "sounds": [
+      "everyday_mandarin:voice/ae6a2b00c4333845"
+    ]
+  },
+  "voice/ae6a2b00c4333845_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/ae6a2b00c4333845_slow"
+    ]
+  },
+  "voice/2dc339932efca823": {
+    "sounds": [
+      "everyday_mandarin:voice/2dc339932efca823"
+    ]
+  },
+  "voice/2dc339932efca823_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/2dc339932efca823_slow"
+    ]
+  },
+  "voice/9bc3dd11116261db": {
+    "sounds": [
+      "everyday_mandarin:voice/9bc3dd11116261db"
+    ]
+  },
+  "voice/9bc3dd11116261db_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/9bc3dd11116261db_slow"
+    ]
+  },
+  "voice/3fe40011367c8f78": {
+    "sounds": [
+      "everyday_mandarin:voice/3fe40011367c8f78"
+    ]
+  },
+  "voice/3fe40011367c8f78_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/3fe40011367c8f78_slow"
+    ]
+  },
+  "voice/446f626bf6a91e3b": {
+    "sounds": [
+      "everyday_mandarin:voice/446f626bf6a91e3b"
+    ]
+  },
+  "voice/446f626bf6a91e3b_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/446f626bf6a91e3b_slow"
+    ]
+  },
+  "voice/dc330dca7ff8723e": {
+    "sounds": [
+      "everyday_mandarin:voice/dc330dca7ff8723e"
+    ]
+  },
+  "voice/dc330dca7ff8723e_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/dc330dca7ff8723e_slow"
+    ]
+  },
+  "voice/169481a1abca8c12": {
+    "sounds": [
+      "everyday_mandarin:voice/169481a1abca8c12"
+    ]
+  },
+  "voice/169481a1abca8c12_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/169481a1abca8c12_slow"
+    ]
+  },
+  "voice/44425faab706d1f7": {
+    "sounds": [
+      "everyday_mandarin:voice/44425faab706d1f7"
+    ]
+  },
+  "voice/44425faab706d1f7_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/44425faab706d1f7_slow"
+    ]
+  },
+  "voice/ac793bf57d484ffa": {
+    "sounds": [
+      "everyday_mandarin:voice/ac793bf57d484ffa"
+    ]
+  },
+  "voice/ac793bf57d484ffa_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/ac793bf57d484ffa_slow"
+    ]
+  },
+  "voice/4c0d5c783e7c6ae5": {
+    "sounds": [
+      "everyday_mandarin:voice/4c0d5c783e7c6ae5"
+    ]
+  },
+  "voice/4c0d5c783e7c6ae5_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/4c0d5c783e7c6ae5_slow"
+    ]
+  },
+  "voice/c2fb808dffaa8487": {
+    "sounds": [
+      "everyday_mandarin:voice/c2fb808dffaa8487"
+    ]
+  },
+  "voice/c2fb808dffaa8487_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/c2fb808dffaa8487_slow"
+    ]
+  },
+  "voice/26b261ec50e7fe45": {
+    "sounds": [
+      "everyday_mandarin:voice/26b261ec50e7fe45"
+    ]
+  },
+  "voice/26b261ec50e7fe45_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/26b261ec50e7fe45_slow"
+    ]
+  },
+  "voice/5cd2b340cdc326c9": {
+    "sounds": [
+      "everyday_mandarin:voice/5cd2b340cdc326c9"
+    ]
+  },
+  "voice/5cd2b340cdc326c9_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/5cd2b340cdc326c9_slow"
+    ]
+  },
+  "voice/9a7ee0b5cf1ff462": {
+    "sounds": [
+      "everyday_mandarin:voice/9a7ee0b5cf1ff462"
+    ]
+  },
+  "voice/9a7ee0b5cf1ff462_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/9a7ee0b5cf1ff462_slow"
+    ]
+  },
+  "voice/6bafcdb5f7b7fef9": {
+    "sounds": [
+      "everyday_mandarin:voice/6bafcdb5f7b7fef9"
+    ]
+  },
+  "voice/6bafcdb5f7b7fef9_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/6bafcdb5f7b7fef9_slow"
+    ]
+  },
+  "voice/0f2b5ebb1b9ed039": {
+    "sounds": [
+      "everyday_mandarin:voice/0f2b5ebb1b9ed039"
+    ]
+  },
+  "voice/0f2b5ebb1b9ed039_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/0f2b5ebb1b9ed039_slow"
+    ]
+  },
+  "voice/103c749696cf6ee1": {
+    "sounds": [
+      "everyday_mandarin:voice/103c749696cf6ee1"
+    ]
+  },
+  "voice/103c749696cf6ee1_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/103c749696cf6ee1_slow"
+    ]
+  },
+  "voice/968289766cc511f8": {
+    "sounds": [
+      "everyday_mandarin:voice/968289766cc511f8"
+    ]
+  },
+  "voice/968289766cc511f8_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/968289766cc511f8_slow"
+    ]
+  },
+  "voice/080ce50c2ab06582": {
+    "sounds": [
+      "everyday_mandarin:voice/080ce50c2ab06582"
+    ]
+  },
+  "voice/080ce50c2ab06582_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/080ce50c2ab06582_slow"
+    ]
+  },
+  "voice/925a12d9ff8886b7": {
+    "sounds": [
+      "everyday_mandarin:voice/925a12d9ff8886b7"
+    ]
+  },
+  "voice/925a12d9ff8886b7_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/925a12d9ff8886b7_slow"
+    ]
+  },
+  "voice/38ba1aa54c3e5a49": {
+    "sounds": [
+      "everyday_mandarin:voice/38ba1aa54c3e5a49"
+    ]
+  },
+  "voice/38ba1aa54c3e5a49_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/38ba1aa54c3e5a49_slow"
+    ]
+  },
+  "voice/f231e60fb6c7e302": {
+    "sounds": [
+      "everyday_mandarin:voice/f231e60fb6c7e302"
+    ]
+  },
+  "voice/f231e60fb6c7e302_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/f231e60fb6c7e302_slow"
+    ]
+  },
+  "voice/dd4978539be9cf04": {
+    "sounds": [
+      "everyday_mandarin:voice/dd4978539be9cf04"
+    ]
+  },
+  "voice/dd4978539be9cf04_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/dd4978539be9cf04_slow"
+    ]
+  },
+  "voice/0c6be3608e770a70": {
+    "sounds": [
+      "everyday_mandarin:voice/0c6be3608e770a70"
+    ]
+  },
+  "voice/0c6be3608e770a70_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/0c6be3608e770a70_slow"
+    ]
+  },
+  "voice/f313a798fc3af7e9": {
+    "sounds": [
+      "everyday_mandarin:voice/f313a798fc3af7e9"
+    ]
+  },
+  "voice/f313a798fc3af7e9_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/f313a798fc3af7e9_slow"
+    ]
+  },
+  "voice/76a788d04663ceaf": {
+    "sounds": [
+      "everyday_mandarin:voice/76a788d04663ceaf"
+    ]
+  },
+  "voice/76a788d04663ceaf_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/76a788d04663ceaf_slow"
+    ]
+  },
+  "voice/f82fb8d8d0c3f94f": {
+    "sounds": [
+      "everyday_mandarin:voice/f82fb8d8d0c3f94f"
+    ]
+  },
+  "voice/f82fb8d8d0c3f94f_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/f82fb8d8d0c3f94f_slow"
+    ]
+  },
+  "voice/bd5864944cbae4b2": {
+    "sounds": [
+      "everyday_mandarin:voice/bd5864944cbae4b2"
+    ]
+  },
+  "voice/bd5864944cbae4b2_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/bd5864944cbae4b2_slow"
+    ]
+  },
+  "voice/a182e18a0b9ae93e": {
+    "sounds": [
+      "everyday_mandarin:voice/a182e18a0b9ae93e"
+    ]
+  },
+  "voice/a182e18a0b9ae93e_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/a182e18a0b9ae93e_slow"
+    ]
+  },
+  "voice/d0cdccaf8990e0aa": {
+    "sounds": [
+      "everyday_mandarin:voice/d0cdccaf8990e0aa"
+    ]
+  },
+  "voice/d0cdccaf8990e0aa_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/d0cdccaf8990e0aa_slow"
+    ]
+  },
+  "voice/a4e510a3c65ddd08": {
+    "sounds": [
+      "everyday_mandarin:voice/a4e510a3c65ddd08"
+    ]
+  },
+  "voice/a4e510a3c65ddd08_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/a4e510a3c65ddd08_slow"
+    ]
+  },
+  "voice/5de7a34011e90d4f": {
+    "sounds": [
+      "everyday_mandarin:voice/5de7a34011e90d4f"
+    ]
+  },
+  "voice/5de7a34011e90d4f_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/5de7a34011e90d4f_slow"
+    ]
+  },
+  "voice/7feb4c431e2d370a": {
+    "sounds": [
+      "everyday_mandarin:voice/7feb4c431e2d370a"
+    ]
+  },
+  "voice/7feb4c431e2d370a_slow": {
+    "sounds": [
+      "everyday_mandarin:voice/7feb4c431e2d370a_slow"
+    ]
   }
 }

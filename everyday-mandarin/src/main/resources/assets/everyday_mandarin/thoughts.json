@@ -1,0 +1,66 @@
+{
+  "WAKE_CLEAR": [
+    {"zh":"早上好！今天天气不错。","py":"Zǎoshang hǎo! Jīntiān tiānqì búcuò.","en":"Morning! Nice weather today."},
+    {"zh":"天晴了，出去走走吧。","py":"Tiān qíng le, chūqu zǒuzou ba.","en":"It's clear out. Let's go for a walk."}
+  ],
+  "WAKE_RAIN": [
+    {"zh":"早上好！外面在下雨。","py":"Zǎoshang hǎo! Wàimian zài xiàyǔ.","en":"Good morning! It's raining outside."},
+    {"zh":"一大早就下雨了。","py":"Yí dà zǎo jiù xiàyǔ le.","en":"It's raining first thing in the morning."}
+  ],
+  "RAIN": [
+    {"zh":"下雨了，找个地方躲雨吧。","py":"Xiàyǔ le, zhǎo ge dìfang duǒ yǔ ba.","en":"It's raining. Let's find some shelter."},
+    {"zh":"下雨了，别淋湿了。","py":"Xiàyǔ le, bié línshī le.","en":"It's raining. Try to stay dry."}
+  ],
+  "DUSK": [
+    {"zh":"天快黑了，该回家了。","py":"Tiān kuài hēi le, gāi huí jiā le.","en":"It's getting dark. Time to go home."},
+    {"zh":"快到晚上了，早点休息吧。","py":"Kuài dào wǎnshang le, zǎodiǎn xiūxi ba.","en":"It's nearly evening. Get some rest soon."}
+  ],
+  "HUNGRY": [
+    {"zh":"我有点饿了。","py":"Wǒ yǒudiǎn è le.","en":"I'm a bit hungry."},
+    {"zh":"我得找点吃的。","py":"Wǒ děi zhǎo diǎn chī de.","en":"I need to find something to eat."}
+  ],
+  "HARVEST": [
+    {"zh":"熟了，可以收了。","py":"Shú le, kěyǐ shōu le.","en":"It's ripe. Time to harvest."},
+    {"zh":"趁现在，赶紧收吧。","py":"Chèn xiànzài, gǎnjǐn shōu ba.","en":"Let's harvest while we can."}
+  ],
+  "VILLAGER": [
+    {"zh":"你好！来看看吧。","py":"Nǐ hǎo! Lái kànkan ba.","en":"Hi! Come take a look."},
+    {"zh":"你好，有什么需要吗？","py":"Nǐ hǎo, yǒu shénme xūyào ma?","en":"Hello, do you need anything?"}
+  ],
+  "TRADE": [
+    {"zh":"我先看看价钱。","py":"Wǒ xiān kànkan jiàqian.","en":"I'll check the price first."},
+    {"zh":"我得想想，值不值。","py":"Wǒ děi xiǎngxiang, zhí bu zhí.","en":"I need to think about whether it's worth it."}
+  ],
+  "EAT": [
+    {"zh":"慢慢吃，别着急。","py":"Mànman chī, bié zháojí.","en":"Eat slowly. There's no rush."},
+    {"zh":"吃点东西，休息一下。","py":"Chī diǎn dōngxi, xiūxi yíxià.","en":"Have a bite and take a break."}
+  ],
+  "RIDE": [
+    {"zh":"出发吧，路上小心。","py":"Chūfā ba, lùshang xiǎoxīn.","en":"Let's go. Take care on the way."},
+    {"zh":"先看看往哪儿走。","py":"Xiān kànkan wǎng nǎr zǒu.","en":"Let's see which way to go first."}
+  ],
+  "FARM": [
+    {"zh":"我想种点菜。","py":"Wǒ xiǎng zhòng diǎn cài.","en":"I'd like to grow some vegetables."},
+    {"zh":"我去看看要不要浇水。","py":"Wǒ qù kànkan yào bu yào jiāoshuǐ.","en":"I'll see if anything needs watering."}
+  ],
+  "KITCHEN": [
+    {"zh":"今天做点什么好呢？","py":"Jīntiān zuò diǎn shénme hǎo ne?","en":"What should I cook today?"},
+    {"zh":"先把菜洗干净。","py":"Xiān bǎ cài xǐ gānjìng.","en":"Wash the vegetables first."}
+  ],
+  "ANIMALS": [
+    {"zh":"它是不是饿了？","py":"Tā shì bu shì è le?","en":"Is it hungry?"},
+    {"zh":"我去找点吃的给它。","py":"Wǒ qù zhǎo diǎn chī de gěi tā.","en":"I'll find it something to eat."}
+  ],
+  "FURNITURE": [
+    {"zh":"放在这里合适吗？","py":"Fàng zài zhèlǐ héshì ma?","en":"Would it fit here?"},
+    {"zh":"让我量一下尺寸。","py":"Ràng wǒ liáng yíxià chǐcùn.","en":"Let me measure it."}
+  ],
+  "BUILDING": [
+    {"zh":"我来帮忙吧。","py":"Wǒ lái bāngmáng ba.","en":"Let me help."},
+    {"zh":"材料够不够？","py":"Cáiliào gòu bu gòu?","en":"Do we have enough materials?"}
+  ],
+  "WALK": [
+    {"zh":"我想去附近看看。","py":"Wǒ xiǎng qù fùjìn kànkan.","en":"I want to take a look around."},
+    {"zh":"我得记住回去的路。","py":"Wǒ děi jìzhu huíqù de lù.","en":"I need to remember the way back."}
+  ]
+}
