@@ -19,6 +19,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TutorBridgeTest {
+    private static final TutorBridge.Context MARKET =
+            new TutorBridge.Context("buy", "Market", "Buy two apples", "quantity", 0, "");
+    private static final TutorBridge.Message PROMPT = new TutorBridge.Message("assistant", "要几个？");
+    private static final TutorBridge.Message QUESTION = new TutorBridge.Message("user", "Why 两?");
+    private static final TutorBridge.Message EXPLANATION = new TutorBridge.Message("assistant", "Use 两 before 个.");
+    private static final String TEACHING = """
+            {"ok":true,"teaching":{"explanation":"Use 两 before 个.","zh":"我要两个苹果。",
+            "py":"Wǒ yào liǎng ge píngguǒ.","en":"I want two apples.","practice":"Ask for two pears."}}
+            """;
     private static final String STATUS = """
             {"ok":true,"active":"saved","accounts":[{"id":"saved","label":"Mandarin user"}],"welcome":false}
             """;
@@ -40,6 +49,7 @@ class TutorBridgeTest {
             history.clear();
             TutorBridge.Reply reply = awaitReply(bridge);
             assertTrue(reply.ok(), reply.error());
+            assertNull(reply.teaching());
             assertEquals("还要别的吗？", reply.turn().zh());
             assertEquals("两个苹果", reply.turn().phrase());
             assertEquals("", reply.turn().guide());
@@ -48,6 +58,79 @@ class TutorBridgeTest {
         } finally {
             bridge.cancel();
         }
+    }
+
+    @Test
+    void teachesWithoutAGradeOrGuideAndKeepsThePromptAcrossFollowUps() throws Exception {
+        var history = new ArrayList<>(List.of(PROMPT));
+        for (int size : List.of(1, 3, 5)) {
+            var bridge = new TutorBridge(() -> startFixture("teach" + size), 5_000, 5_000);
+            try {
+                bridge.submit(teachingRequest(history, "两个苹果?"));
+                var reply = awaitReply(bridge);
+                assertTrue(reply.ok(), reply.error());
+                assertNull(reply.turn());
+                assertEquals(new TutorBridge.Teaching("Use 两 before 个.", "我要两个苹果。",
+                        "Wǒ yào liǎng ge píngguǒ.", "I want two apples.", "Ask for two pears."), reply.teaching());
+            } finally {
+                bridge.cancel();
+            }
+            history.add(QUESTION);
+            history.add(EXPLANATION);
+        }
+    }
+
+    @Test
+    void rejectsMalformedTeachingRequestsBeforeLaunching() throws Exception {
+        var bridge = new TutorBridge(() -> null, 5_000, 5_000);
+        String longText = "字".repeat(1001);
+        for (var request : List.of(
+                new TutorBridge.Request("teach", "", "", null, List.of(PROMPT), "Why?"),
+                teachingRequest(List.of(), "Why?"),
+                teachingRequest(List.of(QUESTION), "Why?"),
+                teachingRequest(List.of(new TutorBridge.Message("assistant", "How many?")), "Why?"),
+                teachingRequest(List.of(PROMPT, QUESTION), "Why?"),
+                teachingRequest(List.of(PROMPT, EXPLANATION, QUESTION), "Why?"),
+                teachingRequest(List.of(PROMPT, QUESTION, EXPLANATION, QUESTION, EXPLANATION, QUESTION, EXPLANATION), "Why?"),
+                teachingRequest(List.of(PROMPT, new TutorBridge.Message("user", longText), EXPLANATION), "Why?"),
+                teachingRequest(List.of(PROMPT, QUESTION, new TutorBridge.Message("assistant", "a\nb")), "Why?"),
+                teachingRequest(List.of(PROMPT), " "),
+                teachingRequest(List.of(PROMPT), longText),
+                teachingRequest(List.of(PROMPT), "why\u202e?"))) {
+            bridge.submit(request);
+            assertEquals("invalid", awaitReply(bridge).error());
+        }
+        bridge.submit(teachingRequest(List.of(PROMPT), "字".repeat(1000)));
+        assertEquals("missing", awaitReply(bridge).error());
+    }
+
+    @Test
+    void refusesGradesAndMalformedTeachingReplies() {
+        var request = teachingRequest(List.of(PROMPT), "Why?");
+        var turn = new TutorBridge.Request("turn", "saved", "model", MARKET, List.of(PROMPT), "两个苹果");
+        assertEquals("invalid", TutorBridge.parseReply(turn, TEACHING).error());
+        for (String invalid : List.of(TURN, TEACHING.replace("\"ok\"", "\"turn\":{},\"ok\""),
+                TEACHING.replace("\"zh\"", "\"guide\":\"几个\",\"zh\""),
+                TEACHING.replace("\"explanation\"", "\"note\""),
+                TEACHING.replace("Use 两 before 个.", "a".repeat(181)),
+                TEACHING.replace("我要两个苹果。", "No Chinese"),
+                TEACHING.replace("我要两个苹果。", "字".repeat(51)),
+                TEACHING.replace("Wǒ yào liǎng ge píngguǒ.", "wo yao liang ge pingguo"),
+                TEACHING.replace("Wǒ", "ǒ".repeat(221)),
+                TEACHING.replace("I want two apples.", "a".repeat(161)),
+                TEACHING.replace("I want two apples.", "\\u202e"),
+                TEACHING.replace("\"I want two apples.\"", "42"),
+                TEACHING.replace("Ask for two pears.", " "),
+                TEACHING.replace("Ask for two pears.", "a".repeat(101)))) {
+            var reply = TutorBridge.parseReply(request, invalid);
+            assertEquals("invalid", reply.error(), invalid);
+            assertNull(reply.teaching());
+            assertNull(reply.turn());
+        }
+    }
+
+    private static TutorBridge.Request teachingRequest(List<TutorBridge.Message> history, String answer) {
+        return new TutorBridge.Request("teach", "saved", "model", MARKET, history, answer);
     }
 
     @Test
@@ -193,6 +276,18 @@ class TutorBridgeTest {
         public static void main(String[] args) throws Exception {
             String request = new String(System.in.readAllBytes(), StandardCharsets.UTF_8);
             switch (args[0]) {
+                case "teach1", "teach3", "teach5" -> {
+                    int pairs = (Integer.parseInt(args[0].substring(5)) - 1) / 2;
+                    String pair = ",{\"role\":\"user\",\"text\":\"Why 两?\"}"
+                            + ",{\"role\":\"assistant\",\"text\":\"Use 两 before 个.\"}";
+                    if (request.contains("\"guide\"") || !request.contains("\"action\":\"teach\"")
+                            || !request.contains("\"answer\":\"两个苹果?\"") || !request.contains("\"scene\":\"buy\"")
+                            || !request.contains("\"history\":[{\"role\":\"assistant\",\"text\":\"要几个？\"}"
+                            + pair.repeat(pairs) + "]")) {
+                        System.exit(2);
+                    }
+                    System.out.write(TEACHING.getBytes(StandardCharsets.UTF_8));
+                }
                 case "turn", "guided" -> {
                     if (args[0].equals("guided") ? !request.contains("\"guide\":true") : request.contains("\"guide\"")) {
                         System.exit(2);

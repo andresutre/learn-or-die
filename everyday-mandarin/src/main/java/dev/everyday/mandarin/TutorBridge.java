@@ -15,6 +15,7 @@ import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -35,9 +36,10 @@ final class TutorBridge {
             if (done || guide == null || !guide.matches("[\u3400-\u4dbf\u4e00-\u9fff]{1,16}")) guide = "";
         }
     }
+    record Teaching(String explanation, String zh, String py, String en, String practice) {}
     record Request(String action, String account, String model, Context context, List<Message> history, String answer) {}
     record Reply(boolean ok, String error, String active, List<Choice> accounts, boolean welcome,
-                 List<Choice> models, Turn turn) {}
+                 List<Choice> models, Turn turn, Teaching teaching) {}
 
     @FunctionalInterface
     interface Launcher {
@@ -46,7 +48,7 @@ final class TutorBridge {
 
     private static final Gson JSON = new GsonBuilder().serializeNulls().create();
     private static final int MAX_BYTES = 64 * 1024;
-    private static final Set<String> ACTIONS = Set.of("status", "login", "logout", "dismiss", "models", "turn");
+    private static final Set<String> ACTIONS = Set.of("status", "login", "logout", "dismiss", "models", "turn", "teach");
     private static final Set<String> ERRORS = Set.of("signin", "denied", "unavailable", "timeout",
             "busy", "invalid", "limit", "network", "model", "plan", "permission");
     private static final Set<String> FOCUSES = Set.of("price", "quantity", "ordering", "directions", "time",
@@ -243,6 +245,21 @@ final class TutorBridge {
                 || request.answer() == null || request.history() == null || request.history().size() > 10) {
             return false;
         }
+        if (request.action().equals("teach")) {
+            List<Message> history = request.history();
+            if (request.context() == null || !validText(request.answer(), 1000, false)
+                    || history.size() > 5 || history.size() % 2 == 0) {
+                return false;
+            }
+            for (int i = 0; i < history.size(); i++) {
+                Message line = history.get(i);
+                String role = i % 2 == 0 ? "assistant" : "user";
+                if (line == null || !role.equals(line.role()) || !validText(line.text(), 1000, false)) {
+                    return false;
+                }
+            }
+            return hasHanzi(history.get(0).text());
+        }
         if (!request.action().equals("turn")) {
             return request.context() == null && request.history().isEmpty() && request.answer().isEmpty();
         }
@@ -264,12 +281,17 @@ final class TutorBridge {
                     fields(response, "ok", "models");
                     List<Choice> models = choices(response, "models", 128);
                     require(!models.isEmpty());
-                    yield new Reply(true, "", "", List.of(), false, models, null);
+                    yield new Reply(true, "", "", List.of(), false, models, null, null);
                 }
                 case "turn" -> {
                     fields(response, "ok", "turn");
                     Turn turn = parseTurn(request, response.getAsJsonObject("turn"));
-                    yield new Reply(true, "", "", List.of(), false, List.of(), turn);
+                    yield new Reply(true, "", "", List.of(), false, List.of(), turn, null);
+                }
+                case "teach" -> {
+                    fields(response, "ok", "teaching");
+                    Teaching teaching = parseTeaching(response.getAsJsonObject("teaching"));
+                    yield new Reply(true, "", "", List.of(), false, List.of(), null, teaching);
                 }
                 default -> error("invalid");
             };
@@ -284,7 +306,7 @@ final class TutorBridge {
         String active = string(response, "active", 160, true);
         boolean welcome = bool(response, "welcome");
         require(active.isEmpty() ? !welcome : accounts.stream().anyMatch(account -> account.id().equals(active)));
-        return new Reply(true, "", active, accounts, welcome, List.of(), null);
+        return new Reply(true, "", active, accounts, welcome, List.of(), null, null);
     }
 
     private static List<Choice> choices(JsonObject response, String name, int maximum) {
@@ -300,6 +322,21 @@ final class TutorBridge {
             choices.add(new Choice(id, string(choice, "label", 160, false)));
         }
         return List.copyOf(choices);
+    }
+
+    private static boolean hasHanzi(String text) {
+        return text.codePoints().anyMatch(c -> Character.UnicodeScript.of(c) == Character.UnicodeScript.HAN);
+    }
+
+    private static Teaching parseTeaching(JsonObject teaching) {
+        fields(teaching, "explanation", "zh", "py", "en", "practice");
+        String zh = string(teaching, "zh", 50, false);
+        String py = string(teaching, "py", 220, false);
+        require(hasHanzi(zh));
+        require(Normalizer.normalize(py, Normalizer.Form.NFC).toLowerCase(Locale.ROOT)
+                .matches(".*[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ].*"));
+        return new Teaching(string(teaching, "explanation", 180, false), zh, py,
+                string(teaching, "en", 160, false), string(teaching, "practice", 100, false));
     }
 
     private static Turn parseTurn(Request request, JsonObject turn) {
@@ -334,15 +371,19 @@ final class TutorBridge {
         var field = object.getAsJsonPrimitive(name);
         require(field != null && field.isString());
         String value = field.getAsString();
-        require(value.codePointCount(0, value.length()) <= maximum
+        require(validText(value, maximum, optional));
+        return value;
+    }
+
+    private static boolean validText(String value, int maximum, boolean optional) {
+        return value != null && value.codePointCount(0, value.length()) <= maximum
                 && ((optional && value.isEmpty()) || !value.isBlank())
                 && value.codePoints().noneMatch(character -> Character.isISOControl(character)
                         || switch (Character.getType(character)) {
                             case Character.FORMAT, Character.SURROGATE, Character.LINE_SEPARATOR,
                                     Character.PARAGRAPH_SEPARATOR -> true;
                             default -> false;
-                        }));
-        return value;
+                        });
     }
 
     private static void require(boolean valid) {
@@ -352,6 +393,6 @@ final class TutorBridge {
     }
 
     private static Reply error(String code) {
-        return new Reply(false, code, "", List.of(), false, List.of(), null);
+        return new Reply(false, code, "", List.of(), false, List.of(), null, null);
     }
 }
