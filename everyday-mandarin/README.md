@@ -65,6 +65,8 @@ The mod keeps tutor progress in `config/everyday-mandarin-tutor.json` for the wh
 
 If the tutor says “ChatGPT is unavailable,” check `minecraft/everyday-mandarin/tutor/last-failure.json`. The helper records the stage of the latest failed model lookup or conversation request. When available, it includes the HTTP status and recognized error codes, types and parameter names. It omits credentials, conversation text and server messages. A successful conversation turn clears the file.
 
+An HTTP status of `200` means the request got a response. The conversation can still fail while the tutor reads it. For `stage` set to `stream`, check `reason`. For example, `failed` means the service reported a failure and `invalid_event_json` means the helper could not parse an event. The optional `hint` is a clue based on a recognized error phrase or reason.
+
 The Windows helper keeps credentials encrypted for your Windows user under `%LOCALAPPDATA%\EverydayMandarin`. Sign out in **Settings** before moving or deleting an installation. The helper attempts to revoke the session, clears the local tokens and keeps the account registration for future sign-in. If it cannot confirm revocation, disconnect the app in ChatGPT settings.
 
 ## Revisit difficult phrases

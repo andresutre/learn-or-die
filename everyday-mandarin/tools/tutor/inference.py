@@ -152,13 +152,37 @@ def models(account):
         raise Problem("unavailable", "companion_exception") from None
 
 
+def stream_problem(reason, error=None):
+    code = "network" if reason == "interrupted" else error_code(error)
+    failure = Problem(code, "stream", error)
+    failure.diagnostic["reason"] = reason
+    if not isinstance(error, dict):
+        return failure
+    message = error.get("message")
+    if isinstance(message, str):
+        message = message.lower()
+        for marker, hint in (
+            ("user message", "user_message"), ("user input", "user_message"),
+            ("schema", "schema"), ("text.format", "text_format"), ("response_format", "text_format"),
+            ("unsupported model", "model"), ("model is not supported", "model"),
+            ("authorization", "authorization"), ("permission", "authorization"),
+            ("usage limit", "usage_limit"), ("rate limit", "rate_limit"), ("server error", "server_error"),
+        ):
+            if marker in message:
+                failure.diagnostic["hint"] = hint
+                break
+    return failure
+
+
 def events(response):
     data = []
     remaining = MAX_BODY_BYTES
     while line := response.readline(MAX_LINE_BYTES + 1):
         remaining -= len(line)
-        if remaining < 0 or len(line) > MAX_LINE_BYTES:
-            raise Problem("unavailable", "stream")
+        if remaining < 0:
+            raise stream_problem("stream_limit")
+        if len(line) > MAX_LINE_BYTES:
+            raise stream_problem("line_limit")
         line = line.rstrip(b"\r\n")
         if line.startswith(b"data:"):
             data.append(line[5:].removeprefix(b" "))
@@ -170,15 +194,15 @@ def events(response):
             try:
                 event = json.loads(payload)
             except (ValueError, RecursionError):
-                raise Problem("unavailable", "stream") from None
+                raise stream_problem("invalid_event_json") from None
             if not isinstance(event, dict):
-                raise Problem("unavailable", "stream")
+                raise stream_problem("invalid_event")
             yield event
 
 
 def read_output(response):
     if response.getheader("Content-Type", "").split(";", 1)[0].strip().lower() != "text/event-stream":
-        raise Problem("unavailable", "stream")
+        raise stream_problem("content_type")
 
     parts = []
     size = 0
@@ -187,24 +211,29 @@ def read_output(response):
         if kind == "response.output_text.delta":
             delta = event.get("delta")
             if not isinstance(delta, str):
-                raise Problem("unavailable", "stream")
+                raise stream_problem("invalid_delta")
             size += len(delta)
             if size > MAX_TEXT_CHARS:
-                raise Problem("unavailable", "stream")
+                raise stream_problem("text_limit")
             parts.append(delta)
         elif kind == "response.completed":
             return "".join(parts)
         elif kind == "response.failed":
             result = event.get("response")
             error = result.get("error") if isinstance(result, dict) else None
-            raise Problem(error_code(error), "stream", error)
+            raise stream_problem("failed", error)
         elif kind == "error":
             error = event.get("error", event)
-            raise Problem(error_code(error), "stream", error)
+            raise stream_problem("error", error)
         elif kind == "response.incomplete":
-            raise Problem("unavailable", "stream")
+            failure = stream_problem("incomplete")
+            result = event.get("response")
+            details = result.get("incomplete_details") if isinstance(result, dict) else None
+            if isinstance(details, dict) and details.get("reason") in ("max_output_tokens", "content_filter"):
+                failure.diagnostic["hint"] = details["reason"]
+            raise failure
 
-    raise Problem("network", "stream")
+    raise stream_problem("interrupted")
 
 
 def respond(account, model, instructions, messages, schema):
